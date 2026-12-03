@@ -26,7 +26,7 @@ function puxarFaltantesDoEstoque() {
         if (!jaExiste) {
             const sugestaoQtd = Math.max(1, itemEst.minimo - itemEst.quantidade);
             listaCompras.push({
-                id: Date.now() + Math.random(),
+                id: novoId(),
                 nome: itemEst.nome,
                 marca: '',
                 qtd: sugestaoQtd,
@@ -60,7 +60,7 @@ function calcularResumoCarrinho() {
     return {
         pegosCount: itensPegos.length,
         totalCount: totalItens,
-        valorTotal: valorTotal
+        valorTotal: Math.round(valorTotal * 100) / 100
     };
 }
 
@@ -96,50 +96,54 @@ function importarBackupMercado(event, callbackSucesso) {
 }
 
 function enviarComprasParaEstoque() {
-    const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego'; });
+    const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego' && !i.enviado; });
     if (itensPegos.length === 0) {
-        alert('Nenhum item marcado como "✅ Peguei" para enviar.');
+        alert('Nenhum item novo marcado como "✅ Peguei" para enviar (itens já enviados não são somados de novo).');
         return false;
     }
 
-    let estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
-    
+    const estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
     const agora = new Date();
-    const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, '0');
-    const dia = String(agora.getDate()).padStart(2, '0');
-    const hojeISO = ano + '-' + mes + '-' + dia;
+    const hojeISO = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
 
     let atualizados = 0;
     let criados = 0;
 
     itensPegos.forEach(function(itemMercado) {
-        const nomeLimpo = itemMercado.nome.trim();
-        const indexExistente = estoqueAtual.findIndex(function(e) {
-            return e.nome.toLowerCase() === nomeLimpo.toLowerCase();
-        });
+        const chave = normalizarNome(itemMercado.nome);
+        const unidMercado = itemMercado.unidade || 'un';
+        let somado = false;
 
-        if (indexExistente !== -1) {
-            const novaQtd = Number(estoqueAtual[indexExistente].quantidade) + Number(itemMercado.qtd);
-            estoqueAtual[indexExistente].quantidade = Math.round(novaQtd * 100) / 100;
-            estoqueAtual[indexExistente].dataArmazenamento = hojeISO;
+        for (let k = 0; k < estoqueAtual.length && !somado; k++) {
+            const e = estoqueAtual[k];
+            if (normalizarNome(e.nome) !== chave) continue;
+            const qtdConvertida = converterQtd(Number(itemMercado.qtd), unidMercado, e.unidade || 'un');
+            if (qtdConvertida === null) continue; // unidade incompativel: não mistura
+            e.quantidade = Math.round((Number(e.quantidade) + qtdConvertida) * 1000) / 1000;
+            if (!e.dataArmazenamento) e.dataArmazenamento = hojeISO;
+            somado = true;
+        }
+
+        if (somado) {
             atualizados++;
         } else {
             estoqueAtual.push({
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                nome: nomeLimpo,
+                id: novoId(),
+                nome: itemMercado.nome.trim(),
                 categoria: 'Alimentos',
                 quantidade: Number(itemMercado.qtd),
-                unidade: itemMercado.unidade || 'un',
+                unidade: unidMercado,
                 minimo: 1,
                 dataArmazenamento: hojeISO,
                 dataValidade: ''
             });
             criados++;
         }
+        itemMercado.enviado = true;
     });
 
     localStorage.setItem('meuEstoqueCasa', JSON.stringify(estoqueAtual));
+    salvarDadosMercado();
     alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)');
     return true;
 }
@@ -156,15 +160,16 @@ function gerarPdfMercado(apenasComprados, valorPagoCaixa) {
 
     const dataEmissao = new Date().toLocaleDateString('pt-BR');
     const janelaPrint = window.open('', '_blank');
+    if (!janelaPrint) { alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.'); return; }
     const resumo = calcularResumoCarrinho();
 
     const linhas = itensFiltrados.map(function(item) {
         const subtotal = item.qtd * (item.preco || 0);
         const statusLabel = item.status === 'pego' ? 'Comprado' : (item.status === 'faltou' ? 'Não tinha' : 'Pendente');
         return '<tr>' +
-            '<td>' + item.nome + (item.extra ? ' <em>(Extra)</em>' : '') + '</td>' +
-            '<td>' + (item.marca || '-') + '</td>' +
-            '<td>' + item.qtd + ' ' + (item.unidade || 'un') + '</td>' +
+            '<td>' + esc(item.nome) + (item.extra ? ' <em>(Extra)</em>' : '') + '</td>' +
+            '<td>' + esc(item.marca || '-') + '</td>' +
+            '<td>' + item.qtd + ' ' + esc(item.unidade || 'un') + '</td>' +
             '<td>' + formatarMoeda(item.preco) + '</td>' +
             '<td><strong>' + formatarMoeda(subtotal) + '</strong></td>' +
             '<td>' + statusLabel + '</td>' +

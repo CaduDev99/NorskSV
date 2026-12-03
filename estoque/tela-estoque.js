@@ -113,7 +113,7 @@ function renderizar() {
             }
         }
 
-        const localHtml = item.local ? '<span>📍 ' + item.local + '</span>' : '';
+        const localHtml = item.local ? '<span>📍 ' + esc(item.local) + '</span>' : '';
         let datasHtml = '';
         if (item.dataArmazenamento || item.dataValidade) {
             const txtArm = item.dataArmazenamento ? '<span>📦 Armazenado: <strong>' + formatarDataBR(item.dataArmazenamento) + '</strong></span>' : '';
@@ -125,9 +125,9 @@ function renderizar() {
         card.className = 'item-card ' + statusClass;
         card.innerHTML =
             '<div class="item-info">' +
-                '<h3>' + item.nome + '</h3>' +
+                '<h3>' + esc(item.nome) + '</h3>' +
                 '<div class="item-meta">' +
-                    '<span>📁 ' + item.categoria + '</span>' +
+                    '<span>📁 ' + esc(item.categoria) + '</span>' +
                     localHtml +
                     '<span>⚠️ Mín: ' + item.minimo + ' ' + unidade + '</span>' +
                     badgeHtml +
