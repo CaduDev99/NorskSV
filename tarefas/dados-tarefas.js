@@ -7,7 +7,7 @@ function salvarTarefas() {
 function formatarDataBR(dataStr) {
     if (!dataStr) return '';
     const p = dataStr.split('-');
-    return p + '/' + p + '/' + p;
+    return p[2] + '/' + p[1] + '/' + p[0];
 }
 
 function exportarBackupTarefas() {

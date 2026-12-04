@@ -37,7 +37,7 @@ btnLimparHistorico.addEventListener('click', function() {
 formTarefa.addEventListener('submit', function(e) {
     e.preventDefault();
     listaTarefas.push({
-        id: Date.now(),
+        id: novoId(),
         titulo: document.getElementById('tarefaTitulo').value.trim(),
         categoria: document.getElementById('tarefaCategoria').value,
         prioridade: document.getElementById('tarefaPrioridade').value,
@@ -126,9 +126,9 @@ function renderizarTarefas() {
             '<div class="task-left" onclick="alternarTarefa(' + t.id + ')">' +
                 '<input type="checkbox" ' + (t.feita ? 'checked' : '') + ' onclick="event.stopPropagation(); alternarTarefa(' + t.id + ')">' +
                 '<div class="task-info">' +
-                    '<h3>' + t.titulo + '</h3>' +
+                    '<h3>' + esc(t.titulo) + '</h3>' +
                     '<div class="task-meta">' +
-                        '<span>📁 ' + t.categoria + '</span>' +
+                        '<span>📁 ' + esc(t.categoria) + '</span>' +
                         '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span>' +
                         prazoHtml +
                         conclusaoHtml +

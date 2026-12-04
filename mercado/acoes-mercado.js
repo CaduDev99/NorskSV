@@ -7,7 +7,7 @@ formPlanejar.addEventListener('submit', function(e) {
     if (!nome) return;
 
     listaCompras.push({
-        id: Date.now(),
+        id: novoId(),
         nome: nome,
         marca: document.getElementById('planMarca').value.trim(),
         qtd: parseFloat(document.getElementById('planQtd').value) || 1,
@@ -30,7 +30,7 @@ formExtra.addEventListener('submit', function(e) {
     if (!nome) return;
 
     listaCompras.push({
-        id: Date.now(),
+        id: novoId(),
         nome: nome,
         marca: document.getElementById('extraMarca').value.trim(),
         qtd: parseFloat(document.getElementById('extraQtd').value) || 1,

@@ -19,7 +19,7 @@ function salvarItemForm(e) {
     const idEdicao = inputEditId.value;
 
     const dadosItem = {
-        id: idEdicao ? Number(idEdicao) : Date.now(),
+        id: idEdicao ? Number(idEdicao) : novoId(),
         nome: document.getElementById('nome').value.trim(),
         categoria: document.getElementById('categoria').value,
         local: document.getElementById('local').value.trim(),
