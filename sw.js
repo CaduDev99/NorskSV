@@ -1,27 +1,24 @@
 // Service worker NRSK SV: funciona offline. Atualiza sozinho: serve do cache e renova em segundo plano.
-<<<<<<< HEAD
-const VERSAO = 'nrsk-sv-v2';
-=======
-const VERSAO = 'nrsk-sv-v1';
->>>>>>> 39da21cf7a6adee80f0ebe45b0320875c13f8695
+const VERSAO = 'nrsk-sv-v9';
 const ARQUIVOS = [
   "./",
+  "./armazenamento.js",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/logo.png",
-  "./contas/app-contas.js",
-  "./contas/dados-contas.js",
+  "./config.js",
   "./contas/index.html",
-  "./contas/style.css",
   "./estoque/acoes-estoque.js",
   "./estoque/dados-estoque.js",
   "./estoque/index.html",
   "./estoque/style.css",
   "./estoque/tela-estoque.js",
-<<<<<<< HEAD
-  "./config.js",
-=======
->>>>>>> 39da21cf7a6adee80f0ebe45b0320875c13f8695
+  "./financas/app-contas.js",
+  "./financas/app-financas.js",
+  "./financas/dados-contas.js",
+  "./financas/dados-financas.js",
+  "./financas/index.html",
+  "./financas/style.css",
   "./home.js",
   "./index.html",
   "./manifest.json",
@@ -57,7 +54,6 @@ self.addEventListener('fetch', function(e) {
         return guardado || (await rede) || c.match('./index.html');
     }));
 });
-<<<<<<< HEAD
 
 self.addEventListener('notificationclick', function(e) {
     e.notification.close();
@@ -67,5 +63,3 @@ self.addEventListener('notificationclick', function(e) {
         return self.clients.openWindow(url);
     }));
 });
-=======
->>>>>>> 39da21cf7a6adee80f0ebe45b0320875c13f8695

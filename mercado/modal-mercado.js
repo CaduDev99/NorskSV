@@ -102,7 +102,7 @@ if (btnEnviarEstoque) {
             alert('Erro: atualize o arquivo dados-mercado.js primeiro.');
             return;
         }
-        const enviouAgora = enviarComprasParaEstoque();
+        const enviouAgora = enviarComprasParaEstoque(inputValorCaixa.value);
         if (enviouAgora || listaCompras.some(function(i) { return i.enviado; })) {
             if (confirm('Deseja remover da lista de mercado os itens que já foram enviados ao estoque?')) {
                 listaCompras = listaCompras.filter(function(i) { return !i.enviado; });

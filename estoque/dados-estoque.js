@@ -49,6 +49,7 @@ function importarDados(event, callbackSucesso) {
             }
             if (!confirm('Isso vai substituir TODO o estoque atual por ' + dados.length + ' item(ns) do backup. Continuar?')) return;
             estoque = dados;
+            estoque.forEach(function(i) { garantirLotes(i); sincronizarLotes(i); });
             salvarNoNavegador();
             if (callbackSucesso) callbackSucesso();
             alert('Backup restaurado com sucesso!');

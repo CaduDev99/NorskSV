@@ -95,7 +95,7 @@ function importarBackupMercado(event, callbackSucesso) {
     leitor.readAsText(arquivo);
 }
 
-function enviarComprasParaEstoque() {
+function enviarComprasParaEstoque(valorPago) {
     const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego' && !i.enviado; });
     if (itensPegos.length === 0) {
         alert('Nenhum item novo marcado como "✅ Peguei" para enviar (itens já enviados não são somados de novo).');
@@ -103,8 +103,7 @@ function enviarComprasParaEstoque() {
     }
 
     const estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
-    const agora = new Date();
-    const hojeISO = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
+    const hojeIso = hojeISO();
 
     let atualizados = 0;
     let criados = 0;
@@ -119,24 +118,27 @@ function enviarComprasParaEstoque() {
             if (normalizarNome(e.nome) !== chave) continue;
             const qtdConvertida = converterQtd(Number(itemMercado.qtd), unidMercado, e.unidade || 'un');
             if (qtdConvertida === null) continue; // unidade incompativel: não mistura
-            e.quantidade = Math.round((Number(e.quantidade) + qtdConvertida) * 1000) / 1000;
-            if (!e.dataArmazenamento) e.dataArmazenamento = hojeISO;
+            garantirLotes(e);
+            adicionarLote(e, qtdConvertida, '', hojeIso); // cada compra vira um lote (a validade pode ser preenchida no estoque)
             somado = true;
         }
 
         if (somado) {
             atualizados++;
         } else {
-            estoqueAtual.push({
+            const novo = {
                 id: novoId(),
                 nome: itemMercado.nome.trim(),
                 categoria: 'Alimentos',
-                quantidade: Number(itemMercado.qtd),
+                quantidade: 0,
                 unidade: unidMercado,
                 minimo: 1,
-                dataArmazenamento: hojeISO,
-                dataValidade: ''
-            });
+                dataArmazenamento: '',
+                dataValidade: '',
+                lotes: []
+            };
+            adicionarLote(novo, Number(itemMercado.qtd), '', hojeIso);
+            estoqueAtual.push(novo);
             criados++;
         }
         itemMercado.enviado = true;
@@ -144,7 +146,14 @@ function enviarComprasParaEstoque() {
 
     localStorage.setItem('meuEstoqueCasa', JSON.stringify(estoqueAtual));
     salvarDadosMercado();
-    alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)');
+
+    // Gasto nas Finanças: usa o valor pago no caixa; se não foi informado, o total da lista
+    const totalLista = itensPegos.reduce(function(s, i) { return s + Number(i.qtd) * Number(i.preco || 0); }, 0);
+    const pago = parseFloat(valorPago) > 0 ? parseFloat(valorPago) : totalLista;
+    const gasto = registrarGasto({ desc: 'Compra no mercado (' + itensPegos.length + ' item(ns))', valor: pago, categoria: 'Mercado', origem: 'mercado' });
+
+    alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)' +
+        (gasto ? '\n• ' + gasto.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' lançado(s) como gasto e descontado(s) da conta corrente' : ''));
     return true;
 }
 
