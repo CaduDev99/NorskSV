@@ -157,9 +157,11 @@
     // ---------- Botão "voltar" do celular: dentro de um módulo, volta para a tela inicial ----------
     function voltarComBotaoDoCelular() {
         var rel = location.href.slice(raiz.length);
-        if (location.href.indexOf(raiz) !== 0 || !/^(estoque|mercado|financas|tarefas)\//.test(rel)) return;
+        if (location.href.indexOf(raiz) !== 0 || !/^(estoque|mercado|financas|horta|tarefas)\//.test(rel)) return;
+        var hrefBase = location.href;
         history.pushState({ nrsk: 1 }, '', location.href);
         window.addEventListener('popstate', function() {
+            if (location.href !== hrefBase) return; // mudança só de #âncora: não é o botão voltar
             var abertos = [].filter.call(document.querySelectorAll('.modal-overlay'), function(m) { return getComputedStyle(m).display !== 'none'; });
             if (abertos.length) {
                 abertos.forEach(function(m) { m.style.display = 'none'; });
@@ -176,8 +178,7 @@
     function recolherFormularios() {
         var alvos = [
             ['itemForm', 'Adicionar item ao estoque'], ['formPlanejar', 'Adicionar item à lista'], ['formExtra', 'Pegou algo fora da lista?'],
-            ['formTarefa', 'Nova tarefa'], ['formCx', 'Nova caixinha'], ['formReceb', 'Agendar valor a receber'],
-            ['formAss', 'Nova assinatura'], ['formConta', 'Nova conta'], ['formGasto', 'Novo gasto']
+            ['formTarefa', 'Nova tarefa'], ['formConta', 'Nova conta'], ['formCultura', 'Nova cultura']
         ];
         window.nrskFormularios = {};
         alvos.forEach(function(a) {

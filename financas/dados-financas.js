@@ -1,6 +1,6 @@
 const CHAVE_FIN = 'nrskFinancas';
 
-function finPadrao() { return { saldo: 0, caixinhas: [], investimentos: 0, salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [] }; }
+function finPadrao() { return { saldo: 0, caixinhas: [], investimentos: 0, salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
 
 function lerFin() {
     try {
@@ -14,7 +14,9 @@ function lerFin() {
                 salario: Object.assign(p.salario, d.salario || {}),
                 recebimentos: Array.isArray(d.recebimentos) ? d.recebimentos : [],
                 assinaturas: Array.isArray(d.assinaturas) ? d.assinaturas : [],
-                gastos: Array.isArray(d.gastos) ? d.gastos : []
+                gastos: Array.isArray(d.gastos) ? d.gastos : [],
+                entradas: Array.isArray(d.entradas) ? d.entradas : [],
+                historico: Array.isArray(d.historico) ? d.historico : []
             };
         }
     } catch (e) {}
@@ -36,9 +38,10 @@ function totaisMes(chave) {
     const contas = lerContasCasa().filter(function(c) { return String(c.vencimento || '').slice(0, 7) === chave; });
     const rec = fin.recebimentos.filter(function(r) { return String(r.data || '').slice(0, 7) === chave; });
     const gastos = fin.gastos.filter(function(g) { return String(g.data || '').slice(0, 7) === chave; });
+    const ent = fin.entradas.filter(function(x) { return String(x.data || '').slice(0, 7) === chave; });
     return {
         contas: contas, rec: rec, gastos: gastos,
-        entradas: r2((Number(fin.salario.valor) || 0) + soma(rec, function(r) { return r.valor; })),
+        entradas: r2((Number(fin.salario.valor) || 0) + soma(rec, function(r) { return r.valor; }) + soma(ent, function(x) { return x.valor; })),
         saidas: r2(soma(contas, function(c) { return c.valor; }) + soma(assinaturasAtivas(), function(a) { return a.valor; }) + soma(gastos, function(g) { return g.valor; }))
     };
 }
@@ -62,3 +65,26 @@ function serieMeses(qtd) {
     }
     return out;
 }
+
+// ---- Histórico de movimentações ----
+function addHist(tipo, desc, valor, forma, ref, quando) {
+    fin.historico.push({ id: novoId(), tipo: tipo, desc: desc, valor: r2(Number(valor)), forma: forma || '', ref: ref || '', quando: quando || Date.now() });
+    if (fin.historico.length > 500) fin.historico = fin.historico.slice(-500);
+}
+function removerHist(ref) { fin.historico = fin.historico.filter(function(h) { return h.ref !== ref; }); }
+function quandoDaData(dataStr) {
+    const p = String(dataStr || '').split('-'), n = new Date();
+    if (p.length !== 3) return Date.now();
+    return new Date(+p[0], +p[1] - 1, +p[2], n.getHours(), n.getMinutes(), n.getSeconds()).getTime();
+}
+
+// Gastos, entradas e recebidos criados antes do histórico existir ganham sua linha no histórico
+function migrarHistorico() {
+    let mudou = false;
+    const falta = function(ref) { return !fin.historico.some(function(h) { return h.ref === ref; }); };
+    fin.gastos.forEach(function(g) { if (falta('gasto-' + g.id)) { fin.historico.push({ id: novoId(), tipo: 'saida', desc: g.desc, valor: r2(Number(g.valor)), forma: g.categoria || '', ref: 'gasto-' + g.id, quando: quandoDaData(g.data) }); mudou = true; } });
+    fin.entradas.forEach(function(x) { if (falta('ent-' + x.id)) { fin.historico.push({ id: novoId(), tipo: 'entrada', desc: x.desc, valor: r2(Number(x.valor)), forma: x.forma || '', ref: 'ent-' + x.id, quando: quandoDaData(x.data) }); mudou = true; } });
+    fin.recebimentos.filter(function(r) { return r.recebido; }).forEach(function(r) { if (falta('rec-' + r.id)) { fin.historico.push({ id: novoId(), tipo: 'entrada', desc: r.desc, valor: r2(Number(r.valor)), forma: r.forma || 'Outro', ref: 'rec-' + r.id, quando: quandoDaData(r.data) }); mudou = true; } });
+    if (mudou) salvarFin();
+}
+migrarHistorico();

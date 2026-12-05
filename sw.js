@@ -1,5 +1,5 @@
 // Service worker NRSK SV: funciona offline. Atualiza sozinho: serve do cache e renova em segundo plano.
-const VERSAO = 'nrsk-sv-v9';
+const VERSAO = 'nrsk-sv-v11';
 const ARQUIVOS = [
   "./",
   "./armazenamento.js",
@@ -20,6 +20,11 @@ const ARQUIVOS = [
   "./financas/index.html",
   "./financas/style.css",
   "./home.js",
+  "./horta/app-horta.js",
+  "./horta/dados-horta.js",
+  "./horta/guia-horta.js",
+  "./horta/index.html",
+  "./horta/style.css",
   "./index.html",
   "./manifest.json",
   "./mercado/acoes-mercado.js",

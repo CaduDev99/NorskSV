@@ -27,11 +27,11 @@
 
     <div id="aba-geral">
     <div class="summary-grid">
-        <div class="summary-card"><span>Conta corrente</span><strong id="resSaldo">R$ 0,00</strong>
-            <div class="saldo-edit"><input type="number" id="inSaldo" step="0.01" placeholder="Novo R$"><button type="button" id="btnSaldo" class="btn-add">Salvar</button></div></div>
+        <div class="summary-card"><span>Conta corrente</span><button type="button" class="btn-mais" data-alvo="saldoEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resSaldo">R$ 0,00</strong>
+            <div class="saldo-edit" id="saldoEdit" style="display:none"><input type="number" id="inSaldo" step="0.01" placeholder="Novo valor total" title="Define o valor total atual da conta corrente"><button type="button" id="btnSaldo" class="btn-add">Salvar</button></div></div>
         <div class="summary-card"><span>Guardado em caixinhas</span><strong id="resCaixinhas">R$ 0,00</strong></div>
-        <div class="summary-card"><span>Investimentos</span><strong id="resInvest">R$ 0,00</strong>
-            <div class="saldo-edit"><input type="number" id="inInvest" step="0.01" placeholder="Novo R$"><button type="button" id="btnInvest" class="btn-add">Salvar</button></div></div>
+        <div class="summary-card"><span>Investimentos</span><button type="button" class="btn-mais" data-alvo="investEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resInvest">R$ 0,00</strong>
+            <div class="saldo-edit" id="investEdit" style="display:none"><input type="number" id="inInvest" step="0.01" placeholder="Novo valor total" title="Define o valor total investido"><button type="button" id="btnInvest" class="btn-add">Salvar</button></div></div>
         <div class="summary-card card-paid"><span>Patrimônio total</span><strong id="resPatrimonio">R$ 0,00</strong></div>
     </div>
     <div class="summary-grid">
@@ -40,54 +40,107 @@
         <div class="summary-card"><span>Previsto na conta corrente no fim do mês</span><strong id="resPrevisto">R$ 0,00</strong></div>
     </div>
 
-    <h2 class="sec-title">💸 Gastos do mês</h2>
-    <p style="color:var(--text-muted);font-size:13px;margin-bottom:6px">Cada gasto lançado é descontado da conta corrente. Compras finalizadas no Mercado entram aqui sozinhas.</p>
-    <div class="form-card"><form id="formGasto" class="form-grid fin-3">
-        <input type="text" id="gDesc" placeholder="Com o que você gastou?" required>
-        <input type="number" id="gValor" placeholder="Valor (R$)" min="0.01" step="0.01" required>
-        <input type="date" id="gData" required>
-        <select id="gCat"><option>Mercado</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Casa</option><option>Lazer</option><option>Outros</option></select>
-        <button type="submit" class="btn-add">+ Lançar gasto</button>
-    </form></div>
-    <div id="listaGastos" class="items-container"></div>
+    <button type="button" id="btnLancar" class="btn-lancar">＋ Lançar ou cadastrar (gasto, entrada, assinatura…)</button>
 
-    <h2 class="sec-title">🐷 Caixinhas e reservas</h2>
-    <div class="form-card"><form id="formCx" class="form-grid fin-3">
-        <input type="text" id="cxNome" placeholder="Ex: Caixinha Nubank, Reserva" required>
-        <input type="number" id="cxValor" placeholder="Valor guardado (R$)" min="0" step="0.01" required>
-        <button type="submit" class="btn-add">+ Adicionar</button>
-    </form></div>
-    <div id="listaCx" class="items-container"></div>
+    <div id="painelLancar" style="display:none">
+        <div class="chips">
+            <button type="button" class="chip active" data-sec="gasto">💸 Gasto</button>
+            <button type="button" class="chip" data-sec="entrada">💵 Entrada</button>
+            <button type="button" class="chip" data-sec="receber">🤝 A receber</button>
+            <button type="button" class="chip" data-sec="assinatura">📺 Assinatura</button>
+            <button type="button" class="chip" data-sec="caixinha">🐷 Caixinha</button>
+            <button type="button" class="chip" data-sec="salario">💼 Salário</button>
+            <button type="button" class="chip" data-sec="limpar">🧹 Limpar dados</button>
+        </div>
+
+        <div class="sec-box" id="sec-gasto">
+            <p class="sec-nota">Cada gasto lançado é descontado da conta corrente. Compras finalizadas no Mercado entram sozinhas. Veja (e exclua) pelo histórico, mais abaixo.</p>
+            <div class="form-card"><form id="formGasto" class="form-grid fin-3">
+                <input type="text" id="gDesc" placeholder="Descrição do gasto" required>
+                <input type="number" id="gValor" placeholder="Valor (R$)" min="0.01" step="0.01" required>
+                <input type="date" id="gData" required>
+                <select id="gCat"><option>Mercado</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Casa</option><option>Lazer</option><option>Outros</option></select>
+                <button type="submit" class="btn-add">+ Lançar gasto</button>
+            </form></div>
+        </div>
+
+        <div class="sec-box" id="sec-entrada" style="display:none">
+            <p class="sec-nota">Dinheiro que entrou agora (pagamento recebido, dividendos, rendimento). Soma na conta corrente e aparece no histórico, mais abaixo.</p>
+            <div class="form-card"><form id="formEntrada" class="form-grid fin-3">
+                <input type="text" id="enDesc" placeholder="De quem veio?" required>
+                <input type="number" id="enValor" placeholder="Valor (R$)" min="0.01" step="0.01" required>
+                <input type="date" id="enData" required>
+                <select id="enForma"><option>Pix</option><option>Transferência</option><option>Dinheiro</option><option>Dividendos</option><option>Rendimento</option><option>Outro</option></select>
+                <button type="submit" class="btn-add">+ Registrar entrada</button>
+            </form></div>
+        </div>
+
+        <div class="sec-box" id="sec-receber" style="display:none">
+            <p class="sec-nota">Valores que você ainda vai receber. Ao marcar como recebido, entram na conta corrente e no histórico.</p>
+            <div class="form-card"><form id="formReceb" class="form-grid fin-3">
+                <input type="text" id="recDesc" placeholder="Quem / serviço" required>
+                <input type="number" id="recValor" placeholder="Valor (R$)" min="0.01" step="0.01" required>
+                <input type="date" id="recData" required>
+                <select id="recForma"><option>Pix</option><option>Transferência</option><option>Dinheiro</option><option>Dividendos</option><option>Rendimento</option><option>Outro</option></select>
+                <button type="submit" class="btn-add">+ Agendar</button>
+            </form></div>
+            <div id="listaReceb" class="items-container"></div>
+        </div>
+
+        <div class="sec-box" id="sec-assinatura" style="display:none">
+            <div class="form-card"><form id="formAss" class="form-grid fin-3">
+                <input type="text" id="assNome" placeholder="Ex: Netflix, YouTube, HBO" required>
+                <input type="number" id="assValor" placeholder="Valor mensal (R$)" min="0.01" step="0.01" required>
+                <input type="number" id="assDia" placeholder="Dia da cobrança" min="1" max="31" required>
+                <button type="submit" class="btn-add">+ Adicionar</button>
+            </form></div>
+            <div id="listaAss" class="items-container"></div>
+        </div>
+
+        <div class="sec-box" id="sec-caixinha" style="display:none">
+            <div class="form-card"><form id="formCx" class="form-grid fin-3">
+                <input type="text" id="cxNome" placeholder="Ex: Caixinha Nubank, Reserva" required>
+                <input type="number" id="cxValor" placeholder="Valor guardado (R$)" min="0" step="0.01" required>
+                <button type="submit" class="btn-add">+ Adicionar</button>
+            </form></div>
+            <div id="listaCx" class="items-container"></div>
+        </div>
+
+        <div class="sec-box" id="sec-salario" style="display:none">
+            <div class="form-card"><form id="formSalario" class="form-grid fin-3">
+                <input type="number" id="salValor" placeholder="Valor (R$)" min="0" step="0.01" required>
+                <input type="number" id="salDia" placeholder="Dia do mês" min="1" max="31" required>
+                <button type="submit" class="btn-add">Salvar salário</button>
+                <button type="button" id="btnReceberSalario" class="btn-add">Recebi este mês</button>
+            </form><p id="salInfo" style="margin-top:8px;color:var(--text-muted);font-size:14px"></p></div>
+        </div>
+
+        <div class="sec-box" id="sec-limpar" style="display:none">
+            <p class="sec-nota">Marque o que você quer apagar para recomeçar. Isso não pode ser desfeito (a cópia automática do dia, no ⚙️, pode ajudar a voltar atrás).</p>
+            <div class="form-card limpar-lista">
+                <label><input type="checkbox" value="saldo"> Zerar conta corrente</label>
+                <label><input type="checkbox" value="caixinhas"> Apagar caixinhas</label>
+                <label><input type="checkbox" value="investimentos"> Zerar investimentos</label>
+                <label><input type="checkbox" value="gastos"> Apagar gastos</label>
+                <label><input type="checkbox" value="entradas"> Apagar entradas registradas</label>
+                <label><input type="checkbox" value="recebimentos"> Apagar valores a receber</label>
+                <label><input type="checkbox" value="assinaturas"> Apagar assinaturas</label>
+                <label><input type="checkbox" value="salario"> Apagar salário</label>
+                <label><input type="checkbox" value="historico"> Apagar histórico de movimentações</label>
+                <label><input type="checkbox" value="contas"> Apagar contas da casa</label>
+                <div class="limpar-botoes"><button type="button" id="btnMarcarTudo" class="btn-add">Marcar tudo (começar do zero)</button>
+                <button type="button" id="btnLimpar" class="btn-add btn-perigo">🧹 Apagar o que está marcado</button></div>
+            </div>
+        </div>
+    </div>
 
     <h2 class="sec-title">📈 Entradas e saídas (últimos 6 meses)</h2>
     <div class="chart-box"><div id="grafico"></div>
-        <div class="chart-legend"><span><i style="background:var(--accent)"></i>Entradas</span><span><i style="background:var(--danger)"></i>Saídas (contas + assinaturas)</span></div></div>
+        <div class="chart-legend"><span><i style="background:var(--accent)"></i>Entradas</span><span><i style="background:var(--danger)"></i>Saídas (contas + assinaturas + gastos)</span></div></div>
 
-    <h2 class="sec-title">💼 Salário mensal</h2>
-    <div class="form-card"><form id="formSalario" class="form-grid fin-3">
-        <input type="number" id="salValor" placeholder="Valor (R$)" min="0" step="0.01" required>
-        <input type="number" id="salDia" placeholder="Dia do mês" min="1" max="31" required>
-        <button type="submit" class="btn-add">Salvar salário</button>
-        <button type="button" id="btnReceberSalario" class="btn-add">Recebi este mês</button>
-    </form><p id="salInfo" style="margin-top:8px;color:var(--text-muted);font-size:14px"></p></div>
-
-    <h2 class="sec-title">🤝 Valores a receber</h2>
-    <div class="form-card"><form id="formReceb" class="form-grid fin-3">
-        <input type="text" id="recDesc" placeholder="Quem / serviço" required>
-        <input type="number" id="recValor" placeholder="Valor (R$)" min="0.01" step="0.01" required>
-        <input type="date" id="recData" required>
-        <button type="submit" class="btn-add">+ Agendar</button>
-    </form></div>
-    <div id="listaReceb" class="items-container"></div>
-
-    <h2 class="sec-title">📺 Assinaturas</h2>
-    <div class="form-card"><form id="formAss" class="form-grid fin-3">
-        <input type="text" id="assNome" placeholder="Ex: Netflix, YouTube, HBO" required>
-        <input type="number" id="assValor" placeholder="Valor mensal (R$)" min="0.01" step="0.01" required>
-        <input type="number" id="assDia" placeholder="Dia da cobrança" min="1" max="31" required>
-        <button type="submit" class="btn-add">+ Adicionar</button>
-    </form></div>
-    <div id="listaAss" class="items-container"></div>
+    <h2 class="sec-title">🕘 Histórico de movimentações</h2>
+    <div class="filters"><select id="histFiltro"><option value="todos">Tudo</option><option value="entrada">Só entradas</option><option value="saida">Só saídas</option></select></div>
+    <div id="listaHist" class="items-container"></div>
     </div>
 
     <div id="aba-contas" style="display:none">

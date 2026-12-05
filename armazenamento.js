@@ -1,7 +1,7 @@
 // Armazenamento robusto: espelha os dados no IndexedDB, restaura se o navegador apagar o localStorage,
 // guarda cópias automáticas diárias (7 dias) e pede armazenamento persistente.
 (function() {
-    var CHAVES = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskFinancas', 'nrskConfig'];
+    var CHAVES = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskFinancas', 'nrskHorta', 'nrskConfig'];
     var nativoSet = Storage.prototype.setItem;
     var dbP = null;
 
@@ -80,6 +80,10 @@
                 return true;
             });
         },
+        disponivel: function() { return db().then(function(d) { return !!d; }); },
+        salvarFoto: function(id, dataUrl) { return guardar('foto-' + id, dataUrl); },
+        lerFoto: function(id) { return req('readonly', function(s) { return s.get('foto-' + id); }); },
+        apagarFoto: function(id) { return req('readwrite', function(s) { return s.delete('foto-' + id); }); },
         persistido: function() {
             return (navigator.storage && navigator.storage.persisted) ? navigator.storage.persisted() : Promise.resolve(false);
         }

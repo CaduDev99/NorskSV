@@ -87,6 +87,8 @@ function registrarGasto(g) {
     f.gastos = Array.isArray(f.gastos) ? f.gastos : [];
     var reg = { id: novoId(), desc: g.desc || 'Gasto', valor: v, data: g.data || hojeISO(), categoria: g.categoria || 'Outros', origem: g.origem || 'manual' };
     f.gastos.push(reg);
+    f.historico = Array.isArray(f.historico) ? f.historico : [];
+    f.historico.push({ id: novoId(), tipo: 'saida', desc: reg.desc, valor: v, forma: reg.categoria, ref: 'gasto-' + reg.id, quando: Date.now() });
     f.saldo = Math.round((f.saldo - v) * 100) / 100;
     localStorage.setItem('nrskFinancas', JSON.stringify(f));
     return reg;
