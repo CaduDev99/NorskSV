@@ -53,7 +53,7 @@ header {
 
 .brand-container h1 {
     font-size: 1.5rem;
-    margin-left: -12px;
+    margin-left: -1px;
 }
 
 .backup-actions {
@@ -312,3 +312,18 @@ button.btn-add:hover { background-color: var(--primary-hover); }
 }
 
 .btn-icon:hover { color: var(--text-main); }
+
+/* ---- Lotes ---- */
+.btn-lotes { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); border-radius: 12px; padding: 2px 10px; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
+.btn-lotes:hover { border-color: var(--accent); color: var(--text-main); }
+.lotes-box { margin: -4px 0 12px 14px; padding: 10px 12px; background-color: var(--card-bg); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; }
+.lotes-box h4 { font-size: 0.85rem; margin-bottom: 8px; color: var(--text-muted); font-weight: 600; }
+.lote-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+.lote-row label { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 0.8rem; }
+.lote-row input[type="date"], .lote-add input { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-family: inherit; }
+.lote-arm { color: var(--text-muted); font-size: 0.78rem; }
+.lote-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lote-add input[type="number"] { width: 90px; }
+.lotes-vazio { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 6px; }
+.lote-add input[type="date"] { width: auto; }
+.lote-add .qty-btn { width: auto; height: auto; padding: 7px 14px; white-space: nowrap; }

@@ -7,7 +7,7 @@ function salvarTarefas() {
 function formatarDataBR(dataStr) {
     if (!dataStr) return '';
     const p = dataStr.split('-');
-    return p + '/' + p + '/' + p;
+    return p[2] + '/' + p[1] + '/' + p[0];
 }
 
 function exportarBackupTarefas() {
@@ -54,7 +54,7 @@ function gerarPdfTarefas(tarefasFiltradas, ehHistorico) {
     janela.document.write(
         '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>' + tituloRelatorio + '</title>' +
         '<style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#2d4c3e;color:#fff}</style></head><body>' +
-        '<h2>NRSK SV — ' + tituloRelatorio + '</h2>' +
+        '<h2>NORSK SV — ' + tituloRelatorio + '</h2>' +
         '<table><thead><tr><th>Tarefa</th><th>Categoria</th><th>Prioridade</th><th>Prazo</th><th>Status / Conclusão</th></tr></thead><tbody>' + linhas + '</tbody></table></body></html>'
     );
     janela.document.close();

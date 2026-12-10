@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORSK SV - Horta</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="../armazenamento.js"></script>
+    <script src="../config.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand-container">
+            <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
+            <h1>Horta</h1>
+        </div>
+        <div class="backup-actions">
+            <a href="../index.html" class="btn-back">⬅️ Voltar</a>
+        </div>
+    </header>
+
+    <div class="fin-tabs">
+        <button type="button" id="tabCulturas" class="active">🌱 Minhas culturas</button>
+        <button type="button" id="tabGuia">📅 Guia de plantio</button>
+    </div>
+
+    <div id="aba-culturas">
+        <div class="summary-grid">
+            <div class="summary-card card-paid"><span>Culturas ativas</span><strong id="resAtivas">0</strong></div>
+            <div class="summary-card card-pending"><span>Para colher (este mês ou atrasadas)</span><strong id="resColher">0</strong></div>
+            <div class="summary-card"><span>Já colhidas</span><strong id="resColhidas">0</strong></div>
+        </div>
+
+        <div class="form-card">
+            <form id="formCultura" class="form-grid">
+                <input type="text" id="cNome" list="nomesGuia" placeholder="Cultura (ex: Alface, Tomate)" required>
+                <datalist id="nomesGuia"></datalist>
+                <input type="text" id="cLocal" placeholder="Onde? (canteiro 1, vaso, quintal)">
+                <input type="text" id="cQtd" placeholder="Quantidade (ex: 12 pés)">
+                <label class="campo-rotulo">Data do plantio<input type="date" id="cPlantio" required></label>
+                <label class="campo-rotulo">Mês previsto da colheita<input type="month" id="cColheita"></label>
+                <button type="submit" class="btn-add">+ Adicionar cultura</button>
+            </form>
+        </div>
+
+        <div class="filters"><select id="filtroCult"><option value="ativas">Culturas ativas</option><option value="colhidas">Já colhidas</option><option value="todas">Todas</option></select></div>
+        <div id="listaCulturas" class="items-container"></div>
+    </div>
+
+    <div id="aba-guia" style="display:none">
+        <div class="chips" id="guiaTipos">
+            <button type="button" class="chip active" data-tipo="h">🥬 Hortaliças</button>
+            <button type="button" class="chip" data-tipo="t">🌿 Temperos</button>
+            <button type="button" class="chip" data-tipo="e">🍵 Ervas medicinais</button>
+        </div>
+        <p class="guia-aviso" id="guiaAvisoErvas" style="display:none"></p>
+        <p class="guia-aviso">Guia geral e aproximado das épocas de plantio. O clima local, a altitude e a variedade mudam o resultado: confirme com a extensão rural ou com produtores da sua região.</p>
+        <div class="guia-filtros">
+            <select id="guiaRegiao" aria-label="Região"></select>
+            <input type="text" id="guiaBusca" placeholder="Buscar hortaliça...">
+            <label><input type="checkbox" id="guiaAgora"> Só o que dá para plantar este mês</label>
+        </div>
+        <div id="listaGuia"></div>
+    </div>
+
+    <script src="../util.js"></script>
+    <script src="guia-horta.js"></script>
+    <script src="fichas-plantas.js"></script>
+    <script src="dados-horta.js"></script>
+    <script src="app-horta.js"></script>
+</body>
+</html>

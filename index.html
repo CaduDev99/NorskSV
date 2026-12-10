@@ -5,25 +5,27 @@
     <link rel="shortcut icon" href="assets/logo.png" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1e2421">
-    <title>NRSK SV - Plataforma Doméstica</title>
+    <title>NORSK SV - Plataforma Doméstica</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/logo.png">
 
+    <script src="armazenamento.js"></script>
+    <script src="config.js"></script>
 </head>
 <body>
 
     <header>
         <div class="brand-container">
-            <img src="assets/logo.png" alt="Logo NRSK SV" class="app-logo">
+            <img src="assets/logo.png" alt="Logo NORSK SV" class="app-logo">
             <div>
-                <h1>NRSK SV</h1>
+                <h1>NORSK SV</h1>
                 <p class="subtitle">Central de Gestão e Armazenamento</p>
             </div>
         </div>
         <div class="backup-actions">
-            <button type="button" id="btnBackupGeral">⬇️ Backup Geral</button>
-            <button type="button" id="btnRestaurarGeral">⬆️ Restaurar Tudo</button>
+            <button type="button" id="btnBackupGeral" title="Backup de todos os módulos">⬇️ Backup</button>
+            <button type="button" id="btnRestaurarGeral" title="Restaurar o backup de todos os módulos">⬆️ Restaurar</button>
             <input type="file" id="importGeralFile" style="display:none" accept=".json">
         </div>
     </header>
@@ -47,21 +49,36 @@
             </div>
         </a>
 
-        <a href="contas/index.html" class="module-card">
-            <div class="module-icon">🧾</div>
-            <div class="module-info">
-                <h2>Contas da Casa</h2>
-                <p>Controle vencimentos mensais, contas fixas e valores pendentes.</p>
-                <span id="resumoContas" class="module-badge">Carregando...</span>
-            </div>
-        </a>
-
         <a href="tarefas/index.html" class="module-card">
             <div class="module-icon">✅</div>
             <div class="module-info">
                 <h2>Tarefas & Agenda</h2>
                 <p>Organize compromissos, trabalho, casa e manutenções por prioridade.</p>
                 <span id="resumoTarefas" class="module-badge">Carregando...</span>
+            </div>
+        </a>
+        <a href="financas/index.html" class="module-card">
+            <div class="module-icon">💰</div>
+            <div class="module-info">
+                <h2>Finanças</h2>
+                <p>Contas da casa, salário, valores a receber, assinaturas, caixinhas, investimentos e gráfico.</p>
+                <span id="resumoFinancas" class="module-badge">Carregando...</span>
+            </div>
+        </a>
+        <a href="horta/index.html" class="module-card">
+            <div class="module-icon">🌱</div>
+            <div class="module-info">
+                <h2>Horta</h2>
+                <p>Culturas, procedimentos, evolução em fotos e guia de plantio por região.</p>
+                <span id="resumoHorta" class="module-badge">Carregando...</span>
+            </div>
+        </a>
+        <a href="notas/index.html" class="module-card">
+            <div class="module-icon">📝</div>
+            <div class="module-info">
+                <h2>Bloco de Notas</h2>
+                <p>Anotações livres e listas com itens para marcar.</p>
+                <span id="resumoNotas" class="module-badge">Carregando...</span>
             </div>
         </a>
     </main>

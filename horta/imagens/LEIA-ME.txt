@@ -1,0 +1,53 @@
+FOTOS DAS PLANTAS (opcional)
+
+Coloque aqui uma foto de cada planta para ela aparecer na ficha do guia, mesmo sem internet.
+Use o nome do arquivo exatamente como abaixo (.jpg ou .webp). Prefira fotos com até 1000 px de largura.
+Use apenas imagens suas ou com licença que permita o uso (por exemplo, Wikimedia Commons com atribuição quando exigida).
+
+Alface  ->  alface.jpg
+Rúcula  ->  rucula.jpg
+Couve  ->  couve.jpg
+Espinafre  ->  espinafre.jpg
+Repolho  ->  repolho.jpg
+Brócolis  ->  brocolis.jpg
+Couve-flor  ->  couve-flor.jpg
+Cenoura  ->  cenoura.jpg
+Beterraba  ->  beterraba.jpg
+Rabanete  ->  rabanete.jpg
+Cebola  ->  cebola.jpg
+Alho  ->  alho.jpg
+Tomate  ->  tomate.jpg
+Pimentão  ->  pimentao.jpg
+Pepino  ->  pepino.jpg
+Abóbora  ->  abobora.jpg
+Abobrinha  ->  abobrinha.jpg
+Berinjela  ->  berinjela.jpg
+Quiabo  ->  quiabo.jpg
+Vagem  ->  vagem.jpg
+Milho verde  ->  milho-verde.jpg
+Mandioca  ->  mandioca.jpg
+Batata-doce  ->  batata-doce.jpg
+Batata  ->  batata.jpg
+Morango  ->  morango.jpg
+Salsa  ->  salsa.jpg
+Cebolinha  ->  cebolinha.jpg
+Coentro  ->  coentro.jpg
+Manjericão  ->  manjericao.jpg
+Hortelã  ->  hortela.jpg
+Alecrim  ->  alecrim.jpg
+Orégano  ->  oregano.jpg
+Tomilho  ->  tomilho.jpg
+Louro  ->  louro.jpg
+Pimenta-malagueta  ->  pimenta-malagueta.jpg
+Erva-cidreira  ->  erva-cidreira.jpg
+Capim-limão (capim-santo)  ->  capim-limao-capim-santo.jpg
+Camomila  ->  camomila.jpg
+Hortelã-pimenta  ->  hortela-pimenta.jpg
+Boldo  ->  boldo.jpg
+Erva-doce  ->  erva-doce.jpg
+Calêndula  ->  calendula.jpg
+Guaco  ->  guaco.jpg
+Babosa  ->  babosa.jpg
+Gengibre  ->  gengibre.jpg
+Cúrcuma (açafrão-da-terra)  ->  curcuma-acafrao-da-terra.jpg
+Sálvia  ->  salvia.jpg

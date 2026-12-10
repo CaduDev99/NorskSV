@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORSK SV - Bloco de Notas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="../armazenamento.js"></script>
+    <script src="../config.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand-container">
+            <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
+            <h1>Bloco de Notas</h1>
+        </div>
+        <div class="backup-actions">
+            <a href="../index.html" class="btn-back">⬅️ Voltar</a>
+        </div>
+    </header>
+
+    <div class="notas-barra">
+        <button type="button" id="btnNovaNota" class="btn-add">＋ Nova nota</button>
+        <button type="button" id="btnNovaLista" class="btn-add">＋ Nova lista</button>
+    </div>
+    <div class="guia-filtros">
+        <input type="text" id="notasBusca" placeholder="Buscar nas notas...">
+        <select id="notasFiltro"><option value="todas">Tudo</option><option value="nota">📝 Só notas</option><option value="lista">✅ Só listas</option></select>
+    </div>
+    <div id="listaNotas" class="notas-grid"></div>
+
+    <div id="editorNota" class="modal-overlay nota-modal" style="display:none">
+        <div class="nota-box">
+            <div class="nota-topo">
+                <input type="text" id="nTitulo" placeholder="Título" maxlength="120">
+                <button type="button" id="nFixar" class="nota-ic" title="Fixar no topo">📌</button>
+                <button type="button" id="nExcluir" class="nota-ic" title="Excluir">🗑️</button>
+                <button type="button" id="nFechar" class="nota-ic" title="Fechar">✕</button>
+            </div>
+            <div class="nota-cores" id="nCores"></div>
+            <textarea id="nTexto" placeholder="Escreva aqui..."></textarea>
+            <div id="nLista">
+                <div id="nItens"></div>
+                <div class="item-add"><input type="text" id="nNovoItem" placeholder="Novo item (Enter para adicionar)"><button type="button" id="nAddItem" class="btn-add">＋</button></div>
+                <button type="button" id="nLimpar" class="nota-limpar">🧹 Remover itens marcados</button>
+            </div>
+            <p class="nota-info" id="nInfo"></p>
+        </div>
+    </div>
+
+    <script src="../util.js"></script>
+    <script src="app-notas.js"></script>
+</body>
+</html>

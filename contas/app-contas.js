@@ -6,7 +6,7 @@ const importContasFile = document.getElementById('importContasFile');
 formConta.addEventListener('submit', function(e) {
     e.preventDefault();
     listaContas.push({
-        id: Date.now(),
+        id: novoId(),
         nome: document.getElementById('contaNome').value.trim(),
         categoria: document.getElementById('contaCategoria').value,
         valor: parseFloat(document.getElementById('contaValor').value),
@@ -42,7 +42,7 @@ function alternarPagamento(id) {
         if (confirm('Conta fixa paga! Deseja lançar automaticamente a fatura do próximo mês?')) {
             conta.proximaGerada = true;
             listaContas.push({
-                id: Date.now() + 1,
+                id: novoId(),
                 nome: conta.nome,
                 categoria: conta.categoria,
                 valor: conta.valor,
@@ -137,9 +137,9 @@ function renderizarContas() {
         card.className = 'bill-card ' + cardClass;
         card.innerHTML =
             '<div class="bill-info">' +
-                '<h3>' + c.nome + (c.recorrente ? ' 🔄' : '') + '</h3>' +
+                '<h3>' + esc(c.nome) + (c.recorrente ? ' 🔄' : '') + '</h3>' +
                 '<div class="bill-meta">' +
-                    '<span>📁 ' + c.categoria + '</span>' +
+                    '<span>📁 ' + esc(c.categoria) + '</span>' +
                     '<span>📅 Vence: <strong>' + formatarDataBR(c.vencimento) + '</strong></span>' +
                     badge +
                 '</div>' +
