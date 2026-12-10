@@ -113,7 +113,7 @@ function renderizar() {
             }
         }
 
-        const localHtml = item.local ? '<span>📍 ' + esc(item.local) + '</span>' : '';
+        const localHtml = item.local ? '<span>📍 ' + item.local + '</span>' : '';
         let datasHtml = '';
         if (item.dataArmazenamento || item.dataValidade) {
             const txtArm = item.dataArmazenamento ? '<span>📦 Armazenado: <strong>' + formatarDataBR(item.dataArmazenamento) + '</strong></span>' : '';
@@ -125,14 +125,13 @@ function renderizar() {
         card.className = 'item-card ' + statusClass;
         card.innerHTML =
             '<div class="item-info">' +
-                '<h3>' + esc(item.nome) + '</h3>' +
+                '<h3>' + item.nome + '</h3>' +
                 '<div class="item-meta">' +
-                    '<span>📁 ' + esc(item.categoria) + '</span>' +
+                    '<span>📁 ' + item.categoria + '</span>' +
                     localHtml +
                     '<span>⚠️ Mín: ' + item.minimo + ' ' + unidade + '</span>' +
                     badgeHtml +
                     validadeBadge +
-                    '<button type="button" class="btn-lotes" onclick="alternarLotes(' + item.id + ')">📦 Lotes (' + garantirLotes(item).lotes.length + ')</button>' +
                 '</div>' +
                 datasHtml +
             '</div>' +
@@ -144,27 +143,6 @@ function renderizar() {
                 '<button type="button" class="btn-icon" onclick="removerItem(' + item.id + ')" title="Excluir">🗑️</button>' +
             '</div>';
         lista.appendChild(card);
-
-        if (lotesAbertos.has(item.id)) {
-            const box = document.createElement('div');
-            box.className = 'lotes-box';
-            let h = '<h4>📦 Lotes de ' + esc(item.nome) + ' (sai primeiro o que vence antes)</h4>';
-            if (!item.lotes.length) h += '<p class="lotes-vazio">Nenhum lote em estoque.</p>';
-            ordemLotes(item).forEach(function(l) {
-                const dl = verificarValidade(l.validade);
-                let tag = '<span class="badge badge-ok">sem validade</span>';
-                if (dl !== null) tag = dl < 0 ? '<span class="badge badge-out">vencido há ' + Math.abs(dl) + 'd</span>' : (dl <= 60 ? '<span class="badge badge-low">vence em ' + dl + 'd</span>' : '<span class="badge badge-ok">ok</span>');
-                h += '<div class="lote-row"><strong>' + l.qtd + ' ' + esc(unidade) + '</strong>' +
-                    '<label>Validade <input type="date" value="' + esc(l.validade || '') + '" onchange="alterarValidadeLote(' + item.id + ', ' + l.id + ', this.value)"></label>' +
-                    '<span class="lote-arm">entrou em ' + formatarDataBR(l.armazenado) + '</span>' + tag +
-                    '<button type="button" class="btn-icon" onclick="removerLote(' + item.id + ', ' + l.id + ')" title="Excluir lote">🗑️</button></div>';
-            });
-            h += '<div class="lote-add"><input type="number" id="loteQtd-' + item.id + '" placeholder="Qtd" min="0.01" step="any">' +
-                '<input type="date" id="loteVal-' + item.id + '" title="Validade do lote">' +
-                '<button type="button" class="qty-btn" onclick="adicionarLoteForm(' + item.id + ')">＋ Lote</button></div>';
-            box.innerHTML = h;
-            lista.appendChild(box);
-        }
     });
 }
 

@@ -26,7 +26,7 @@ function puxarFaltantesDoEstoque() {
         if (!jaExiste) {
             const sugestaoQtd = Math.max(1, itemEst.minimo - itemEst.quantidade);
             listaCompras.push({
-                id: novoId(),
+                id: Date.now() + Math.random(),
                 nome: itemEst.nome,
                 marca: '',
                 qtd: sugestaoQtd,
@@ -60,7 +60,7 @@ function calcularResumoCarrinho() {
     return {
         pegosCount: itensPegos.length,
         totalCount: totalItens,
-        valorTotal: Math.round(valorTotal * 100) / 100
+        valorTotal: valorTotal
     };
 }
 
@@ -95,65 +95,52 @@ function importarBackupMercado(event, callbackSucesso) {
     leitor.readAsText(arquivo);
 }
 
-function enviarComprasParaEstoque(valorPago) {
-    const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego' && !i.enviado; });
+function enviarComprasParaEstoque() {
+    const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego'; });
     if (itensPegos.length === 0) {
-        alert('Nenhum item novo marcado como "✅ Peguei" para enviar (itens já enviados não são somados de novo).');
+        alert('Nenhum item marcado como "✅ Peguei" para enviar.');
         return false;
     }
 
-    const estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
-    const hojeIso = hojeISO();
+    let estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
+    
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+    const hojeISO = ano + '-' + mes + '-' + dia;
 
     let atualizados = 0;
     let criados = 0;
 
     itensPegos.forEach(function(itemMercado) {
-        const chave = normalizarNome(itemMercado.nome);
-        const unidMercado = itemMercado.unidade || 'un';
-        let somado = false;
+        const nomeLimpo = itemMercado.nome.trim();
+        const indexExistente = estoqueAtual.findIndex(function(e) {
+            return e.nome.toLowerCase() === nomeLimpo.toLowerCase();
+        });
 
-        for (let k = 0; k < estoqueAtual.length && !somado; k++) {
-            const e = estoqueAtual[k];
-            if (normalizarNome(e.nome) !== chave) continue;
-            const qtdConvertida = converterQtd(Number(itemMercado.qtd), unidMercado, e.unidade || 'un');
-            if (qtdConvertida === null) continue; // unidade incompativel: não mistura
-            garantirLotes(e);
-            adicionarLote(e, qtdConvertida, '', hojeIso); // cada compra vira um lote (a validade pode ser preenchida no estoque)
-            somado = true;
-        }
-
-        if (somado) {
+        if (indexExistente !== -1) {
+            const novaQtd = Number(estoqueAtual[indexExistente].quantidade) + Number(itemMercado.qtd);
+            estoqueAtual[indexExistente].quantidade = Math.round(novaQtd * 100) / 100;
+            estoqueAtual[indexExistente].dataArmazenamento = hojeISO;
             atualizados++;
         } else {
-            const novo = {
-                id: novoId(),
-                nome: itemMercado.nome.trim(),
+            estoqueAtual.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                nome: nomeLimpo,
                 categoria: 'Alimentos',
-                quantidade: 0,
-                unidade: unidMercado,
+                quantidade: Number(itemMercado.qtd),
+                unidade: itemMercado.unidade || 'un',
                 minimo: 1,
-                dataArmazenamento: '',
-                dataValidade: '',
-                lotes: []
-            };
-            adicionarLote(novo, Number(itemMercado.qtd), '', hojeIso);
-            estoqueAtual.push(novo);
+                dataArmazenamento: hojeISO,
+                dataValidade: ''
+            });
             criados++;
         }
-        itemMercado.enviado = true;
     });
 
     localStorage.setItem('meuEstoqueCasa', JSON.stringify(estoqueAtual));
-    salvarDadosMercado();
-
-    // Gasto nas Finanças: usa o valor pago no caixa; se não foi informado, o total da lista
-    const totalLista = itensPegos.reduce(function(s, i) { return s + Number(i.qtd) * Number(i.preco || 0); }, 0);
-    const pago = parseFloat(valorPago) > 0 ? parseFloat(valorPago) : totalLista;
-    const gasto = registrarGasto({ desc: 'Compra no mercado (' + itensPegos.length + ' item(ns))', valor: pago, categoria: 'Mercado', origem: 'mercado' });
-
-    alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)' +
-        (gasto ? '\n• ' + gasto.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' lançado(s) como gasto e descontado(s) da conta corrente' : ''));
+    alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)');
     return true;
 }
 
@@ -169,16 +156,15 @@ function gerarPdfMercado(apenasComprados, valorPagoCaixa) {
 
     const dataEmissao = new Date().toLocaleDateString('pt-BR');
     const janelaPrint = window.open('', '_blank');
-    if (!janelaPrint) { alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.'); return; }
     const resumo = calcularResumoCarrinho();
 
     const linhas = itensFiltrados.map(function(item) {
         const subtotal = item.qtd * (item.preco || 0);
         const statusLabel = item.status === 'pego' ? 'Comprado' : (item.status === 'faltou' ? 'Não tinha' : 'Pendente');
         return '<tr>' +
-            '<td>' + esc(item.nome) + (item.extra ? ' <em>(Extra)</em>' : '') + '</td>' +
-            '<td>' + esc(item.marca || '-') + '</td>' +
-            '<td>' + item.qtd + ' ' + esc(item.unidade || 'un') + '</td>' +
+            '<td>' + item.nome + (item.extra ? ' <em>(Extra)</em>' : '') + '</td>' +
+            '<td>' + (item.marca || '-') + '</td>' +
+            '<td>' + item.qtd + ' ' + (item.unidade || 'un') + '</td>' +
             '<td>' + formatarMoeda(item.preco) + '</td>' +
             '<td><strong>' + formatarMoeda(subtotal) + '</strong></td>' +
             '<td>' + statusLabel + '</td>' +

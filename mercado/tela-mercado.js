@@ -22,12 +22,12 @@ function renderizarPlanejamento() {
 
     listaCompras.forEach(function(item) {
         const unidade = item.unidade || 'un';
-        const marcaTexto = item.marca ? ' • Marca: ' + esc(item.marca) : '';
+        const marcaTexto = item.marca ? ' • Marca: ' + item.marca : '';
         const div = document.createElement('div');
         div.className = 'plan-item';
         div.innerHTML = 
             '<div class="plan-item-info">' +
-                '<strong>' + esc(item.nome) + '</strong>' +
+                '<strong>' + item.nome + '</strong>' +
                 '<span>Quantidade: ' + item.qtd + ' ' + unidade + marcaTexto + '</span>' +
             '</div>' +
             '<button type="button" class="btn-delete" onclick="removerItem(' + item.id + ')" title="Remover">🗑️</button>';
@@ -62,7 +62,7 @@ function renderizarCorredor() {
         card.className = 'shop-card ' + classeStatus;
         card.innerHTML = 
             '<div class="shop-top">' +
-                '<div class="shop-title">' + esc(item.nome) + badgeExtra + '</div>' +
+                '<div class="shop-title">' + item.nome + badgeExtra + '</div>' +
                 '<div class="shop-actions">' +
                     '<button type="button" class="btn-status ' + (item.status === 'pego' ? 'active-pego' : '') + '" onclick="definirStatus(' + item.id + ', \'pego\')">✅ Peguei</button>' +
                     '<button type="button" class="btn-status ' + (item.status === 'faltou' ? 'active-faltou' : '') + '" onclick="definirStatus(' + item.id + ', \'faltou\')">❌ Não tinha</button>' +
@@ -71,7 +71,7 @@ function renderizarCorredor() {
             '<div class="shop-inputs">' +
                 '<div class="field">' +
                     '<label>Marca</label>' +
-                    '<input type="text" value="' + esc(item.marca || '') + '" placeholder="Ex: Tio João" onchange="atualizarCampo(' + item.id + ', \'marca\', this.value)">' +
+                    '<input type="text" value="' + (item.marca || '') + '" placeholder="Ex: Tio João" onchange="atualizarCampo(' + item.id + ', \'marca\', this.value)">' +
                 '</div>' +
                 '<div class="field">' +
                     '<label>Qtd / Unid.</label>' +
