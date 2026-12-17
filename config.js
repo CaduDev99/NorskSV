@@ -156,7 +156,19 @@
         var linhaHome = document.querySelector('.backup-actions');
         if (!linhaHome) document.body.appendChild(btn); // só aparece flutuante se a página não tiver a linha de botões
         if (linhaHome) {
-            var bh = document.createElement('button'); bh.type = 'button'; bh.id = 'btnConfigHome'; bh.textContent = '⚙️'; bh.title = 'Configurações (tema e avisos)'; bh.setAttribute('aria-label', 'Configurações'); bh.onclick = alternar;
+            var bh = document.createElement('button'); bh.type = 'button'; bh.id = 'btnConfigHome';
+            var ferramentasFinancas = linhaHome.classList.contains('finance-tools');
+            if (ferramentasFinancas) {
+                bh.className = 'finance-config-button';
+                var svgCfg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svgCfg.setAttribute('viewBox', '0 0 24 24'); svgCfg.setAttribute('class', 'finance-tool-icon'); svgCfg.setAttribute('aria-hidden', 'true');
+                [['line',{x1:'4',y1:'6',x2:'20',y2:'6'}],['line',{x1:'4',y1:'12',x2:'20',y2:'12'}],['line',{x1:'4',y1:'18',x2:'20',y2:'18'}],['circle',{cx:'9',cy:'6',r:'2'}],['circle',{cx:'15',cy:'12',r:'2'}],['circle',{cx:'11',cy:'18',r:'2'}]].forEach(function(item) {
+                    var forma = document.createElementNS('http://www.w3.org/2000/svg', item[0]);
+                    Object.keys(item[1]).forEach(function(k) { forma.setAttribute(k, item[1][k]); }); svgCfg.appendChild(forma);
+                });
+                bh.appendChild(svgCfg); bh.appendChild(document.createTextNode('Configurações'));
+            } else bh.textContent = '⚙️';
+            bh.title = 'Configurações (tema e avisos)'; bh.setAttribute('aria-label', 'Configurações'); bh.onclick = alternar;
             linhaHome.appendChild(bh);
         }
     }
@@ -222,7 +234,7 @@
     var AJUDA = {
         home: ['Como usar o NORSK SV', [
             ['Visão geral', ['A tela inicial reúne os módulos. Toque em um cartão para abrir.', 'O selo de cada cartão mostra um resumo: itens em falta, contas pendentes, culturas para colher, número de notas…']],
-            ['Botões do topo', ['⬇️ Backup Geral: baixa um arquivo com todos os dados do app. Guarde em local seguro.', '⬆️ Restaurar Tudo: carrega um backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
+            ['Botões do topo', ['⬇️ Backup Geral: baixa um arquivo com todos os dados do app. Guarde em local seguro.', '⬆️ Carregar backup: seleciona um arquivo de backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
             ['Avisos', ['Quando o app está aberto, ele avisa sobre validades, itens em falta, contas, assinaturas e tarefas. Ative as notificações em ⚙️ para receber também os avisos do sistema.']],
             ['Seus dados', ['Tudo fica salvo neste aparelho e funciona sem internet. Faça backups de vez em quando; o app também guarda uma cópia automática por dia (veja em ⚙️).']]]],
         estoque: ['Como usar o Estoque', [
@@ -230,17 +242,17 @@
             ['Quantidades', ['Use − e + para consumir ou repor. Ao consumir, sai primeiro o lote que vence antes.', '✏️ edita o item e 🗑️ exclui.']],
             ['Lotes e validades', ['📦 Lotes mostra cada compra separada, com a sua validade. Você pode adicionar lotes, ajustar a validade ou excluir.', 'Compras vindas do Mercado entram como um lote novo: preencha a validade depois.']],
             ['Alertas', ['Os cartões do topo mostram o total guardado, os itens a repor e os vencidos ou vencendo (próximos 60 dias).']],
-            ['Relatório e backup', ['📄 Salvar PDF gera um relatório. Backup e Restaurar cuidam só dos dados do estoque.']]]],
+            ['Relatório e backup', ['📄 Salvar PDF gera um relatório. Backup e Carregar backup cuidam só dos dados do estoque.']]]],
         mercado: ['Como usar o Mercado', [
             ['1. Montar Lista', ['Adicione o que precisa comprar (nome, quantidade e unidade).', '“📥 Puxar Faltantes” coloca na lista os itens que estão abaixo do mínimo no estoque. “💾 Salvar / Backup da Lista” guarda a lista.']],
             ['2. Modo Mercado', ['No mercado, toque em ✅ Peguei e informe a marca, a quantidade e o preço de cada item. O total aparece no rodapé.', 'Pegou algo que não estava na lista? Use “Pegou algo fora da lista?” e “Adicionar ao Carrinho”.']],
             ['Finalizar a compra', ['Toque em “✅ Finalizar Compra”, digite o valor cobrado no caixa e confira a diferença. “📄 Gerar PDF” e “⬇️ Salvar Backup” guardam o comprovante.', 'Com “📦 Enviar Itens Pegos para o Estoque”, os itens entram como lote novo (somando se já existirem; kg↔g e L↔ml são convertidos).', 'A compra também vira um gasto em Finanças e é descontada da conta corrente.', 'Itens já enviados não são enviados de novo.']]]],
         financas: ['Como usar as Finanças', [
-            ['Seus valores', ['Conta corrente, investimentos e moedas permitem somar, tirar ou definir o total. Ajustes no saldo entram no histórico; moedas estrangeiras não são convertidas para reais.', '“＋ Adicionar outra moeda” inclui libra, franco, iene e outras. Elas não são convertidas para reais.']],
-            ['Resumo do mês', ['Entradas, saídas e o valor previsto na conta corrente no fim do mês. O patrimônio total soma, em reais, conta corrente, caixinhas e investimentos.']],
-            ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Caixinha e Salário também ficam aqui.', '🧹 Limpar dados apaga só o que você marcar, para recomeçar.']],
-            ['Histórico', ['Mostra cada movimentação com data, hora e forma. A lixeira exclui um gasto ou entrada e devolve o valor.']],
-            ['Contas da casa', ['Cadastre contas fixas (repetem todo mês) ou avulsas. Ao marcar como paga, o valor sai da conta corrente; se desmarcar, volta.']]]],
+            ['Seus valores', ['Conta corrente, moedas e o saldo de investimentos anteriores podem ser ajustados manualmente. Compras e vendas da carteira são lançadas em Investimentos e ficam ligadas ao saldo. Cotações e câmbio são manuais nesta versão.', '“＋ Adicionar outra moeda” inclui libra, franco, iene e outras. Elas não são convertidas para reais.']],
+            ['Resumo do mês', ['Entradas, saídas e o valor previsto na conta corrente no fim do mês. Compras e vendas de investimentos aparecem como transferências, sem inflar receitas ou gastos; o lucro/prejuízo realizado é mostrado à parte.']],
+            ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Salário também é configurado aqui. Caixinhas e reservas ficam em Investimentos.', '🧹 Limpar dados apaga só o que você marcar, para recomeçar.']],
+            ['Histórico', ['Mostra entradas, saídas e transferências. As operações de investimento podem ser removidas na lista de operações, com reversão da movimentação correspondente no saldo.']],
+            ['Contas da casa', ['As contas e o saldo ficam na mesma visão. Cadastre contas fixas (repetem todo mês) ou avulsas. Ao marcar como paga, o valor sai da conta corrente; se desmarcar, volta.']]]],
         horta: ['Como usar a Horta', [
             ['Minhas culturas', ['Toque em “＋ Nova cultura”: nome, local, quantidade, data do plantio e mês previsto da colheita (o app sugere pelo ciclo da planta).', 'Marque ✅ Colhi quando terminar; dá para reabrir depois.']],
             ['Registros', ['📋 Registros guarda o que você fez: rega, adubação, poda, produtos aplicados, transplante, pragas e observações.']],
@@ -249,7 +261,7 @@
             ['Atenção', ['O guia é uma referência geral. Ervas medicinais: uso tradicional, que não substitui orientação de um profissional de saúde.']]]],
         tarefas: ['Como usar as Tarefas', [
             ['Criar tarefas', ['Toque em “＋ Nova tarefa”, informe título, categoria, prioridade, data e hora e confirme em “+ Adicionar Tarefa”.']],
-            ['Acompanhar', ['Marque como feita quando concluir. “📋 Pendentes” mostra o que falta e “✅ Histórico Concluídas” o que já foi feito; “🧹 Limpar Histórico” esvazia a lista de concluídas.', '📄 PDF, ⬇️ Backup e ⬆️ Restaurar cuidam só das tarefas.']],
+            ['Acompanhar', ['Marque como feita quando concluir. “📋 Pendentes” mostra o que falta e “✅ Histórico Concluídas” o que já foi feito; “🧹 Limpar Histórico” esvazia a lista de concluídas.', '📄 PDF, ⬇️ Backup e ⬆️ Carregar backup cuidam só das tarefas.']],
             ['Lembretes', ['Tarefas do dia aparecem nos avisos. À noite, o app lembra das tarefas de amanhã. Escolha a hora em ⚙️ Configurações.']]]],
         notas: ['Como usar o Bloco de Notas', [
             ['Criar', ['“＋ Nova nota” abre um texto livre. “＋ Nova lista” cria uma lista com itens para marcar (compras, tarefas, checklist).']],
@@ -261,6 +273,8 @@
         return m ? m[1] : 'home';
     }
     function montarAjuda() {
+        // Finanças tem guias separados para Visão geral e Investimentos.
+        if (paginaAtual() === 'financas') return;
         var linha = document.querySelector('.backup-actions'); if (!linha) return;
         var dados = AJUDA[paginaAtual()]; if (!dados) return;
         var b = document.createElement('button'); b.type = 'button'; b.id = 'btnAjuda'; b.title = 'Como usar esta página'; b.setAttribute('aria-label', 'Ajuda'); b.textContent = 'ℹ️';

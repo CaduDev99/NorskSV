@@ -88,7 +88,19 @@ function carregarResumoFinancas() {
     contas = lerSeguro('nrskContasCasa', [], 'array');
     const pend = contas.filter(function(c) { return !c.paga; }).length;
     const soma = function(l) { return (l || []).reduce(function(s, x) { return s + (Number(x.valor) || 0); }, 0); };
-    const total = f ? (Number(f.saldo) || 0) + soma(f.caixinhas) + (Number(f.investimentos) || 0) : 0;
+    let valorAtivos = 0;
+    if (f && Array.isArray(f.ativos)) {
+        valorAtivos = f.ativos.reduce(function(totalAtivos, ativo) {
+            let quantidade = 0;
+            (Array.isArray(f.operacoesInvestimento) ? f.operacoesInvestimento : []).filter(function(o) { return o.ativoId === ativo.id; })
+                .slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; }).forEach(function(o) {
+                    if (o.tipo === 'compra') quantidade += Number(o.quantidade) || 0;
+                    else if (o.tipo === 'venda') quantidade = Math.max(0, quantidade - (Number(o.quantidade) || 0));
+                });
+            return totalAtivos + quantidade * (Number(ativo.cotacaoAtual) || 0) * (Number(ativo.cambioAtual) || 1);
+        }, 0);
+    }
+    const total = f ? (Number(f.saldo) || 0) + soma(f.caixinhas) + (Number(f.investimentos) || 0) + valorAtivos : 0;
     b.classList.remove('badge-alert');
     if (pend > 0) { b.textContent = pend + ' conta(s) pendente(s)'; b.classList.add('badge-alert'); }
     else if (total) b.textContent = 'Patrimônio: R$ ' + total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -156,13 +168,46 @@ function tipoDeChaveValido(chave, valor) {
             if (valor.moedas !== undefined && (!valor.moedas || typeof valor.moedas !== 'object' || Array.isArray(valor.moedas) || !Object.keys(valor.moedas).every(function(k) { return /^[A-Z]{3}$/.test(k) && isFinite(Number(valor.moedas[k])) && Number(valor.moedas[k]) >= 0; }))) return false;
             if (valor.salario !== undefined && (!valor.salario || typeof valor.salario !== 'object' || (valor.salario.valor !== undefined && !isFinite(Number(valor.salario.valor))) || (valor.salario.dia !== undefined && !isFinite(Number(valor.salario.dia))))) return false;
             const regValido = function(x, desc) { return x && Number.isSafeInteger(x.id) && typeof x[desc] === 'string' && isFinite(Number(x.valor)) && Number(x.valor) >= 0; };
+            const formatosAtivos = ['acao', 'fii', 'etf', 'fundo', 'renda-fixa', 'cripto', 'internacional', 'outro'];
+            const ativos = valor.ativos === undefined ? [] : valor.ativos;
+            const operacoes = valor.operacoesInvestimento === undefined ? [] : valor.operacoesInvestimento;
+            if (!Array.isArray(ativos) || !ativos.every(function(x) {
+                return x && Number.isSafeInteger(x.id) && typeof x.nome === 'string' && x.nome.trim() !== '' && formatosAtivos.indexOf(x.tipo) >= 0 &&
+                    typeof (x.ticker || '') === 'string' && /^[A-Z]{3}$/.test(x.moeda || 'BRL') && isFinite(Number(x.cotacaoAtual)) && Number(x.cotacaoAtual) >= 0 &&
+                    isFinite(Number(x.cambioAtual)) && Number(x.cambioAtual) > 0 && (x.atualizadoEm === undefined || !x.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(x.atualizadoEm)) &&
+                    (x.indexador === undefined || (typeof x.indexador === 'string' && x.indexador.length <= 40)) &&
+                    (x.taxaAnual === undefined || (isFinite(Number(x.taxaAnual)) && Number(x.taxaAnual) >= 0)) &&
+                    (x.vencimento === undefined || !x.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(x.vencimento));
+            })) return false;
+            if (!Array.isArray(operacoes) || !operacoes.every(function(x) {
+                if (!x || !Number.isSafeInteger(x.id) || !Number.isSafeInteger(x.ativoId) || ['compra', 'venda', 'provento'].indexOf(x.tipo) < 0 ||
+                    !/^\d{4}-\d{2}-\d{2}$/.test(x.data || '') || !isFinite(Number(x.cambio)) || Number(x.cambio) <= 0 ||
+                    !isFinite(Number(x.taxas || 0)) || Number(x.taxas || 0) < 0 || !isFinite(Number(x.valorCaixa)) ||
+                    (x.observacao !== undefined && (typeof x.observacao !== 'string' || x.observacao.length > 120)) ||
+                    (x.resultado !== undefined && !isFinite(Number(x.resultado)))) return false;
+                if (x.tipo === 'provento') return isFinite(Number(x.valor)) && Number(x.valor) > 0;
+                return isFinite(Number(x.quantidade)) && Number(x.quantidade) > 0 && isFinite(Number(x.preco)) && Number(x.preco) > 0 &&
+                    (x.resultado === undefined || isFinite(Number(x.resultado)));
+            }) || operacoes.some(function(x) { return !ativos.some(function(a) { return a.id === x.ativoId; }); })) return false;
+            for (let i = 0; i < ativos.length; i++) {
+                let quantidade = 0;
+                const lista = operacoes.filter(function(o) { return o.ativoId === ativos[i].id; }).slice()
+                    .sort(function(x, y) { return String(x.data).localeCompare(String(y.data)) || x.id - y.id; });
+                for (let j = 0; j < lista.length; j++) {
+                    if (lista[j].tipo === 'compra') quantidade += Number(lista[j].quantidade);
+                    else if (lista[j].tipo === 'venda') {
+                        if (Number(lista[j].quantidade) > quantidade + 0.00000001) return false;
+                        quantidade = Math.max(0, quantidade - Number(lista[j].quantidade));
+                    }
+                }
+            }
             const formato = {
                 caixinhas: function(x) { return regValido(x, 'nome'); },
                 recebimentos: function(x) { return regValido(x, 'desc') && typeof x.data === 'string' && typeof x.recebido === 'boolean'; },
                 assinaturas: function(x) { return regValido(x, 'nome') && isFinite(Number(x.dia)); },
                 gastos: function(x) { return regValido(x, 'desc') && typeof x.data === 'string'; },
                 entradas: function(x) { return regValido(x, 'desc') && typeof x.data === 'string'; },
-                historico: function(x) { return x && Number.isSafeInteger(x.id) && ['entrada', 'saida'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
+                historico: function(x) { return x && Number.isSafeInteger(x.id) && ['entrada', 'saida', 'transferencia'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
             };
             return ['saldo', 'investimentos'].every(function(k) { return valor[k] === undefined || isFinite(Number(valor[k])); }) && a.every(function(k) { return (valor[k] || []).every(formato[k]); });
         }

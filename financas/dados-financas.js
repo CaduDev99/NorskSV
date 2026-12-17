@@ -1,6 +1,52 @@
 const CHAVE_FIN = 'nrskFinancas';
 
-function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
+function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
+
+const TIPOS_ATIVO = ['acao', 'fii', 'etf', 'fundo', 'renda-fixa', 'cripto', 'internacional', 'outro'];
+const TIPOS_OPERACAO_INV = ['compra', 'venda', 'provento'];
+
+function ativoInvestimentoValido(a) {
+    return !!a && Number.isSafeInteger(a.id) && typeof a.nome === 'string' && a.nome.trim() !== '' &&
+        TIPOS_ATIVO.indexOf(a.tipo) >= 0 && typeof (a.ticker || '') === 'string' && /^[A-Z]{3}$/.test(a.moeda || 'BRL') &&
+        isFinite(Number(a.cotacaoAtual)) && Number(a.cotacaoAtual) >= 0 &&
+        isFinite(Number(a.cambioAtual)) && Number(a.cambioAtual) > 0 &&
+        (a.atualizadoEm === undefined || !a.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(a.atualizadoEm)) &&
+        (a.indexador === undefined || (typeof a.indexador === 'string' && a.indexador.length <= 40)) &&
+        (a.taxaAnual === undefined || (isFinite(Number(a.taxaAnual)) && Number(a.taxaAnual) >= 0)) &&
+        (a.vencimento === undefined || !a.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(a.vencimento));
+}
+
+function operacaoInvestimentoValida(o) {
+    if (!o || !Number.isSafeInteger(o.id) || !Number.isSafeInteger(o.ativoId) || TIPOS_OPERACAO_INV.indexOf(o.tipo) < 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(o.data || '') || !isFinite(Number(o.cambio)) || Number(o.cambio) <= 0 ||
+        !isFinite(Number(o.taxas || 0)) || Number(o.taxas || 0) < 0 || !isFinite(Number(o.valorCaixa)) ||
+        (o.observacao !== undefined && (typeof o.observacao !== 'string' || o.observacao.length > 120)) ||
+        (o.resultado !== undefined && !isFinite(Number(o.resultado))) ||
+        (o.valorLiquido !== undefined && (!isFinite(Number(o.valorLiquido)) || Number(o.valorLiquido) <= 0)) ||
+        (o.destino !== undefined && (o.tipo !== 'provento' || ['caixa', 'outro', 'reinvestir'].indexOf(o.destino) < 0)) ||
+        (o.reinvestimentoAtivoId !== undefined && !Number.isSafeInteger(o.reinvestimentoAtivoId)) ||
+        (o.reinvestimentoOperacaoId !== undefined && !Number.isSafeInteger(o.reinvestimentoOperacaoId)) ||
+        (o.origemDividendoId !== undefined && !Number.isSafeInteger(o.origemDividendoId))) return false;
+    if (o.tipo === 'provento') return isFinite(Number(o.valor)) && Number(o.valor) > 0;
+    return isFinite(Number(o.quantidade)) && Number(o.quantidade) > 0 && isFinite(Number(o.preco)) && Number(o.preco) > 0;
+}
+
+function operacoesCarteiraValidas(ativos, operacoes) {
+    return ativos.every(function(a) {
+        let quantidade = 0;
+        const lista = operacoes.filter(function(o) { return o.ativoId === a.id; }).slice()
+            .sort(function(x, y) { return String(x.data).localeCompare(String(y.data)) || x.id - y.id; });
+        for (let i = 0; i < lista.length; i++) {
+            const o = lista[i];
+            if (o.tipo === 'compra') quantidade += Number(o.quantidade);
+            else if (o.tipo === 'venda') {
+                if (Number(o.quantidade) > quantidade + 0.00000001) return false;
+                quantidade = Math.max(0, quantidade - Number(o.quantidade));
+            }
+        }
+        return true;
+    });
+}
 
 function estruturaFinValida(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
@@ -10,13 +56,31 @@ function estruturaFinValida(d) {
     if (d.salario !== undefined && (!d.salario || typeof d.salario !== 'object' || Array.isArray(d.salario) ||
         (d.salario.valor !== undefined && (!isFinite(Number(d.salario.valor)) || Number(d.salario.valor) < 0)) ||
         (d.salario.dia !== undefined && (!Number.isInteger(Number(d.salario.dia)) || Number(d.salario.dia) < 1 || Number(d.salario.dia) > 31)))) return false;
+    if (d.ativos !== undefined && (!Array.isArray(d.ativos) || !d.ativos.every(ativoInvestimentoValido))) return false;
+    if (d.operacoesInvestimento !== undefined && (!Array.isArray(d.operacoesInvestimento) || !d.operacoesInvestimento.every(operacaoInvestimentoValida))) return false;
+    if ((d.operacoesInvestimento || []).some(function(o) { return !(d.ativos || []).some(function(a) { return a.id === o.ativoId; }); })) return false;
+    const operacoesInv = d.operacoesInvestimento || [];
+    if (operacoesInv.some(function(o) {
+        if (o.tipo === 'provento' && o.destino === 'reinvestir') {
+            return !operacoesInv.some(function(compra) {
+                return compra.id === o.reinvestimentoOperacaoId && compra.tipo === 'compra' && compra.origemDividendoId === o.id && compra.ativoId === o.reinvestimentoAtivoId;
+            });
+        }
+        if (o.origemDividendoId !== undefined) {
+            return !operacoesInv.some(function(dividendo) {
+                return dividendo.id === o.origemDividendoId && dividendo.tipo === 'provento' && dividendo.destino === 'reinvestir' && dividendo.reinvestimentoOperacaoId === o.id;
+            });
+        }
+        return false;
+    })) return false;
+    if (!operacoesCarteiraValidas(d.ativos || [], d.operacoesInvestimento || [])) return false;
     const definicoes = {
         caixinhas: function(x) { return typeof x.nome === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)); },
         recebimentos: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string' && typeof x.recebido === 'boolean'; },
         assinaturas: function(x) { return typeof x.nome === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && isFinite(Number(x.dia)) && (x.ativa === undefined || typeof x.ativa === 'boolean'); },
         gastos: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string'; },
         entradas: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string'; },
-        historico: function(x) { return ['entrada', 'saida'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
+        historico: function(x) { return ['entrada', 'saida', 'transferencia'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
     };
     return Object.keys(definicoes).every(function(k) {
         return d[k] === undefined || (Array.isArray(d[k]) && d[k].every(function(x) { return x && Number.isSafeInteger(x.id) && definicoes[k](x); }));
@@ -35,6 +99,8 @@ function lerFin() {
                 moedas: Object.assign({ USD: 0, EUR: 0 }, d.moedas && typeof d.moedas === 'object' ? d.moedas : {}),
                 caixinhas: Array.isArray(d.caixinhas) ? d.caixinhas : [],
                 investimentos: Number(d.investimentos) || 0,
+                ativos: Array.isArray(d.ativos) ? d.ativos : [],
+                operacoesInvestimento: Array.isArray(d.operacoesInvestimento) ? d.operacoesInvestimento : [],
                 salario: Object.assign(p.salario, d.salario || {}),
                 recebimentos: Array.isArray(d.recebimentos) ? d.recebimentos : [],
                 assinaturas: Array.isArray(d.assinaturas) ? d.assinaturas : [],
@@ -51,12 +117,57 @@ function lerFin() {
 let fin = lerFin();
 function salvarFin() { localStorage.setItem(CHAVE_FIN, JSON.stringify(fin)); }
 function r2(n) { return Math.round(n * 100) / 100; }
+function r8(n) { return Math.round(n * 100000000) / 100000000; }
 function dinheiro(n) { return 'R$ ' + r2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function chaveMes(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 function soma(lista, f) { return lista.reduce(function(s, x) { return s + (Number(f(x)) || 0); }, 0); }
 function lerContasCasa() { try { const raw = localStorage.getItem('nrskContasCasa'); return raw === null ? [] : validarBackupContas(JSON.parse(raw)); } catch (e) { nrskSinalizarFalhaModulo('nrskContasCasa'); return []; } }
 function totalCaixinhas() { return r2(soma(fin.caixinhas, function(c) { return c.valor; })); }
-function patrimonio() { return r2(fin.saldo + totalCaixinhas() + fin.investimentos); }
+function calcularPosicaoAtivo(ativo, operacoes) {
+    let quantidade = 0, custoTotal = 0, realizado = 0, inconsistente = false;
+    const ops = (operacoes || fin.operacoesInvestimento).filter(function(o) { return o.ativoId === ativo.id; })
+        .slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; });
+    ops.forEach(function(o) {
+        if (o.tipo === 'compra') {
+            const q = Number(o.quantidade), custo = r2(q * Number(o.preco) * Number(o.cambio) + Number(o.taxas || 0));
+            quantidade += q; custoTotal += custo;
+        } else if (o.tipo === 'venda') {
+            const q = Number(o.quantidade);
+            if (q > quantidade + 0.00000001) { inconsistente = true; return; }
+            const custoMedio = quantidade > 0 ? custoTotal / quantidade : 0;
+            const custoBaixado = custoMedio * q;
+            const liquido = r2(q * Number(o.preco) * Number(o.cambio) - Number(o.taxas || 0));
+            realizado += liquido - custoBaixado;
+            quantidade = Math.max(0, quantidade - q);
+            custoTotal = Math.max(0, custoTotal - custoBaixado);
+        }
+    });
+    const custoMedio = quantidade > 0 ? custoTotal / quantidade : 0;
+    const valorAtual = quantidade * Number(ativo.cotacaoAtual || 0) * Number(ativo.cambioAtual || 1);
+    return { quantidade: r8(quantidade), custoTotal: r2(custoTotal), custoMedio: custoMedio, valorAtual: r2(valorAtual), resultadoRealizado: r2(realizado), resultadoNaoRealizado: r2(valorAtual - custoTotal), inconsistente: inconsistente };
+}
+function calcularResultadoVenda(operacao) {
+    const ativo = fin.ativos.find(function(a) { return a.id === operacao.ativoId; });
+    if (!ativo) return Number(operacao.resultado) || 0;
+    const anteriores = fin.operacoesInvestimento.filter(function(o) {
+        return o.ativoId === ativo.id && (String(o.data) < String(operacao.data) || (String(o.data) === String(operacao.data) && o.id < operacao.id));
+    });
+    const antes = calcularPosicaoAtivo(ativo, anteriores);
+    if (antes.inconsistente || Number(operacao.quantidade) > antes.quantidade + 0.00000001) return 0;
+    return r2(Number(operacao.quantidade) * Number(operacao.preco) * Number(operacao.cambio) - Number(operacao.taxas || 0) - antes.custoMedio * Number(operacao.quantidade));
+}
+function totalAtivosInvestidos() {
+    return r2(fin.ativos.reduce(function(total, ativo) { return total + calcularPosicaoAtivo(ativo).valorAtual; }, 0));
+}
+function totalCarteiraInvestimentos() { return r2(totalCaixinhas() + totalAtivosInvestidos()); }
+function resultadoInvestimentos(chave) {
+    return r2(fin.operacoesInvestimento.filter(function(o) {
+        return (o.tipo === 'venda' || o.tipo === 'provento') && String(o.data).slice(0, 7) === chave;
+    }).reduce(function(total, o) {
+        return total + (o.tipo === 'venda' ? calcularResultadoVenda(o) : Number(o.valorLiquido === undefined ? o.valorCaixa : o.valorLiquido));
+    }, 0));
+}
+function patrimonio() { return r2(fin.saldo + totalCarteiraInvestimentos()); }
 function assinaturasAtivas() { return fin.assinaturas.filter(function(a) { return a.ativa !== false; }); }
 
 function totaisMes(chave) {
@@ -113,3 +224,143 @@ function migrarHistorico() {
     if (mudou) salvarFin();
 }
 migrarHistorico();
+
+const CHAVES_BACKUP_FINANCAS = ['nrskFinancas', 'nrskContasCasa'];
+const FORMATO_BACKUP_FINANCAS = 'NRSK-FINANCAS-BACKUP';
+
+function validarPacoteFinancas(pacote) {
+    if (Array.isArray(pacote)) return { financas: JSON.parse(JSON.stringify(fin)), contas: validarBackupContas(pacote), legadoContas: true };
+    if (!pacote || typeof pacote !== 'object' || Array.isArray(pacote)) throw new Error('O arquivo selecionado não contém um backup válido.');
+    const formatoFinancas = pacote.formato === FORMATO_BACKUP_FINANCAS && Number(pacote.versao) === 1;
+    const formatoGeral = pacote.formato === 'NRSK-SV-BACKUP' && Number(pacote.versao) === 2;
+    if (!formatoFinancas && !formatoGeral) throw new Error('Selecione um backup de Finanças válido.');
+    const dados = pacote.dados;
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados) ||
+        !Object.prototype.hasOwnProperty.call(dados, 'nrskFinancas') ||
+        !Object.prototype.hasOwnProperty.call(dados, 'nrskContasCasa')) {
+        throw new Error('O backup precisa conter os dados financeiros e as contas da casa.');
+    }
+    if (!estruturaFinValida(dados.nrskFinancas)) throw new Error('Os saldos, lançamentos ou investimentos do arquivo são inválidos.');
+    const contas = validarBackupContas(dados.nrskContasCasa);
+    return { financas: dados.nrskFinancas, contas: contas };
+}
+
+function exportarBackupFinancas() {
+    try {
+        if (Array.isArray(window.nrskFalhasModulo) && CHAVES_BACKUP_FINANCAS.some(function(k) { return window.nrskFalhasModulo.indexOf(k) >= 0; })) {
+            throw new Error('Há dados financeiros com falha de leitura. Confira uma cópia automática antes de gerar outro backup.');
+        }
+        if (!estruturaFinValida(fin)) throw new Error('Os dados financeiros atuais estão inválidos; o backup não foi criado.');
+        const dados = {
+            nrskFinancas: JSON.parse(JSON.stringify(fin)),
+            nrskContasCasa: validarBackupContas(JSON.parse(JSON.stringify(listaContas)))
+        };
+        const pacote = { sistema: 'NORSK SV', formato: FORMATO_BACKUP_FINANCAS, versao: 1, dataBackup: new Date().toISOString(), dados: dados };
+        nrskValidarObjetoBackup(pacote);
+        const conteudo = JSON.stringify(pacote, null, 2);
+        if (new Blob([conteudo]).size > 50 * 1024 * 1024) throw new Error('O backup financeiro excederia 50 MB.');
+        nrskBaixarJson(pacote, 'backup_financas_nrsk_sv_' + hojeISO() + '.json');
+    } catch (err) { alert(err.message || 'Não foi possível criar o backup de Finanças.'); }
+}
+
+async function importarBackupFinancas(event) {
+    const arquivo = event.target.files && event.target.files.item(0);
+    if (!arquivo) return;
+    try {
+        const pacote = await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024);
+        const backup = validarPacoteFinancas(pacote);
+        const pergunta = backup.legadoContas
+            ? 'Este backup antigo contém apenas as contas da casa; saldo e investimentos atuais serão mantidos. Restaurar essas contas? Uma cópia segura será criada antes.'
+            : 'Restaurar conta corrente, lançamentos, investimentos e contas da casa deste backup? Uma cópia segura dos dados atuais será criada antes.';
+        if (!confirm(pergunta)) return;
+        await nrskPrepararRestauracao(CHAVES_BACKUP_FINANCAS);
+        const anteriores = {};
+        CHAVES_BACKUP_FINANCAS.forEach(function(k) { anteriores[k] = localStorage.getItem(k); });
+        try {
+            localStorage.setItem('nrskFinancas', JSON.stringify(backup.financas));
+            localStorage.setItem('nrskContasCasa', JSON.stringify(backup.contas));
+        } catch (erroGravacao) {
+            try {
+                CHAVES_BACKUP_FINANCAS.forEach(function(k) {
+                    if (anteriores[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, anteriores[k]);
+                });
+            } catch (erroRestauracao) {
+                throw new Error('A gravação falhou. Foi criada uma cópia segura dos dados anteriores; use Configurações para recuperá-la.');
+            }
+            throw new Error('Não foi possível salvar o backup. Os dados atuais foram mantidos.');
+        }
+        alert('Finanças restauradas com sucesso. O aplicativo será atualizado.');
+        location.reload();
+    } catch (err) { alert(err.message || 'Não foi possível restaurar Finanças. Os dados atuais foram preservados.'); }
+    finally { event.target.value = ''; }
+}
+
+function tabelaPdfFinancas(titulo, colunas, linhas) {
+    const cabecalho = '<tr>' + colunas.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    const corpo = linhas.length
+        ? linhas.map(function(linha) { return '<tr>' + linha.map(function(c) { return '<td>' + esc(String(c === undefined || c === null ? '' : c)) + '</td>'; }).join('') + '</tr>'; }).join('')
+        : '<tr><td colspan="' + colunas.length + '" class="empty">Nenhum registro.</td></tr>';
+    return '<section><h2>' + esc(titulo) + '</h2><table><thead>' + cabecalho + '</thead><tbody>' + corpo + '</tbody></table></section>';
+}
+
+function gerarPdfFinancas() {
+    const janela = window.open('', '_blank');
+    if (!janela) return alert('O navegador bloqueou a janela do relatório. Permita pop-ups para este app e tente novamente.');
+    try {
+        const hoje = new Date(), chave = chaveMes(hoje), totais = totaisMes(chave), previsao = previsaoAtual();
+        const contas = validarBackupContas(listaContas).slice().sort(function(a, b) { return a.vencimento.localeCompare(b.vencimento); });
+        const totalContas = soma(contas, function(c) { return c.valor; });
+        const contasPagas = soma(contas.filter(function(c) { return c.paga; }), function(c) { return c.valor; });
+        const contasPendentes = totalContas - contasPagas;
+        const resumo = [
+            ['Conta corrente', dinheiro(fin.saldo)], ['Previsto no fim do mês', dinheiro(previsao.previsto)],
+            ['Entradas previstas no mês', dinheiro(totais.entradas)], ['Saídas previstas no mês', dinheiro(totais.saidas)],
+            ['Carteira de investimentos e reservas', dinheiro(totalCarteiraInvestimentos())],
+            ['Lucros realizados + proventos no mês', dinheiro(resultadoInvestimentos(chave))],
+            ['Patrimônio financeiro em reais', dinheiro(patrimonio())],
+            ['Contas da casa: previsto / pago / pendente', dinheiro(totalContas) + ' / ' + dinheiro(contasPagas) + ' / ' + dinheiro(contasPendentes)]
+        ];
+        const linhasResumo = resumo.map(function(x) { return x; });
+        const linhasContas = contas.map(function(c) { return [c.nome, c.categoria, formatarDataBR(c.vencimento), dinheiro(c.valor), c.paga ? 'Paga' : 'Pendente', c.recorrente ? 'Mensal' : 'Avulsa']; });
+        const movimentos = fin.historico.slice().sort(function(a, b) { return Number(b.quando) - Number(a.quando); }).map(function(h) {
+            const data = Number(h.quando) ? new Date(Number(h.quando)).toLocaleString('pt-BR') : '-';
+            return [data, h.tipo === 'entrada' ? 'Entrada' : h.tipo === 'saida' ? 'Saída' : 'Transferência', h.desc, h.forma || '-', dinheiro(h.valor)];
+        });
+        const linhasAtivos = fin.ativos.map(function(a) {
+            const p = calcularPosicaoAtivo(a);
+            return [a.nome + (a.ticker ? ' (' + a.ticker + ')' : ''), ROTULOS_ATIVOS[a.tipo] || a.tipo, formatarQuantidadeInv(p.quantidade), formatarMoedaInv(a.cotacaoAtual, a.moeda), dinheiro(p.custoTotal), dinheiro(p.valorAtual), dinheiro(p.resultadoNaoRealizado)];
+        });
+        const ativosPorId = new Map(fin.ativos.map(function(a) { return [a.id, a]; }));
+        const operacoesOrdenadas = fin.operacoesInvestimento.slice().sort(function(a, b) { return String(b.data).localeCompare(String(a.data)) || b.id - a.id; });
+        const maxOperacoesPdf = 2000;
+        const operacoesPdf = operacoesOrdenadas.slice(0, maxOperacoesPdf);
+        const linhasOperacoes = operacoesPdf.map(function(o) {
+            const a = ativosPorId.get(o.ativoId), tipo = o.tipo === 'compra' ? 'Compra' : o.tipo === 'venda' ? 'Venda' : 'Provento';
+            const quantidade = o.quantidade === undefined ? '-' : formatarQuantidadeInv(o.quantidade);
+            const preco = o.preco === undefined ? '-' : formatarMoedaInv(o.preco, a ? a.moeda : 'BRL');
+            const resultado = o.tipo === 'venda' ? dinheiro(calcularResultadoVenda(o)) : o.tipo === 'provento' ? dinheiro(o.valorLiquido === undefined ? o.valor : o.valorLiquido) : '-';
+            return [formatarDataBR(o.data), a ? a.nome : 'Ativo removido', tipo, quantidade, preco, o.cambio, dinheiro(o.taxas || 0), dinheiro(o.valorCaixa), resultado, o.observacao || '-'];
+        });
+        const linhasAReceber = fin.recebimentos.map(function(r) { return [r.desc, formatarDataBR(r.data), dinheiro(r.valor), r.recebido ? 'Recebido' : 'Pendente', r.forma || '-']; });
+        const linhasAssinaturas = assinaturasAtivas().map(function(a) { return [a.nome, dinheiro(a.valor), 'Dia ' + a.dia]; });
+        const linhasReservas = fin.caixinhas.map(function(c) { return [c.nome, dinheiro(c.valor)]; });
+        const linhasSalario = Number(fin.salario.valor) > 0 ? [[dinheiro(fin.salario.valor), 'Dia ' + fin.salario.dia, fin.salario.ultimoMes === chave ? 'Recebido neste mês' : 'Ainda não recebido neste mês']] : [];
+        const linhasMoedas = Object.keys(fin.moedas).sort().map(function(c) { return [c, formatarMoedaInv(fin.moedas[c], c)]; });
+        const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        const secaoResumo = tabelaPdfFinancas('Resumo financeiro — ' + mesNome, ['Indicador', 'Valor'], linhasResumo);
+        const secaoContas = tabelaPdfFinancas('Contas da casa', ['Conta', 'Categoria', 'Vencimento', 'Valor', 'Situação', 'Repetição'], linhasContas);
+        const secaoMovimentos = tabelaPdfFinancas('Histórico de movimentações', ['Data', 'Tipo', 'Descrição', 'Forma/categoria', 'Valor'], movimentos);
+        const secaoAtivos = tabelaPdfFinancas('Posições de investimentos', ['Ativo', 'Classe', 'Unidades', 'Cotação na moeda do ativo', 'Custo', 'Valor atual (R$)', 'Resultado não realizado'], linhasAtivos);
+        const secaoOperacoes = tabelaPdfFinancas('Operações de investimentos', ['Data', 'Ativo', 'Operação', 'Unidades', 'Preço', 'Câmbio', 'Custos/taxas (R$)', 'Impacto no caixa (R$)', 'Resultado/provento (R$)', 'Observação'], linhasOperacoes) + (operacoesOrdenadas.length > maxOperacoesPdf ? '<p class="note">O relatório mostra as ' + maxOperacoesPdf + ' operações mais recentes de ' + operacoesOrdenadas.length + '.</p>' : '');
+        const secaoPlanejados = tabelaPdfFinancas('Salário configurado', ['Valor mensal', 'Dia do pagamento', 'Situação neste mês'], linhasSalario) +
+            tabelaPdfFinancas('Valores a receber', ['Origem/serviço', 'Data prevista', 'Valor', 'Situação', 'Forma'], linhasAReceber) +
+            tabelaPdfFinancas('Assinaturas ativas', ['Assinatura', 'Valor mensal', 'Cobrança'], linhasAssinaturas) +
+            tabelaPdfFinancas('Caixinhas e reservas', ['Reserva', 'Valor guardado'], linhasReservas) +
+            tabelaPdfFinancas('Saldos em outras moedas', ['Moeda', 'Saldo informado'], linhasMoedas);
+        janela.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Financeiro — NORSK SV</title>' +
+            '<style>@page{margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#202823;padding:16px;max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4a7862;padding-bottom:12px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:20px 0 8px;color:#2d4c3e}p,small{font-size:10px;color:#59665f}.report{font-size:10px}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:9px}th,td{border:1px solid #cbd3ce;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#2d4c3e;color:white}tr:nth-child(even){background:#f1f5f2}.empty{text-align:center;color:#68756e}.note{margin-top:-10px;margin-bottom:18px}@media print{body{padding:0}section{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;break-after:auto}}</style></head><body>' +
+            '<header><div><h1>NORSK SV — Relatório Financeiro</h1><p>Visão geral, contas da casa, movimentações e investimentos.</p></div><p>Gerado em ' + esc(hoje.toLocaleString('pt-BR')) + '</p></header><main class="report">' +
+            secaoResumo + secaoContas + secaoMovimentos + secaoAtivos + secaoOperacoes + secaoPlanejados + '</main></body></html>');
+        janela.document.close(); janela.focus(); setTimeout(function() { janela.print(); }, 300);
+    } catch (err) { janela.close(); alert(err.message || 'Não foi possível gerar o relatório financeiro.'); }
+}

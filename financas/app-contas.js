@@ -1,7 +1,7 @@
 const formConta = document.getElementById('formConta');
 const filtroMes = document.getElementById('filtroMes');
 const filtroStatusConta = document.getElementById('filtroStatusConta');
-const importContasFile = document.getElementById('importContasFile');
+const importFinancasFile = document.getElementById('importFinancasFile');
 
 formConta.addEventListener('submit', function(e) {
     e.preventDefault();
@@ -23,15 +23,10 @@ formConta.addEventListener('submit', function(e) {
 
 filtroMes.addEventListener('change', renderizarContas);
 filtroStatusConta.addEventListener('change', renderizarContas);
-document.getElementById('btnPdfContas').addEventListener('click', function() { gerarPdfContas(obterContasFiltradas()); });
-document.getElementById('btnExportarContas').addEventListener('click', exportarBackupContas);
-document.getElementById('btnImportarContas').addEventListener('click', function() { importContasFile.click(); });
-importContasFile.addEventListener('change', function(e) {
-    importarBackupContas(e, function() {
-        atualizarFiltroMeses();
-        renderizarContas();
-    });
-});
+document.getElementById('btnPdfFinancas').addEventListener('click', gerarPdfFinancas);
+document.getElementById('btnExportarFinancas').addEventListener('click', exportarBackupFinancas);
+document.getElementById('btnImportarFinancas').addEventListener('click', function() { importFinancasFile.click(); });
+importFinancasFile.addEventListener('change', importarBackupFinancas);
 
 function alternarPagamento(id) {
     const conta = listaContas.find(function(c) { return c.id === id; });

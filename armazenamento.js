@@ -52,7 +52,7 @@
     function padrao(k) {
         if (CHAVES_ARRAY.indexOf(k) >= 0) return '[]';
         if (k === 'nrskHorta') return JSON.stringify({ regiao: 'SE', culturas: [] });
-        if (k === 'nrskFinancas') return JSON.stringify({ saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] });
+        if (k === 'nrskFinancas') return JSON.stringify({ saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] });
         return '{}';
     }
     function valorValido(k, valor) {

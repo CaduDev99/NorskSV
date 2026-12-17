@@ -10,28 +10,39 @@
     <script src="../config.js"></script>
 </head>
 <body>
-    <header>
-        <div class="brand-container">
-            <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
-            <h1>Finanças</h1>
-        </div>
-        <div class="backup-actions">
-            <a href="../index.html" class="btn-back">⬅️ Voltar</a>
-        </div>
+    <div class="fin-shell">
+        <aside class="fin-sidebar" aria-label="Navegação financeira">
+            <a class="fin-brand" href="../index.html"><img src="../assets/logo.png" alt=""><span>NORSK <strong>SV</strong></span></a>
+            <div class="fin-nav-label">FINANCEIRO</div>
+            <nav class="fin-nav">
+                <button type="button" id="tabGeral" class="active"><span class="nav-icon">▦</span>Visão geral</button>
+                <button type="button" id="tabInvestimentos"><span class="nav-icon">◈</span>Investimentos</button>
+            </nav>
+            <div class="fin-sidebar-bottom"><span class="status-dot"></span> Dados salvos neste dispositivo</div>
+        </aside>
+        <main class="fin-main">
+    <header class="fin-topbar">
+        <div><div class="eyebrow">NORSK SV <span> / </span> FINANÇAS</div><h1 id="tituloPagina">Visão geral</h1></div>
+        <div class="topbar-actions"><span id="dataAtual" class="today-label"></span><button type="button" class="finance-help-button header-help-button" id="btnAjudaContextual" title="Como usar a visão geral" aria-label="Como usar a visão geral"><span aria-hidden="true">i</span><b>Como usar</b></button><a href="../index.html" class="btn-back">Voltar</a></div>
     </header>
 
-    <div class="fin-tabs">
-        <button type="button" id="tabGeral" class="active">💰 Visão geral</button>
-        <button type="button" id="tabContas">🧾 Contas da casa</button>
+    <div class="backup-actions finance-tools" aria-label="Ferramentas de finanças">
+        <button type="button" class="finance-tool-button" id="btnPdfFinancas" title="Gerar um relatório financeiro completo"><svg class="finance-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l5 5v13H7z"></path><path d="M15 3v6h5M10 14h7M10 17h5"></path></svg><span>PDF de finanças</span></button>
+        <button type="button" class="finance-tool-button" id="btnExportarFinancas" title="Salvar uma cópia completa dos dados financeiros"><svg class="finance-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8"></path><path d="M12 11v6m-3-3 3 3 3-3"></path></svg><span>Backup das finanças</span></button>
+        <button type="button" class="finance-tool-button" id="btnImportarFinancas" title="Carregar um backup de Finanças"><svg class="finance-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8"></path><path d="M12 17v-6m-3 3 3-3 3 3"></path><path d="M18.5 4.5a7 7 0 0 1 2 3"></path></svg><span>Carregar backup</span></button>
+        <input type="file" id="importFinancasFile" style="display:none" accept=".json,application/json">
     </div>
 
     <div id="aba-geral">
+    <div class="finance-view-heading">
+        <div><span class="eyebrow">CONTROLE DO DIA A DIA</span><h2>Seu panorama financeiro</h2><p class="section-subtitle">Saldo, movimentações e contas da casa em um só lugar.</p></div>
+    </div>
     <div class="summary-grid">
         <div class="summary-card"><span>Conta corrente</span><button type="button" class="btn-mais" data-alvo="saldoEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resSaldo">R$ 0,00</strong>
             <div class="saldo-edit" id="saldoEdit" style="display:none"><input type="number" id="inSaldo" step="0.01" min="0" placeholder="Valor (R$)" title="Digite um valor e escolha somar, tirar ou definir o total"><div class="edit-ops"><button type="button" id="btnSaldoMais" class="btn-add">＋ Somar</button><button type="button" id="btnSaldoMenos" class="btn-add">− Tirar</button><button type="button" id="btnSaldo" class="btn-add">= Definir</button></div></div></div>
         <div id="moedasBox" style="display:contents"></div>
-        <div class="summary-card"><span>Investimentos</span><button type="button" class="btn-mais" data-alvo="investEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resInvest">R$ 0,00</strong>
-            <div class="saldo-edit" id="investEdit" style="display:none"><input type="number" id="inInvest" step="0.01" min="0" placeholder="Valor (R$)" title="Digite um valor e escolha somar, tirar ou definir o total"><div class="edit-ops"><button type="button" id="btnInvestMais" class="btn-add">＋ Somar</button><button type="button" id="btnInvestMenos" class="btn-add">− Tirar</button><button type="button" id="btnInvest" class="btn-add">= Definir</button></div></div></div>
+        <button type="button" class="summary-card summary-link" id="btnAbrirInvestimentos"><span>Carteira de investimentos</span><strong id="resInvest">R$ 0,00</strong><small>Ver carteira <span aria-hidden="true">→</span></small></button>
+        <button type="button" class="summary-card summary-link" id="btnIrContas"><span>Contas da casa</span><strong id="resContasPendentes">0 pendentes</strong><small>Ver vencimentos e pagamentos <span aria-hidden="true">→</span></small></button>
     </div>
     <button type="button" id="btnOutraMoeda" class="btn-outra">＋ Adicionar outra moeda estrangeira</button>
     <div id="boxOutraMoeda" class="form-card" style="display:none"><form id="formMoeda" class="form-grid fin-3">
@@ -44,6 +55,7 @@
         <div class="summary-card card-paid"><span>Entradas do mês</span><strong id="resEntradas">R$ 0,00</strong></div>
         <div class="summary-card card-pending"><span>Saídas do mês</span><strong id="resSaidas">R$ 0,00</strong></div>
         <div class="summary-card"><span>Previsto na conta corrente no fim do mês</span><strong id="resPrevisto">R$ 0,00</strong></div>
+        <div class="summary-card"><span>Lucros realizados + dividendos no mês</span><strong id="resResultadoInv">R$ 0,00</strong></div>
     </div>
     <div class="summary-grid"><div class="summary-card card-paid"><span>Patrimônio total (em reais)</span><strong id="resPatrimonio">R$ 0,00</strong></div></div>
 
@@ -56,7 +68,6 @@
             <button type="button" class="chip" data-sec="entrada">💵 Entrada</button>
             <button type="button" class="chip" data-sec="receber">🤝 A receber</button>
             <button type="button" class="chip" data-sec="assinatura">📺 Assinatura</button>
-            <button type="button" class="chip" data-sec="caixinha">🐷 Caixinha</button>
             <button type="button" class="chip" data-sec="salario">💼 Salário</button>
             <button type="button" class="chip" data-sec="limpar">🧹 Limpar dados</button>
         </div>
@@ -105,16 +116,6 @@
             <div id="listaAss" class="items-container"></div>
         </div>
 
-        <div class="sec-box" id="sec-caixinha" style="display:none">
-            <p class="sec-nota">As caixinhas vão passar para o módulo de Investimentos quando ele ficar pronto. Por enquanto o valor delas continua somando no patrimônio.</p>
-            <div class="form-card"><form id="formCx" class="form-grid fin-3">
-                <input type="text" id="cxNome" placeholder="Ex: Caixinha Nubank, Reserva" required>
-                <input type="number" id="cxValor" placeholder="Valor guardado (R$)" min="0" step="0.01" required>
-                <button type="submit" class="btn-add">+ Adicionar</button>
-            </form></div>
-            <div id="listaCx" class="items-container"></div>
-        </div>
-
         <div class="sec-box" id="sec-salario" style="display:none">
             <div class="form-card"><form id="formSalario" class="form-grid fin-3">
                 <input type="number" id="salValor" placeholder="Valor (R$)" min="0" step="0.01" required>
@@ -144,23 +145,9 @@
         </div>
     </div>
 
-    <h2 class="sec-title">📈 Entradas e saídas (últimos 6 meses)</h2>
-    <div class="chart-box"><div id="grafico"></div>
-        <div class="chart-legend"><span><i style="background:var(--accent)"></i>Entradas</span><span><i style="background:var(--danger)"></i>Saídas (contas + assinaturas + gastos)</span></div></div>
-
-    <h2 class="sec-title">🕘 Histórico de movimentações</h2>
-    <div class="filters"><select id="histFiltro"><option value="todos">Tudo</option><option value="entrada">Só entradas</option><option value="saida">Só saídas</option></select></div>
-    <div id="listaHist" class="items-container"></div>
-    </div>
-
-    <div id="aba-contas" style="display:none">
-    <p style="color:var(--text-muted);font-size:13px;margin-bottom:10px">Ao marcar uma conta como paga, o valor é descontado da conta corrente (e volta se você desmarcar).</p>
-    <div class="backup-actions" style="margin-bottom:14px">
-        <button type="button" id="btnPdfContas">📄 PDF</button>
-        <button type="button" id="btnExportarContas">⬇️ Backup das contas</button>
-        <button type="button" id="btnImportarContas">⬆️ Restaurar contas</button>
-        <input type="file" id="importContasFile" style="display:none" accept=".json">
-    </div>
+    <section id="sec-contas" class="panel-block">
+    <div class="section-heading"><div><span class="eyebrow">ORGANIZAÇÃO DO MÊS</span><h2 class="sec-title">Contas da casa</h2><p class="section-subtitle">Contas, vencimentos e pagamentos na mesma visão financeira.</p></div><span class="section-icon">▤</span></div>
+    <p class="sec-nota">Ao marcar uma conta como paga, o valor é descontado da conta corrente. Se desmarcar, o saldo é restaurado.</p>
     <div class="summary-grid">
         <div class="summary-card"><span>Total Previsto</span><strong id="totalGeral">R$ 0,00</strong></div>
         <div class="summary-card card-paid"><span>Total Pago</span><strong id="totalPago">R$ 0,00</strong></div>
@@ -185,15 +172,115 @@
             <button type="submit" class="btn-add">+ Adicionar</button>
         </form>
     </div>
-    <div class="filters">
-        <select id="filtroMes"><option value="Todos">Todos os meses</option></select>
-        <select id="filtroStatusConta">
-            <option value="Todos">Todas as contas</option>
-            <option value="Pendentes">Somente Pendentes</option>
-            <option value="Pagas">Somente Pagas</option>
-        </select>
+    <div class="account-history-heading">
+        <div><h3>Contas cadastradas</h3><p class="section-subtitle">A lista fica fechada para manter a página mais compacta.</p></div>
+        <button type="button" class="btn-history-toggle" id="btnAlternarHistoricoContas" aria-controls="historicoContas" aria-expanded="false">Ver contas e histórico</button>
     </div>
-    <div id="listaContas" class="items-container"></div>
+    <div id="historicoContas" style="display:none">
+        <div class="filters">
+            <select id="filtroMes"><option value="Todos">Todos os meses</option></select>
+            <select id="filtroStatusConta">
+                <option value="Todos">Todas as contas</option>
+                <option value="Pendentes">Somente Pendentes</option>
+                <option value="Pagas">Somente Pagas</option>
+            </select>
+        </div>
+        <div id="listaContas" class="items-container"></div>
+    </div>
+    </section>
+
+    <h2 class="sec-title">📈 Entradas e saídas (últimos 6 meses)</h2>
+    <div class="chart-box"><div id="grafico"></div>
+        <div class="chart-legend"><span><i style="background:var(--accent)"></i>Entradas</span><span><i style="background:var(--danger)"></i>Saídas (contas + assinaturas + gastos)</span></div></div>
+
+    <h2 class="sec-title">🕘 Histórico de movimentações</h2>
+    <div class="filters"><select id="histFiltro"><option value="todos">Tudo</option><option value="entrada">Só entradas</option><option value="saida">Só saídas</option><option value="transferencia">Só transferências</option></select></div>
+    <div id="listaHist" class="items-container"></div>
+    </div>
+
+    <section id="aba-investimentos" style="display:none">
+        <div class="dashboard-intro"><div><span class="eyebrow">PATRIMÔNIO E CARTEIRA</span><h2>Acompanhe seus investimentos</h2><p class="section-subtitle">Registre compras, vendas e proventos. As movimentações de caixa ficam ligadas às Finanças.</p></div><div class="view-actions"><span class="market-status"><i></i> Cotações manuais</span></div></div>
+
+        <div class="invest-summary-grid">
+            <article class="summary-card featured-card"><span>Valor atual da carteira</span><strong id="invValorAtual">R$ 0,00</strong><small id="invQtdAtivos">Nenhum ativo cadastrado</small></article>
+            <article class="summary-card"><span>Total aplicado/guardado</span><strong id="invCusto">R$ 0,00</strong><small>Custo das posições abertas e reservas</small></article>
+            <article class="summary-card"><span>Valorização / desvalorização</span><strong id="invNaoRealizado">R$ 0,00</strong><small>Variação das posições abertas; só se realiza ao vender</small></article>
+            <article class="summary-card"><span>Ganhos realizados + dividendos</span><strong id="invRealizado">R$ 0,00</strong><small id="invResultadoMes">Neste mês: R$ 0,00</small></article>
+        </div>
+
+        <div class="dashboard-columns">
+            <section class="panel-card allocation-panel"><div class="panel-title"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h2>Carteira por classe</h2></div></div><div id="invAlocacao" class="allocation-list"></div></section>
+        </div>
+
+        <section class="panel-card form-panel form-accordion"><div class="panel-title"><div><span class="eyebrow">CARTEIRA</span><h2>Cadastrar ativo</h2></div></div>
+            <p id="statusCadastroAtivo" class="finance-form-status" role="status" aria-live="polite" hidden></p>
+            <div class="finance-form-entry">
+                <button type="button" id="btnAbrirCadastroAtivo" class="finance-form-toggle" aria-controls="camposCadastroAtivo" aria-expanded="false">＋ Cadastrar novo ativo</button>
+            </div>
+            <div id="camposCadastroAtivo" class="finance-collapsible" hidden>
+            <form id="formAtivo" class="form-grid fin-3">
+                <input type="text" id="ativoNome" placeholder="Nome do ativo ou empresa" maxlength="100" required>
+                <input type="text" id="ativoTicker" placeholder="Código (ex.: PETR4, AAPL)" maxlength="20">
+                <select id="ativoTipo"><option value="acao">Ação</option><option value="fii">Fundo imobiliário (FII)</option><option value="etf">ETF</option><option value="fundo">Fundo de investimento</option><option value="renda-fixa">Renda fixa</option><option value="cripto">Criptoativo</option><option value="internacional">Outro ativo internacional</option><option value="outro">Outro</option></select>
+                <select id="ativoMoeda"><option value="BRL">Real (BRL)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option><option value="GBP">Libra (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option></select>
+                <div id="camposRendaFixa" class="rf-fields" style="display:none"><select id="ativoIndexador"><option value="">Indexador (opcional)</option><option>Prefixado</option><option>CDI</option><option>IPCA</option><option>Selic</option><option>TR</option><option>Poupança</option><option>Outro</option></select><input type="number" id="ativoTaxa" placeholder="Taxa anual (%)" min="0" step="0.0001"><input type="date" id="ativoVencimento" aria-label="Vencimento da renda fixa"></div>
+                <button type="submit" class="btn-add">＋ Adicionar ativo</button>
+            </form>
+            </div>
+        </section>
+
+        <section class="panel-card form-panel form-accordion"><div class="panel-title"><div><span class="eyebrow">MOVIMENTAÇÃO</span><h2>Registrar operação</h2></div></div>
+            <p id="statusOperacaoInv" class="finance-form-status" role="status" aria-live="polite" hidden></p>
+            <div class="finance-form-entry">
+                <button type="button" id="btnAbrirOperacaoInv" class="finance-form-toggle" aria-controls="camposOperacaoInv" aria-expanded="false">＋ Registrar nova operação</button>
+            </div>
+            <div id="camposOperacaoInv" class="finance-collapsible" hidden>
+            <p class="sec-nota">Compras e vendas movimentam o saldo como transferência. Ao registrar um dividendo, escolha se ele foi para a conta corrente, usado em outra coisa ou reinvestido em um ativo. Custos e retenções são informados manualmente.</p>
+            <form id="formOperacaoInv" class="form-grid fin-3" novalidate>
+                <label class="field-wrap" for="operacaoAtivo"><span class="field-label" id="labelAtivoOperacao">1. Ativo</span><select id="operacaoAtivo"><option value="">Escolha um ativo</option></select><small id="ajudaAtivoOperacao">Cadastre o ativo na seção acima antes de lançar uma operação.</small></label>
+                <label class="field-wrap" for="operacaoTipo"><span class="field-label">2. Tipo de operação</span><select id="operacaoTipo"><option value="compra">Compra</option><option value="venda">Venda</option><option value="provento">Dividendo/provento recebido</option></select><small>Escolha compra, venda ou valor recebido do ativo.</small></label>
+                <label class="field-wrap" id="campoModoOperacao" for="operacaoModo"><span class="field-label">3. Como informar a operação</span><select id="operacaoModo"><option value="quantidade">Pela quantidade de cotas</option><option value="valor">Pelo valor total</option></select><small>Escolha informar quantas unidades negociou ou o total aplicado/recebido.</small></label>
+                <div class="field-wrap" id="campoQuantidade"><label class="field-label" id="labelQuantidade" for="operacaoQuantidade">4. Quantidade</label><input type="number" id="operacaoQuantidade" placeholder="Ex.: 10" min="0.00000001" step="any"><small id="ajudaQuantidade">Número de ações, cotas ou unidades compradas/vendidas.</small></div>
+                <div class="field-wrap" id="campoPreco"><label class="field-label" for="operacaoPreco">5. Preço por unidade</label><input type="number" id="operacaoPreco" placeholder="Preço na moeda do ativo" min="0.00000001" step="any"><small>Preço de uma ação/cota na moeda cadastrada para o ativo.</small></div>
+                <div class="field-wrap" id="campoProvento" style="display:none"><label class="field-label" id="labelValorProvento" for="operacaoProvento">3. Valor do dividendo/provento</label><input type="number" id="operacaoProvento" placeholder="Valor recebido na moeda do ativo" min="0.01" step="any"><small id="ajudaValorProvento">Informe o total recebido, não o valor por cota.</small></div>
+                <p id="previsaoQuantidade" class="operation-preview" aria-live="polite" style="display:none"></p>
+                <div class="field-wrap" id="campoCambio" style="display:none"><label class="field-label" id="labelCambioOperacao" for="operacaoCambio">6. Câmbio para reais</label><input type="number" id="operacaoCambio" placeholder="R$ por 1 unidade da moeda" min="0.000001" step="any" value="1"><small id="ajudaCambio">Informe quantos reais valem 1 unidade da moeda do ativo.</small></div>
+                <div class="field-wrap" id="campoTaxas"><label class="field-label" id="labelTaxasOperacao" for="operacaoTaxas">7. Custos da operação (R$)</label><input type="number" id="operacaoTaxas" placeholder="Ex.: corretagem; use 0 se não houve" min="0" step="0.01" value="0"><small id="ajudaTaxasOperacao">Corretagem e taxas cobradas nesta compra/venda. Não inclua imposto de renda aqui.</small></div>
+                <div class="field-wrap" id="campoDestinoDividendo" style="display:none"><label class="field-label" id="labelDestinoDividendo" for="operacaoDestinoDividendo">8. Destino do dividendo</label><select id="operacaoDestinoDividendo"><option value="caixa">Sacar/transferir para a conta corrente</option><option value="outro">Usar em outra coisa</option><option value="reinvestir">Reinvestir em um ativo</option></select><small id="ajudaDestinoDividendo">Escolha o que aconteceu com o valor recebido.</small></div>
+                <div id="camposReinvestDividendo" class="reinvest-fields" style="display:none">
+                    <label class="field-wrap" for="dividendoAtivoDestino"><span class="field-label" id="labelAtivoDestino">Ativo comprado com o dividendo</span><select id="dividendoAtivoDestino"><option value="">Escolha o ativo de destino</option></select><small>Selecione o ativo em que o dinheiro foi reinvestido.</small></label>
+                    <div class="field-wrap"><label class="field-label" id="labelPrecoDestino" for="dividendoPrecoDestino">Preço por unidade no reinvestimento</label><input type="number" id="dividendoPrecoDestino" placeholder="Preço na moeda do ativo" min="0.00000001" step="any"><small>Preço da unidade no dia em que reinvestiu.</small></div>
+                    <div class="field-wrap" id="campoCambioDestino"><label class="field-label" id="labelCambioDestino" for="dividendoCambioDestino">Câmbio do ativo de destino</label><input type="number" id="dividendoCambioDestino" placeholder="R$ por unidade" min="0.000001" step="any" value="1"><small id="ajudaCambioDestino">Reais por unidade da moeda do ativo.</small></div>
+                    <div class="field-wrap"><label class="field-label" id="labelTaxasDestino" for="dividendoTaxasDestino">Custos do reinvestimento (R$)</label><input type="number" id="dividendoTaxasDestino" min="0" step="0.01" value="0"><small>Corretagem ou taxas da compra com o dividendo.</small></div>
+                    <p id="previsaoReinvestDividendo" class="operation-preview" aria-live="polite" style="display:none"></p>
+                </div>
+                <label class="field-wrap" id="campoDataOperacao" for="operacaoData"><span class="field-label" id="labelDataOperacao">8. Data da operação</span><input type="date" id="operacaoData"><small id="ajudaDataOperacao">Dia em que a compra ou venda aconteceu.</small></label>
+                <label class="field-wrap" for="operacaoObs"><span class="field-label" id="labelObsOperacao">9. Observação</span><input type="text" id="operacaoObs" placeholder="Opcional: corretora, nota ou comentário" maxlength="120"><small>Texto livre para ajudar a identificar o lançamento.</small></label>
+                <p id="operacaoFeedback" class="form-feedback" aria-live="polite"></p>
+                <button type="submit" id="btnRegistrarOperacao" class="btn-add">＋ Registrar no caixa e na carteira</button>
+            </form>
+            </div>
+        </section>
+
+        <section class="panel-card"><div class="panel-title"><div><span class="eyebrow">POSIÇÕES ABERTAS</span><h2>Meus ativos</h2></div><span id="invPosicoesCount" class="count-pill">0 posições</span></div><div id="listaAtivos" class="items-container"></div></section>
+        <section class="panel-card"><div class="panel-title"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Operações recentes</h2></div></div><div id="listaOperacoesInv" class="items-container"></div></section>
+
+        <section class="panel-card reserve-panel"><div class="panel-title"><div><span class="eyebrow">RESERVAS</span><h2>Caixinhas e reservas</h2><p class="section-subtitle">Guardar transfere da conta corrente para a caixinha; resgatar devolve o valor à conta. Essas movimentações não contam como receita ou despesa.</p></div></div>
+            <form id="formCx" class="form-grid fin-3 reserve-form"><input type="text" id="cxNome" placeholder="Nome da reserva" maxlength="80" required><input type="number" id="cxValor" placeholder="Depósito inicial (R$)" title="O depósito inicial será transferido da conta corrente" min="0" step="0.01" required><button type="submit" class="btn-add">＋ Adicionar reserva</button></form>
+            <div id="listaCx" class="items-container"></div>
+        </section>
+        <p class="data-disclaimer">Valores de ativos e câmbio são informados manualmente nesta versão. Confira as cotações antes de usar os números para qualquer decisão.</p>
+    </section>
+
+    <div id="modalAjudaFinancas" class="finance-help-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloAjudaFinancas" aria-hidden="true" style="display:none">
+        <section class="finance-help-dialog">
+            <button type="button" class="finance-help-close" id="btnFecharAjudaFinancas" aria-label="Fechar tutorial">×</button>
+            <span class="eyebrow">GUIA RÁPIDO</span>
+            <h2 id="tituloAjudaFinancas">Como usar</h2>
+            <div id="conteudoAjudaFinancas" class="finance-help-content"></div>
+        </section>
+    </div>
+    </main>
     </div>
 
     <script src="../util.js"></script>
@@ -201,5 +288,6 @@
     <script src="dados-contas.js"></script>
     <script src="app-contas.js"></script>
     <script src="app-financas.js"></script>
+    <script src="app-investimentos.js"></script>
 </body>
 </html>
