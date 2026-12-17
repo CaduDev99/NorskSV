@@ -1,8 +1,8 @@
-const btnBackupGeral = document.getElementById('btnBackupGeral');
+const btnCompartilharBackup = document.getElementById('btnCompartilharBackup');
 const btnRestaurarGeral = document.getElementById('btnRestaurarGeral');
 const importGeralFile = document.getElementById('importGeralFile');
 
-if (btnBackupGeral) btnBackupGeral.addEventListener('click', exportarBackupGeral);
+if (btnCompartilharBackup) btnCompartilharBackup.addEventListener('click', compartilharBackupGeral);
 if (btnRestaurarGeral && importGeralFile) btnRestaurarGeral.addEventListener('click', function() { importGeralFile.click(); });
 if (importGeralFile) importGeralFile.addEventListener('change', importarBackupGeral);
 
@@ -227,34 +227,50 @@ function baixarJson(conteudo, nome) {
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
-async function exportarBackupGeral() {
-    try {
-        const dados = {};
-        CHAVES_BACKUP.forEach(function(k) {
-            const raw = localStorage.getItem(k);
-            if (raw === null) {
-                dados[k] = CHAVES_LISTA.indexOf(k) >= 0 ? [] : (k === 'nrskHorta' ? { regiao: 'SE', culturas: [] } : {});
-                return;
-            }
-            const valor = JSON.parse(raw);
-            if (!tipoDeChaveValido(k, valor) || !validarJsonSeguro(valor, 0)) throw new Error('Os dados de ' + k + ' estão inválidos. Restaure uma cópia antes de exportar.');
-            dados[k] = valor;
-        });
-        const fotos = window.nrskArmazenamento ? await window.nrskArmazenamento.exportarFotos() : [];
-        const idsFotos = new Set(fotos.map(function(f) { return String(f.id); }));
-        const faltantes = (dados.nrskHorta.culturas || []).flatMap(function(c) { return c.fotos || []; })
-            .filter(function(f) { return !idsFotos.has(String(f.id)); });
-        if (faltantes.length) throw new Error('Há foto(s) da horta que não estão disponíveis no armazenamento. O backup não foi criado para evitar uma cópia incompleta.');
-        if (fotos.some(function(f) { return !/^data:image\/(jpeg|png|webp);base64,/i.test(f.dataUrl) || f.dataUrl.length > 12000000; })) {
-            throw new Error('Uma das fotos não pode ser exportada ou excede o limite suportado de 12 MB.');
+async function criarArquivoBackupGeral() {
+    const dados = {};
+    CHAVES_BACKUP.forEach(function(k) {
+        const raw = localStorage.getItem(k);
+        if (raw === null) {
+            dados[k] = CHAVES_LISTA.indexOf(k) >= 0 ? [] : (k === 'nrskHorta' ? { regiao: 'SE', culturas: [] } : {});
+            return;
         }
-        const pacote = { sistema: 'NORSK SV', formato: 'NRSK-SV-BACKUP', versao: 2, dataBackup: new Date().toISOString(), dados: dados, fotos: fotos };
-        const conteudo = JSON.stringify(pacote, null, 2);
-        if (new Blob([conteudo]).size > 100 * 1024 * 1024) throw new Error('O backup excederia 100 MB. Remova algumas fotos da horta e tente novamente.');
-        const dia = new Date().toISOString().slice(0, 10);
-        baixarJson(conteudo, 'backup_geral_nrsk_sv_' + dia + '.json');
+        const valor = JSON.parse(raw);
+        if (!tipoDeChaveValido(k, valor) || !validarJsonSeguro(valor, 0)) throw new Error('Os dados de ' + k + ' estão inválidos. Restaure uma cópia antes de exportar.');
+        dados[k] = valor;
+    });
+    const fotos = window.nrskArmazenamento ? await window.nrskArmazenamento.exportarFotos() : [];
+    const idsFotos = new Set(fotos.map(function(f) { return String(f.id); }));
+    const faltantes = (dados.nrskHorta.culturas || []).flatMap(function(c) { return c.fotos || []; })
+        .filter(function(f) { return !idsFotos.has(String(f.id)); });
+    if (faltantes.length) throw new Error('Há foto(s) da horta que não estão disponíveis no armazenamento. O backup não foi criado para evitar uma cópia incompleta.');
+    if (fotos.some(function(f) { return !/^data:image\/(jpeg|png|webp);base64,/i.test(f.dataUrl) || f.dataUrl.length > 12000000; })) {
+        throw new Error('Uma das fotos não pode ser exportada ou excede o limite suportado de 12 MB.');
+    }
+    const pacote = { sistema: 'NORSK SV', formato: 'NRSK-SV-BACKUP', versao: 2, dataBackup: new Date().toISOString(), dados: dados, fotos: fotos };
+    const conteudo = JSON.stringify(pacote, null, 2);
+    if (new Blob([conteudo]).size > 100 * 1024 * 1024) throw new Error('O backup excederia 100 MB. Remova algumas fotos da horta e tente novamente.');
+    const dia = new Date().toISOString().slice(0, 10);
+    const nome = 'backup_geral_nrsk_sv_' + dia + '.json';
+    const arquivo = typeof File === 'function' ? new File([conteudo], nome, { type: 'application/json' }) : null;
+    return { arquivo: arquivo, conteudo: conteudo, nome: nome };
+}
+
+async function compartilharBackupGeral() {
+    try {
+        const backup = await criarArquivoBackupGeral();
+        if (backup.arquivo && navigator.share && navigator.canShare && navigator.canShare({ files: [backup.arquivo] })) {
+            try {
+                await navigator.share({ files: [backup.arquivo], title: 'Backup do NORSK SV', text: 'Backup geral dos dados do NORSK SV.' });
+                return;
+            } catch (erroCompartilhamento) {
+                if (erroCompartilhamento && erroCompartilhamento.name === 'AbortError') return;
+            }
+        }
+        baixarJson(backup.conteudo, backup.nome);
+        alert('Este aparelho não disponibilizou o compartilhamento direto. O backup foi baixado; você pode enviá-lo pelo Quick Share ou por outro aplicativo.');
     } catch (err) {
-        alert(err.message || 'Não foi possível criar o backup geral.');
+        alert(err.message || 'Não foi possível preparar o backup para compartilhamento.');
     }
 }
 

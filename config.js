@@ -248,7 +248,7 @@
         home: ['Como usar o NORSK SV', [
             ['Visão geral', ['A tela inicial reúne os módulos. Toque em um cartão para abrir.', 'O selo de cada cartão mostra um resumo: itens em falta, contas pendentes, culturas para colher, número de notas…']],
             ['Previsão do tempo', ['Escolha a cidade em ⚙️ Configurações ou permita usar a localização do aparelho. O painel mostra as condições atuais e os próximos 15 dias; a última consulta fica guardada neste aparelho para quando estiver sem conexão.']],
-            ['Botões do topo', ['⬇️ Backup Geral: baixa um arquivo com todos os dados do app. Guarde em local seguro.', '⬆️ Carregar backup: seleciona um arquivo de backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
+            ['Botões do topo', ['↗️ Compartilhar backup: prepara um arquivo com os dados do app e abre as opções de envio; se o compartilhamento não estiver disponível, baixa o arquivo.', '⬆️ Carregar backup: seleciona um arquivo de backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
             ['Avisos', ['Quando o app está aberto, ele avisa sobre validades, itens em falta, contas, assinaturas e tarefas. Ative as notificações em ⚙️ para receber também os avisos do sistema.']],
             ['Seus dados', ['Tudo fica salvo neste aparelho e funciona sem internet. Faça backups de vez em quando; o app também guarda uma cópia automática por dia (veja em ⚙️).']]]],
         estoque: ['Como usar o Estoque', [
@@ -311,7 +311,7 @@
     }
     function estilizarBotoesBackup() {
         var botoes = [
-            ['btnBackupGeral', 'Backup', 'download'], ['btnRestaurarGeral', 'Carregar backup', 'upload'],
+            ['btnCompartilharBackup', 'Compartilhar backup', 'share'], ['btnRestaurarGeral', 'Carregar backup', 'upload'],
             ['btnExportar', 'Backup', 'download'], ['btnImportar', 'Carregar backup', 'upload'],
             ['btnExportarTarefas', 'Backup', 'download'], ['btnImportarTarefas', 'Carregar backup', 'upload'],
             ['btnRestaurarLista', 'Carregar backup', 'upload'],
@@ -324,6 +324,7 @@
             svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'finance-tool-icon'); svg.setAttribute('aria-hidden', 'true');
             var formas = {
                 download: [['path',{d:'M4 5h16v14H4zM8 9h8'}],['path',{d:'M12 11v6m-3-3 3 3 3-3'}]],
+                share: [['circle',{cx:'18',cy:'5',r:'3'}],['circle',{cx:'6',cy:'12',r:'3'}],['circle',{cx:'18',cy:'19',r:'3'}],['path',{d:'m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4'}]],
                 upload: [['path',{d:'M4 5h16v14H4zM8 9h8'}],['path',{d:'M12 17v-6m-3 3 3-3 3 3'}]],
                 pdf: [['path',{d:'M7 3h8l5 5v13H7z'}],['path',{d:'M15 3v6h5M10 14h7M10 17h5'}]],
                 pull: [['path',{d:'M4 12h13M12 7l5 5-5 5'}],['path',{d:'M20 5v14'}]],

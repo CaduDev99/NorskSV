@@ -44,8 +44,7 @@
         <button type="button" class="summary-card summary-link" id="btnAbrirInvestimentos"><span>Carteira de investimentos</span><strong id="resInvest">R$ 0,00</strong><small>Ver carteira <span aria-hidden="true">→</span></small></button>
         <button type="button" class="summary-card summary-link" id="btnIrContas"><span>Contas da casa</span><strong id="resContasPendentes">0 pendentes</strong><small>Ver vencimentos e pagamentos <span aria-hidden="true">→</span></small></button>
     </div>
-    <button type="button" id="btnOutraMoeda" class="btn-outra">＋ Adicionar outra moeda estrangeira</button>
-    <div id="boxOutraMoeda" class="form-card" style="display:none"><form id="formMoeda" class="form-grid fin-3">
+    <div id="boxOutraMoeda" class="form-card" hidden><form id="formMoeda" class="form-grid fin-3">
         <select id="moedaCod"><option value="GBP">Libra esterlina (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="AUD">Dólar australiano (AUD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option><option value="CNY">Yuan (CNY)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="UYU">Peso uruguaio (UYU)</option><option value="PYG">Guarani (PYG)</option></select>
         <input type="number" id="moedaValor" placeholder="Quanto você tem?" min="0" step="0.01" required>
         <button type="submit" class="btn-add">Adicionar</button>

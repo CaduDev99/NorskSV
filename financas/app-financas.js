@@ -203,6 +203,18 @@ function renderMoedas() {
             (fixa ? '' : '<button type="button" class="btn-add btn-perigo" onclick="removerMoeda(\'' + cod + '\')" title="Remover esta moeda">🗑️ Remover</button>') + '</div></div>';
         box.appendChild(d);
     });
+    const adicionar = document.createElement('button');
+    adicionar.type = 'button'; adicionar.className = 'summary-card add-currency-card';
+    adicionar.setAttribute('aria-label', 'Adicionar moeda estrangeira');
+    adicionar.setAttribute('aria-expanded', String(!$('boxOutraMoeda').hidden));
+    adicionar.innerHTML = '<span class="add-currency-icon" aria-hidden="true"></span><strong>Adicionar moeda</strong><small>Moeda estrangeira</small>';
+    adicionar.addEventListener('click', function() {
+        const formulario = $('boxOutraMoeda');
+        formulario.hidden = !formulario.hidden;
+        adicionar.setAttribute('aria-expanded', String(!formulario.hidden));
+        if (!formulario.hidden) $('moedaCod').focus();
+    });
+    box.appendChild(adicionar);
 }
 function ajustarMoeda(cod, op) {
     const campo = $('inMoeda-' + cod), v = parseFloat(campo.value), atual = Number(fin.moedas[cod]) || 0;
@@ -216,13 +228,12 @@ function ajustarMoeda(cod, op) {
     salvarFin(); renderTudo();
 }
 function removerMoeda(cod) { if (cod === 'USD' || cod === 'EUR') return; if (!confirm('Remover ' + (NOMES_MOEDA[cod] || cod) + ' da lista?')) return; delete fin.moedas[cod]; salvarFin(); renderTudo(); }
-$('btnOutraMoeda').addEventListener('click', function() { const b = $('boxOutraMoeda'); b.style.display = b.style.display === 'none' ? '' : 'none'; });
 $('formMoeda').addEventListener('submit', function(e) {
     e.preventDefault();
     const cod = $('moedaCod').value;
     if (Object.prototype.hasOwnProperty.call(fin.moedas, cod)) return alert('Esta moeda já está cadastrada. Altere o valor no cartão correspondente.');
     fin.moedas[cod] = r2(parseFloat($('moedaValor').value) || 0);
-    e.target.reset(); $('boxOutraMoeda').style.display = 'none'; salvarFin(); renderTudo();
+    e.target.reset(); $('boxOutraMoeda').hidden = true; salvarFin(); renderTudo();
 });
 
 function renderTudo() { renderMoedas(); renderResumo(); renderHistorico(); renderCx(); renderReceb(); renderAss(); renderGrafico(); if (typeof renderInvestimentos === 'function') renderInvestimentos(); }

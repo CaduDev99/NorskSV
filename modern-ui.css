@@ -31,6 +31,7 @@ body {
 .fin-sidebar-bottom { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 12px 9px 3px; color: var(--text-muted); font-size: 11px; line-height: 1.4; }
 .status-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #6cc497; box-shadow: 0 0 10px rgba(108,196,151,.45); }
 .fin-main { width: 100%; max-width: 1520px; min-width: 0; margin: 0 auto; padding: 28px clamp(18px, 3.2vw, 48px) 54px; }
+.home-shell .fin-main > header > .brand-container { display: none; }
 
 header {
     gap: 16px;
@@ -157,6 +158,8 @@ button:focus-visible, a:focus-visible {
 .weather-heading h2 { margin-top: 5px; font-size: clamp(23px, 2.5vw, 31px); letter-spacing: -.55px; }
 .weather-location-name { margin-top: 5px; color: #b3c0b9; font-size: 13px; }
 .weather-refresh, .weather-settings-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 13px; border: 1px solid rgba(108,196,151,.28); border-radius: 10px; background: linear-gradient(145deg, #2b3530, #222a26); color: #dce5df; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; transition: .18s ease; }
+.weather-refresh { width: 40px; flex: none; padding: 0; }
+.weather-refresh svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .weather-refresh:hover, .weather-settings-link:hover { transform: translateY(-1px); border-color: rgba(108,196,151,.65); background: #30463a; color: #fff; }
 .weather-empty { display: flex; align-items: center; gap: 17px; min-height: 150px; padding: 22px; border: 1px dashed rgba(144,183,157,.32); border-radius: 15px; background: rgba(21,30,25,.34); }
 .weather-empty-icon { display: grid; place-items: center; width: 62px; height: 62px; flex: none; border-radius: 18px; background: rgba(242,200,91,.11); color: #f2c85b; font-size: 39px; }
