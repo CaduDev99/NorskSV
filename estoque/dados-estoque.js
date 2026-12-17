@@ -1,4 +1,14 @@
-let estoque = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
+function lerEstoqueSalvo() {
+    try {
+        const raw = localStorage.getItem('meuEstoqueCasa');
+        if (raw === null) return [];
+        const d = JSON.parse(raw);
+        if (Array.isArray(d) && d.every(itemEstoqueValido)) return d;
+    } catch (e) {}
+    nrskSinalizarFalhaModulo('meuEstoqueCasa');
+    return [];
+}
+let estoque = lerEstoqueSalvo();
 
 function salvarNoNavegador() {
     localStorage.setItem('meuEstoqueCasa', JSON.stringify(estoque));
@@ -23,42 +33,31 @@ function verificarValidade(dataValidadeStr) {
 }
 
 function exportarDados() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(estoque));
-    const link = document.createElement('a');
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", "backup_estoque_nrsk_sv.json");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    nrskBaixarJson(estoque, 'backup_estoque_nrsk_sv_' + hojeISO() + '.json');
 }
 
 function itemEstoqueValido(i) {
-    return i && typeof i.nome === 'string' && isFinite(i.quantidade) && isFinite(i.minimo);
+    if (!i || typeof i.nome !== 'string' || !i.nome.trim() || !Number.isSafeInteger(i.id) || !isFinite(Number(i.quantidade)) || Number(i.quantidade) < 0 || !isFinite(Number(i.minimo)) || Number(i.minimo) < 0) return false;
+    if (i.lotes !== undefined && (!Array.isArray(i.lotes) || !i.lotes.every(function(l) { return l && Number.isSafeInteger(l.id) && isFinite(Number(l.qtd)) && Number(l.qtd) >= 0 && (l.validade === undefined || typeof l.validade === 'string'); }))) return false;
+    try { nrskValidarListaBackup([i]); return true; } catch (e) { return false; }
 }
 
-function importarDados(event, callbackSucesso) {
+async function importarDados(event, callbackSucesso) {
     const arquivo = event.target.files.item(0);
     if (!arquivo) return;
-    const leitor = new FileReader();
-    leitor.onload = function(e) {
-        try {
-            const dados = JSON.parse(e.target.result);
-            if (!Array.isArray(dados) || !dados.every(itemEstoqueValido)) {
-                alert('Arquivo inválido: não parece um backup de estoque do NORSK SV.');
-                return;
-            }
-            if (!confirm('Isso vai substituir TODO o estoque atual por ' + dados.length + ' item(ns) do backup. Continuar?')) return;
-            estoque = dados;
-            estoque.forEach(function(i) { garantirLotes(i); sincronizarLotes(i); });
-            salvarNoNavegador();
-            if (callbackSucesso) callbackSucesso();
-            alert('Backup restaurado com sucesso!');
-        } catch (err) {
-            alert('Erro ao ler o arquivo de backup.');
-        }
-    };
-    leitor.readAsText(arquivo);
-    event.target.value = '';
+    const anterior = estoque;
+    try {
+        const dados = await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024);
+        if (!Array.isArray(dados) || !dados.every(itemEstoqueValido)) throw new Error('O arquivo não parece um backup de estoque válido do NORSK SV.');
+        if (!confirm('Isso vai substituir TODO o estoque atual por ' + dados.length + ' item(ns) do backup. Continuar?')) return;
+        await nrskPrepararRestauracao(['meuEstoqueCasa']);
+        estoque = dados.map(function(i) { i.quantidade = Number(i.quantidade); i.minimo = Number(i.minimo); return i; });
+        estoque.forEach(function(i) { garantirLotes(i); sincronizarLotes(i); });
+        try { salvarNoNavegador(); } catch (e) { estoque = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
+        if (callbackSucesso) callbackSucesso();
+        alert('Backup restaurado com sucesso!');
+    } catch (err) { alert(err.message || 'Não foi possível restaurar o estoque.'); }
+    finally { event.target.value = ''; }
 }
 
 function gerarPDF(itensParaRelatorio) {
@@ -80,9 +79,9 @@ function gerarPDF(itensParaRelatorio) {
             '<td>' + esc(item.categoria) + '</td>' +
             '<td>' + esc(item.local || '-') + '</td>' +
             '<td><strong>' + item.quantidade + ' ' + esc(unidade) + '</strong></td>' +
-            '<td>' + formatarDataBR(item.dataArmazenamento) + '</td>' +
-            '<td>' + formatarDataBR(item.dataValidade) + '</td>' +
-            '<td>' + status + '</td>' +
+            '<td>' + esc(formatarDataBR(item.dataArmazenamento)) + '</td>' +
+            '<td>' + esc(formatarDataBR(item.dataValidade)) + '</td>' +
+            '<td>' + esc(status) + '</td>' +
         '</tr>';
     }).join('');
 

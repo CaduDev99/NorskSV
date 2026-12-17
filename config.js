@@ -30,7 +30,7 @@
         '#nrsk-avisos a.urgente{border-left-color:#c0392b}';
     css.textContent = css.textContent.replace('FIXBTN', ":root[data-tema=\"claro\"] .backup-actions button:hover,\n:root[data-tema=\"claro\"] .badge-alta,\n:root[data-tema=\"claro\"] .badge-baixa,\n:root[data-tema=\"claro\"] .badge-extra,\n:root[data-tema=\"claro\"] .badge-late,\n:root[data-tema=\"claro\"] .badge-low,\n:root[data-tema=\"claro\"] .badge-media,\n:root[data-tema=\"claro\"] .badge-ok,\n:root[data-tema=\"claro\"] .badge-out,\n:root[data-tema=\"claro\"] .badge-warn,\n:root[data-tema=\"claro\"] .btn-add,\n:root[data-tema=\"claro\"] .btn-add:hover,\n:root[data-tema=\"claro\"] .btn-back:hover,\n:root[data-tema=\"claro\"] .btn-clear-history:hover,\n:root[data-tema=\"claro\"] .btn-finish,\n:root[data-tema=\"claro\"] .btn-finish:hover,\n:root[data-tema=\"claro\"] .btn-status.active-faltou,\n:root[data-tema=\"claro\"] .edit-banner,\n:root[data-tema=\"claro\"] .mode-btn.active,\n:root[data-tema=\"claro\"] .module-badge,\n:root[data-tema=\"claro\"] .module-badge.badge-alert,\n:root[data-tema=\"claro\"] .qty-btn:hover,\n:root[data-tema=\"claro\"] .tab-btn.active,\n:root[data-tema=\"claro\"] button.btn-add,\n:root[data-tema=\"claro\"] button.btn-add:hover");
     css.textContent += ".nrsk-footer{margin:36px auto 0;padding:16px 12px 28px;border-top:1px solid var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.55;max-width:900px}.nrsk-footer p{margin:2px 0}\n";
-    css.textContent += "\n.nrsk-add-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;border:2px dashed var(--accent);border-radius:8px;background:transparent;color:var(--text-main);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}\n.nrsk-add-btn .mais{font-size:1.5rem;line-height:1;color:var(--accent)}\n.nrsk-add-btn:hover{background:var(--primary);color:#fff}\n.nrsk-add-btn:hover .mais{color:#fff}\n:root[data-tema=\"claro\"] .mode-btn.active, :root[data-tema=\"claro\"] .mode-btn.active strong, :root[data-tema=\"claro\"] .mode-btn.active small,\n:root[data-tema=\"claro\"] .tab-btn.active, :root[data-tema=\"claro\"] .tab-btn.active span, :root[data-tema=\"claro\"] .mode-btn.active .mode-icon { color:#fff }\n:root[data-tema=\"claro\"] .mode-btn:not(.active):hover { background-color:#e1eae4 }\n@media (max-width:640px){\n  .summary-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}\n  .summary-grid>.summary-card:last-child:nth-child(odd){grid-column:1/-1}\n  .summary-card{padding:10px 12px!important;min-width:0}\n  .summary-card strong{font-size:1.02rem!important;overflow-wrap:anywhere}\n  .summary-card span{font-size:.72rem!important}\n  .saldo-edit{gap:6px}\n  .saldo-edit input{width:0;min-width:0;padding:8px;font-size:14px}\n  .saldo-edit button{padding:8px 10px;font-size:13px}\n}\n";
+    css.textContent += "\n.nrsk-add-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;border:2px dashed var(--accent);border-radius:8px;background:transparent;color:var(--text-main);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}\n.nrsk-add-btn .mais{font-size:1.5rem;line-height:1;color:var(--accent)}\n.nrsk-add-btn:hover{background:var(--primary);color:#fff}\n.nrsk-add-btn:hover .mais{color:#fff}\n:root[data-tema=\"claro\"] .mode-btn.active, :root[data-tema=\"claro\"] .mode-btn.active strong, :root[data-tema=\"claro\"] .mode-btn.active small,\n:root[data-tema=\"claro\"] .tab-btn.active, :root[data-tema=\"claro\"] .tab-btn.active span, :root[data-tema=\"claro\"] .mode-btn.active .mode-icon { color:#fff }\n:root[data-tema=\"claro\"] .mode-btn:not(.active):hover { background-color:#e1eae4 }\n@media (max-width:640px){\n  .summary-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}\n  .summary-grid>.summary-card:last-child:nth-child(odd){grid-column:1/-1}\n  .summary-card{padding:10px 12px!important;min-width:0}\n  .summary-card strong{font-size:1.02rem!important;overflow-wrap:anywhere}\n  .summary-card span{font-size:.72rem!important}\n  .saldo-edit{gap:6px}\n  .saldo-edit input{width:100%;min-width:0;flex:1 1 100%;padding:8px;font-size:14px}\n  .saldo-edit button{padding:8px 10px;font-size:13px}\n}\n";
     css.textContent += ":root[data-tema=\"claro\"] .total-highlight,\n:root[data-tema=\"claro\"] .shop-card.status-pego,\n:root[data-tema=\"claro\"] .shop-card.status-pego .shop-title,\n:root[data-tema=\"claro\"] .diff-box.diff-ok,\n:root[data-tema=\"claro\"] .summary-card.card-paid strong,\n:root[data-tema=\"claro\"] .summary-card.card-paid,\n:root[data-tema=\"claro\"] .bill-card.status-paga,\n:root[data-tema=\"claro\"] .positivo { color:#1b6b43 }\n:root[data-tema=\"claro\"] .negativo { color:#b02a24 }\n:root[data-tema=\"claro\"] .diff-box.diff-alert { color:#8a5a00 }\n:root[data-tema=\"claro\"] .shop-card.status-pego { background-color:#e3f1e9 }\n";
     css.textContent += ":root[data-tema=\"claro\"] .btn-status.active-pego, :root[data-tema=\"claro\"] .btn-pay.paid { color:#fff }\n";
     css.textContent += "\n.backup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:background .15s,border-color .15s,transform .15s}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{background:var(--primary);border-color:var(--accent);color:#fff;transform:translateY(-1px)}\n.backup-actions a.btn-back{border-color:var(--accent)}\n.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}\n.ajuda-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10000;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}\n.ajuda-box{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:640px;width:100%}\n.ajuda-box h2{margin:10px 0 4px;font-size:1.2rem}.ajuda-box h4{margin:16px 0 6px;font-size:.95rem}.ajuda-box ul{padding-left:20px}.ajuda-box li{font-size:.92rem;line-height:1.5;margin-bottom:6px}\n.ajuda-box .ajuda-fechar{padding:9px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--primary);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}\n";
@@ -142,7 +142,11 @@
         }
         br.onclick = function() {
             if (!sel.value || !confirm('Substituir os dados atuais pela cópia de ' + sel.options[sel.selectedIndex].text + '?')) return;
-            window.nrskArmazenamento.restaurarCopia(sel.value).then(function(ok) { if (ok) location.reload(); });
+            window.nrskArmazenamento.restaurarCopia(sel.value).then(function(resultado) {
+                if (!resultado || !resultado.ok) return alert('Não foi possível restaurar esta cópia. Os dados atuais foram mantidos.');
+                if (resultado.fotosFaltando) alert('Os dados foram restaurados, mas ' + resultado.fotosFaltando + ' foto(s) não estão nesta cópia antiga.');
+                location.reload();
+            }).catch(function() { alert('Falha ao restaurar a cópia. Os dados atuais foram mantidos.'); });
         };
         [bt, bn, lb, hr, lc, sel, br, st].forEach(function(e) { p.appendChild(e); });
         var alternar = function() { p.style.display = p.style.display === 'block' ? 'none' : 'block'; if (p.style.display === 'block') atualizarCopias(); };
@@ -232,7 +236,7 @@
             ['2. Modo Mercado', ['No mercado, toque em ✅ Peguei e informe a marca, a quantidade e o preço de cada item. O total aparece no rodapé.', 'Pegou algo que não estava na lista? Use “Pegou algo fora da lista?” e “Adicionar ao Carrinho”.']],
             ['Finalizar a compra', ['Toque em “✅ Finalizar Compra”, digite o valor cobrado no caixa e confira a diferença. “📄 Gerar PDF” e “⬇️ Salvar Backup” guardam o comprovante.', 'Com “📦 Enviar Itens Pegos para o Estoque”, os itens entram como lote novo (somando se já existirem; kg↔g e L↔ml são convertidos).', 'A compra também vira um gasto em Finanças e é descontada da conta corrente.', 'Itens já enviados não são enviados de novo.']]]],
         financas: ['Como usar as Finanças', [
-            ['Seus valores', ['Conta corrente, moedas estrangeiras e investimentos: toque no ＋ do cartão para definir o valor total.', '“＋ Adicionar outra moeda” inclui libra, franco, iene e outras. Elas não são convertidas para reais.']],
+            ['Seus valores', ['Conta corrente, investimentos e moedas permitem somar, tirar ou definir o total. Ajustes no saldo entram no histórico; moedas estrangeiras não são convertidas para reais.', '“＋ Adicionar outra moeda” inclui libra, franco, iene e outras. Elas não são convertidas para reais.']],
             ['Resumo do mês', ['Entradas, saídas e o valor previsto na conta corrente no fim do mês. O patrimônio total soma, em reais, conta corrente, caixinhas e investimentos.']],
             ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Caixinha e Salário também ficam aqui.', '🧹 Limpar dados apaga só o que você marcar, para recomeçar.']],
             ['Histórico', ['Mostra cada movimentação com data, hora e forma. A lixeira exclui um gasto ou entrada e devolve o valor.']],
@@ -284,9 +288,37 @@
         f.appendChild(a); document.body.appendChild(f);
     }
 
+    function mostrarAvisosRecuperacao() {
+        var registros = [];
+        try { registros = JSON.parse(sessionStorage.getItem('nrskFalhaRecuperacao') || '[]'); } catch (e) {}
+        if (!Array.isArray(registros)) registros = [];
+        (window.nrskFalhasModulo || []).forEach(function(k) { registros.push({ chave: k, recuperado: false, leitura: true }); });
+        if (!registros.length) return;
+        var nomes = {
+            meuEstoqueCasa: 'Estoque', nrskListaMercado: 'Mercado', nrskContasCasa: 'Contas', nrskTarefasCasa: 'Tarefas',
+            nrskFinancas: 'Finanças', nrskHorta: 'Horta', nrskNotas: 'Notas', nrskConfig: 'Configurações'
+        };
+        var box = document.getElementById('nrsk-avisos');
+        if (!box) { box = document.createElement('div'); box.id = 'nrsk-avisos'; document.body.appendChild(box); }
+        registros.forEach(function(r) {
+            var el = document.createElement('div');
+            el.className = 'aviso urgente';
+            el.style.cssText = 'pointer-events:auto;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-left:5px solid #c0392b;border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.35)';
+            el.textContent = r.recuperado
+                ? 'Uma cópia de ' + (nomes[r.chave] || 'um módulo') + ' foi recuperada. Confira os dados e gere um novo backup.'
+                : (r.leitura
+                    ? 'Há registros inválidos em ' + (nomes[r.chave] || 'um módulo') + '. Confira uma cópia em ⚙️ antes de continuar editando.'
+                    : (r.copia === 'dados originais mantidos'
+                        ? 'Os dados de ' + (nomes[r.chave] || 'um módulo') + ' estão inválidos. O conteúdo original foi mantido sem alterações porque não foi possível criar uma cópia interna.'
+                        : 'Não foi possível recuperar automaticamente ' + (nomes[r.chave] || 'um módulo') + '. O conteúdo anterior foi preservado em uma cópia interna. Use ⚙️ para restaurar uma cópia diária.'));
+            box.appendChild(el);
+        });
+        try { sessionStorage.removeItem('nrskFalhaRecuperacao'); } catch (e) {}
+    }
+
     window.nrskAvisos = { verificar: verificar, coletar: coletar };
     document.addEventListener('DOMContentLoaded', function() {
-        montarPainel(); montarAjuda(); recolherFormularios(); montarRodape(); verificar();
+        montarPainel(); montarAjuda(); recolherFormularios(); montarRodape(); verificar(); mostrarAvisosRecuperacao();
         setInterval(verificar, 15 * 60 * 1000);
         document.addEventListener('visibilitychange', function() { if (!document.hidden) verificar(); });
     });

@@ -254,10 +254,13 @@ function carregarImagemPadrao(img, slug) {
     img.src = 'imagens/' + slug + '.' + ext[0];
 }
 function secaoImagens(g) {
-    const sci = String(g.sci || g.n).split(/ \(| \/ /)[0];
-    const url = 'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=' + encodeURIComponent(sci);
+    const buscas = g.buscas || [[null, String(g.sci || g.n).split(/ \(| \/ /)[0]]];
+    const links = buscas.map(function(b) {
+        const url = 'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=' + encodeURIComponent(b[1]);
+        return '<a class="btn-link" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">🔎 ' + (b[0] ? 'Fotos: ' + esc(b[0]) : 'Ver fotos na internet') + '</a>';
+    }).join('');
     return '<h4>🖼️ Como identificar</h4><div class="planta-imgs"><div class="planta-imgs-linha"><img id="plImgPadrao" alt="Foto de ' + esc(g.n) + '" hidden><img id="plImgUser" alt="Minha foto de ' + esc(g.n) + '" hidden></div>' +
-        '<div class="cult-botoes"><a class="btn-link" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">🔎 Ver fotos na internet</a>' +
+        '<div class="cult-botoes">' + links +
         '<button type="button" id="plFotoArq">📁 Minha foto (galeria)</button><button type="button" id="plFotoCam">📷 Tirar foto</button><button type="button" id="plFotoDel" hidden>🗑️ Remover minha foto</button></div>' +
         '<input type="file" id="plArq" accept="image/*" hidden><input type="file" id="plCam" accept="image/*" capture="environment" hidden>' +
         '<p class="planta-sci">As fotos online precisam de internet. A sua foto fica guardada neste aparelho e funciona offline.</p></div>';

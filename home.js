@@ -2,13 +2,22 @@ const btnBackupGeral = document.getElementById('btnBackupGeral');
 const btnRestaurarGeral = document.getElementById('btnRestaurarGeral');
 const importGeralFile = document.getElementById('importGeralFile');
 
-btnBackupGeral.addEventListener('click', exportarBackupGeral);
-btnRestaurarGeral.addEventListener('click', function() { importGeralFile.click(); });
-importGeralFile.addEventListener('change', importarBackupGeral);
+if (btnBackupGeral) btnBackupGeral.addEventListener('click', exportarBackupGeral);
+if (btnRestaurarGeral && importGeralFile) btnRestaurarGeral.addEventListener('click', function() { importGeralFile.click(); });
+if (importGeralFile) importGeralFile.addEventListener('change', importarBackupGeral);
+
+function lerSeguro(chave, padrao, tipo) {
+    try {
+        const valor = JSON.parse(localStorage.getItem(chave));
+        if (tipo === 'array' && Array.isArray(valor)) return valor;
+        if (tipo === 'objeto' && valor && typeof valor === 'object' && !Array.isArray(valor)) return valor;
+    } catch (e) {}
+    return padrao;
+}
 
 function carregarResumos() {
     // 1. Resumo do Estoque
-    const estoqueSalvo = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
+    const estoqueSalvo = lerSeguro('meuEstoqueCasa', [], 'array');
     const faltando = estoqueSalvo.filter(function(i) { return i.quantidade <= i.minimo; }).length;
     const badgeEstoque = document.getElementById('resumoEstoque');
     
@@ -25,7 +34,7 @@ function carregarResumos() {
     }
 
     // 2. Resumo do Mercado
-    const listaMercado = JSON.parse(localStorage.getItem('nrskListaMercado')) || [];
+    const listaMercado = lerSeguro('nrskListaMercado', [], 'array');
     const pendentes = listaMercado.filter(function(i) { return i.status === 'pendente'; }).length;
     const badgeMercado = document.getElementById('resumoMercado');
     
@@ -38,7 +47,7 @@ function carregarResumos() {
     }
 
     // 3. Resumo das Contas da Casa
-    const contasSalvas = JSON.parse(localStorage.getItem('nrskContasCasa')) || [];
+    const contasSalvas = lerSeguro('nrskContasCasa', [], 'array');
     const contasPendentes = contasSalvas.filter(function(c) { return !c.paga; }).length;
     const badgeContas = document.getElementById('resumoContas');
     
@@ -55,7 +64,7 @@ function carregarResumos() {
     }
 
     // 4. Resumo das Tarefas
-    const tarefasSalvas = JSON.parse(localStorage.getItem('nrskTarefasCasa')) || [];
+    const tarefasSalvas = lerSeguro('nrskTarefasCasa', [], 'array');
     const tarefasPendentes = tarefasSalvas.filter(function(t) { return !t.feita; }).length;
     const badgeTarefas = document.getElementById('resumoTarefas');
     
@@ -75,8 +84,8 @@ function carregarResumos() {
 function carregarResumoFinancas() {
     const b = document.getElementById('resumoFinancas'); if (!b) return;
     let f = null, contas = [];
-    try { f = JSON.parse(localStorage.getItem('nrskFinancas')); } catch (e) {}
-    try { contas = JSON.parse(localStorage.getItem('nrskContasCasa')) || []; } catch (e) {}
+    f = lerSeguro('nrskFinancas', null, 'objeto');
+    contas = lerSeguro('nrskContasCasa', [], 'array');
     const pend = contas.filter(function(c) { return !c.paga; }).length;
     const soma = function(l) { return (l || []).reduce(function(s, x) { return s + (Number(x.valor) || 0); }, 0); };
     const total = f ? (Number(f.saldo) || 0) + soma(f.caixinhas) + (Number(f.investimentos) || 0) : 0;
@@ -89,7 +98,7 @@ carregarResumoFinancas();
 
 function carregarResumoHorta() {
     const b = document.getElementById('resumoHorta'); if (!b) return;
-    let hz = null; try { hz = JSON.parse(localStorage.getItem('nrskHorta')); } catch (e) {}
+    const hz = lerSeguro('nrskHorta', null, 'objeto');
     const ativas = hz && Array.isArray(hz.culturas) ? hz.culturas.filter(function(c) { return c.status !== 'colhida'; }) : [];
     const mes = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
     const colher = ativas.filter(function(c) { return c.colheita && c.colheita <= mes; }).length;
@@ -101,70 +110,184 @@ carregarResumoHorta();
 
 function carregarResumoNotas() {
     const b = document.getElementById('resumoNotas'); if (!b) return;
-    let n = []; try { n = JSON.parse(localStorage.getItem('nrskNotas')) || []; } catch (e) {}
+    const n = lerSeguro('nrskNotas', [], 'array');
     b.textContent = Array.isArray(n) && n.length ? n.length + (n.length === 1 ? ' nota' : ' notas') : 'Nenhuma nota ainda';
 }
 carregarResumoNotas();
 
-function exportarBackupGeral() {
-    const pacoteCompleto = {
-        sistema: 'NORSK SV',
-        dataBackup: new Date().toISOString(),
-        estoque: JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [],
-        mercado: JSON.parse(localStorage.getItem('nrskListaMercado')) || [],
-        contas: JSON.parse(localStorage.getItem('nrskContasCasa')) || [],
-        tarefas: JSON.parse(localStorage.getItem('nrskTarefasCasa')) || [],
-        financas: JSON.parse(localStorage.getItem('nrskFinancas')) || null,
-        horta: JSON.parse(localStorage.getItem('nrskHorta')) || null,
-        notas: JSON.parse(localStorage.getItem('nrskNotas')) || []
-    };
+const CHAVES_BACKUP = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskFinancas', 'nrskHorta', 'nrskNotas', 'nrskConfig'];
+const CHAVES_LISTA = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskNotas'];
 
-    const hoje = new Date();
-    const dataNome = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pacoteCompleto));
-    
+function validarJsonSeguro(valor, profundidade) {
+    if (profundidade > 40) return false;
+    if (valor === null || typeof valor === 'string' || typeof valor === 'boolean') return true;
+    if (typeof valor === 'number') return isFinite(valor);
+    if (Array.isArray(valor)) return valor.every(function(v) { return validarJsonSeguro(v, profundidade + 1); });
+    if (typeof valor !== 'object') return false;
+    return Object.keys(valor).every(function(k) {
+        return k !== '__proto__' && k !== 'prototype' && k !== 'constructor' && validarJsonSeguro(valor[k], profundidade + 1);
+    });
+}
+
+function tipoDeChaveValido(chave, valor) {
+    if (CHAVES_LISTA.indexOf(chave) >= 0) {
+        try {
+            const lista = nrskValidarListaBackup(valor);
+            const validar = {
+                meuEstoqueCasa: function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && isFinite(Number(i.quantidade)) && Number(i.quantidade) >= 0 && isFinite(Number(i.minimo)) && Number(i.minimo) >= 0; },
+                nrskListaMercado: function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim() !== '' && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0; },
+                nrskContasCasa: function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && typeof i.categoria === 'string' && isFinite(Number(i.valor)) && Number(i.valor) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(i.vencimento || '') && typeof i.paga === 'boolean'; },
+                nrskTarefasCasa: function(i) { return Number.isSafeInteger(i.id) && typeof i.titulo === 'string' && typeof i.categoria === 'string' && ['alta', 'media', 'baixa'].indexOf(i.prioridade) >= 0 && typeof i.feita === 'boolean'; },
+                nrskNotas: function(i) { return Number.isSafeInteger(i.id) && ['nota', 'lista'].indexOf(i.tipo) >= 0 && typeof i.titulo === 'string' && typeof i.texto === 'string' && (i.itens === undefined || (Array.isArray(i.itens) && i.itens.every(function(x) { return Number.isSafeInteger(x.id) && typeof x.txt === 'string' && typeof x.feito === 'boolean'; }))); }
+            }[chave];
+            return lista.every(validar);
+        } catch (e) { return false; }
+    }
+    try {
+        nrskValidarObjetoBackup(valor);
+        if (chave === 'nrskHorta') {
+            return Array.isArray(valor.culturas) && valor.culturas.every(function(c) {
+                return c && Number.isSafeInteger(c.id) && typeof c.nome === 'string' && typeof (c.plantio || '') === 'string' && (c.registros === undefined || (Array.isArray(c.registros) && c.registros.every(function(x) { return x && Number.isSafeInteger(x.id) && typeof x.tipo === 'string'; }))) && (c.fotos === undefined || (Array.isArray(c.fotos) && c.fotos.every(function(x) { return x && Number.isSafeInteger(x.id) && typeof (x.data || '') === 'string' && typeof (x.legenda || '') === 'string'; })));
+            });
+        }
+        if (chave === 'nrskFinancas') {
+            const a = ['caixinhas', 'recebimentos', 'assinaturas', 'gastos', 'entradas', 'historico'];
+            if (a.some(function(k) { return valor[k] !== undefined && !Array.isArray(valor[k]); })) return false;
+            if (valor.moedas !== undefined && (!valor.moedas || typeof valor.moedas !== 'object' || Array.isArray(valor.moedas) || !Object.keys(valor.moedas).every(function(k) { return /^[A-Z]{3}$/.test(k) && isFinite(Number(valor.moedas[k])) && Number(valor.moedas[k]) >= 0; }))) return false;
+            if (valor.salario !== undefined && (!valor.salario || typeof valor.salario !== 'object' || (valor.salario.valor !== undefined && !isFinite(Number(valor.salario.valor))) || (valor.salario.dia !== undefined && !isFinite(Number(valor.salario.dia))))) return false;
+            const regValido = function(x, desc) { return x && Number.isSafeInteger(x.id) && typeof x[desc] === 'string' && isFinite(Number(x.valor)) && Number(x.valor) >= 0; };
+            const formato = {
+                caixinhas: function(x) { return regValido(x, 'nome'); },
+                recebimentos: function(x) { return regValido(x, 'desc') && typeof x.data === 'string' && typeof x.recebido === 'boolean'; },
+                assinaturas: function(x) { return regValido(x, 'nome') && isFinite(Number(x.dia)); },
+                gastos: function(x) { return regValido(x, 'desc') && typeof x.data === 'string'; },
+                entradas: function(x) { return regValido(x, 'desc') && typeof x.data === 'string'; },
+                historico: function(x) { return x && Number.isSafeInteger(x.id) && ['entrada', 'saida'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
+            };
+            return ['saldo', 'investimentos'].every(function(k) { return valor[k] === undefined || isFinite(Number(valor[k])); }) && a.every(function(k) { return (valor[k] || []).every(formato[k]); });
+        }
+        return true;
+    } catch (e) { return false; }
+}
+
+function baixarJson(conteudo, nome) {
+    const blob = new Blob([conteudo], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", "backup_geral_nrsk_sv_" + dataNome + ".json");
+    link.href = url;
+    link.download = nome;
     document.body.appendChild(link);
     link.click();
     link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+async function exportarBackupGeral() {
+    try {
+        const dados = {};
+        CHAVES_BACKUP.forEach(function(k) {
+            const raw = localStorage.getItem(k);
+            if (raw === null) {
+                dados[k] = CHAVES_LISTA.indexOf(k) >= 0 ? [] : (k === 'nrskHorta' ? { regiao: 'SE', culturas: [] } : {});
+                return;
+            }
+            const valor = JSON.parse(raw);
+            if (!tipoDeChaveValido(k, valor) || !validarJsonSeguro(valor, 0)) throw new Error('Os dados de ' + k + ' estão inválidos. Restaure uma cópia antes de exportar.');
+            dados[k] = valor;
+        });
+        const fotos = window.nrskArmazenamento ? await window.nrskArmazenamento.exportarFotos() : [];
+        const idsFotos = new Set(fotos.map(function(f) { return String(f.id); }));
+        const faltantes = (dados.nrskHorta.culturas || []).flatMap(function(c) { return c.fotos || []; })
+            .filter(function(f) { return !idsFotos.has(String(f.id)); });
+        if (faltantes.length) throw new Error('Há foto(s) da horta que não estão disponíveis no armazenamento. O backup não foi criado para evitar uma cópia incompleta.');
+        if (fotos.some(function(f) { return !/^data:image\/(jpeg|png|webp);base64,/i.test(f.dataUrl) || f.dataUrl.length > 12000000; })) {
+            throw new Error('Uma das fotos não pode ser exportada ou excede o limite suportado de 12 MB.');
+        }
+        const pacote = { sistema: 'NORSK SV', formato: 'NRSK-SV-BACKUP', versao: 2, dataBackup: new Date().toISOString(), dados: dados, fotos: fotos };
+        const conteudo = JSON.stringify(pacote, null, 2);
+        if (new Blob([conteudo]).size > 100 * 1024 * 1024) throw new Error('O backup excederia 100 MB. Remova algumas fotos da horta e tente novamente.');
+        const dia = new Date().toISOString().slice(0, 10);
+        baixarJson(conteudo, 'backup_geral_nrsk_sv_' + dia + '.json');
+    } catch (err) {
+        alert(err.message || 'Não foi possível criar o backup geral.');
+    }
+}
+
+function normalizarBackupGeral(dados) {
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) throw new Error('O arquivo selecionado não contém um backup válido.');
+    const novos = dados.formato === 'NRSK-SV-BACKUP' && Number(dados.versao) === 2;
+    const antigo = dados.sistema === 'NORSK SV' || dados.sistema === 'NRSK SV';
+    if (!novos && !antigo) throw new Error('Selecione um backup geral do NORSK SV.');
+
+    let origem;
+    let substituirDados = novos;
+    if (novos) origem = dados.dados;
+    else {
+        origem = {};
+        const mapa = { estoque: 'meuEstoqueCasa', mercado: 'nrskListaMercado', contas: 'nrskContasCasa', tarefas: 'nrskTarefasCasa', financas: 'nrskFinancas', horta: 'nrskHorta', notas: 'nrskNotas' };
+        Object.keys(mapa).forEach(function(k) {
+            if (Object.prototype.hasOwnProperty.call(dados, k)) {
+                const valor = dados[k];
+                if (valor === null && (k === 'financas' || k === 'horta')) origem[mapa[k]] = k === 'financas' ? {} : { regiao: 'SE', culturas: [] };
+                else origem[mapa[k]] = valor;
+            }
+        });
+        if (!Object.keys(origem).length) throw new Error('O backup antigo está vazio ou incompleto.');
+        const chavesAntigas = ['estoque', 'mercado', 'contas', 'tarefas', 'financas', 'horta', 'notas'];
+        substituirDados = chavesAntigas.every(function(k) { return Object.prototype.hasOwnProperty.call(dados, k); });
+        if (substituirDados) origem.nrskConfig = lerSeguro('nrskConfig', {}, 'objeto');
+    }
+
+    if (!origem || typeof origem !== 'object' || Array.isArray(origem)) throw new Error('A estrutura dos dados do backup é inválida.');
+    const validados = {};
+    Object.keys(origem).forEach(function(k) {
+        if (CHAVES_BACKUP.indexOf(k) < 0) return;
+        if (!tipoDeChaveValido(k, origem[k]) || !validarJsonSeguro(origem[k], 0)) throw new Error('Os dados de ' + k + ' estão em formato inválido.');
+        validados[k] = origem[k];
+    });
+    if (novos && CHAVES_BACKUP.some(function(k) { return !Object.prototype.hasOwnProperty.call(validados, k); })) throw new Error('O backup não contém todos os módulos e configurações.');
+    if (!Object.keys(validados).length) throw new Error('O backup não contém dados reconhecidos.');
+
+    let fotos = [];
+    const temFotos = novos || Object.prototype.hasOwnProperty.call(dados, 'fotos');
+    if (temFotos) {
+        fotos = dados.fotos;
+        if (!Array.isArray(fotos)) throw new Error('A lista de fotos do backup está inválida.');
+        fotos = fotos.map(function(f) {
+            if (!f || (typeof f.id !== 'string' && typeof f.id !== 'number') || !/^[a-zA-Z0-9_-]{1,120}$/.test(String(f.id)) || typeof f.dataUrl !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/i.test(f.dataUrl) || f.dataUrl.length > 12000000) {
+                throw new Error('Uma foto do backup está inválida ou excede o limite permitido.');
+            }
+            return { id: String(f.id), dataUrl: f.dataUrl };
+        });
+    }
+    return { dados: validados, fotos: fotos, substituirFotos: temFotos, substituirDados: substituirDados, novoFormato: novos };
 }
 
 function importarBackupGeral(event) {
-    const arquivo = event.target.files.item(0);
+    const arquivo = event.target.files && event.target.files.item(0);
     if (!arquivo) return;
-
+    if (arquivo.size > 100 * 1024 * 1024) {
+        alert('O arquivo excede 100 MB. Escolha um backup menor.');
+        event.target.value = '';
+        return;
+    }
     const leitor = new FileReader();
-    leitor.onload = function(e) {
+    leitor.onload = async function(e) {
         try {
-            const dados = JSON.parse(e.target.result);
-            if (dados && (dados.sistema === 'NORSK SV' || dados.sistema === 'NRSK SV')) {
-                if (!confirm('Isso vai substituir os dados atuais de Estoque, Mercado, Finanças (com Contas), Horta, Notas e Tarefas pelo backup selecionado. Deseja continuar?')) {
-                    return;
-                }
-                if (Array.isArray(dados.estoque)) localStorage.setItem('meuEstoqueCasa', JSON.stringify(dados.estoque));
-                if (Array.isArray(dados.mercado)) localStorage.setItem('nrskListaMercado', JSON.stringify(dados.mercado));
-                if (Array.isArray(dados.contas)) localStorage.setItem('nrskContasCasa', JSON.stringify(dados.contas));
-                if (Array.isArray(dados.tarefas)) localStorage.setItem('nrskTarefasCasa', JSON.stringify(dados.tarefas));
-                if (dados.financas && typeof dados.financas === 'object' && !Array.isArray(dados.financas)) localStorage.setItem('nrskFinancas', JSON.stringify(dados.financas));
-                if (dados.horta && typeof dados.horta === 'object' && !Array.isArray(dados.horta)) localStorage.setItem('nrskHorta', JSON.stringify(dados.horta));
-                if (Array.isArray(dados.notas)) localStorage.setItem('nrskNotas', JSON.stringify(dados.notas));
-
-                carregarResumos();
-                carregarResumoFinancas();
-                carregarResumoHorta();
-                carregarResumoNotas();
-                alert('Backup Geral restaurado com sucesso nos 6 módulos!');
-            } else {
-                alert('Arquivo inválido. Selecione um arquivo de Backup Geral do NORSK SV.');
-            }
+            const pacote = normalizarBackupGeral(JSON.parse(e.target.result));
+            if (!confirm('O backup será validado e uma cópia de segurança atual será criada antes da restauração. Deseja continuar?')) return;
+            if (!window.nrskArmazenamento) throw new Error('O armazenamento local do app não está disponível.');
+            await window.nrskArmazenamento.restaurarPacote(pacote.dados, pacote.fotos, pacote.substituirFotos, pacote.substituirDados);
+            alert('Backup restaurado com sucesso. O app será atualizado agora.');
+            location.reload();
         } catch (err) {
-            alert('Erro ao ler o arquivo de backup.');
+            alert(err.message || 'Não foi possível restaurar o backup. Seus dados atuais foram preservados.');
+        } finally {
+            event.target.value = '';
         }
     };
+    leitor.onerror = function() { alert('Não foi possível ler o arquivo selecionado.'); event.target.value = ''; };
     leitor.readAsText(arquivo);
-    event.target.value = '';
 }
 
 carregarResumos();

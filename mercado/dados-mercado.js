@@ -1,4 +1,21 @@
-let listaCompras = JSON.parse(localStorage.getItem('nrskListaMercado')) || [];
+function lerListaCompras() {
+    try {
+        const raw = localStorage.getItem('nrskListaMercado');
+        if (raw === null) return [];
+        return validarBackupMercado(JSON.parse(raw));
+    } catch (e) { nrskSinalizarFalhaModulo('nrskListaMercado'); return []; }
+}
+function lerEstoqueMercado() {
+    try {
+        const raw = localStorage.getItem('meuEstoqueCasa');
+        if (raw === null) return [];
+        const d = JSON.parse(raw);
+        if (Array.isArray(d) && d.every(function(i) { return i && Number.isSafeInteger(i.id) && typeof i.nome === 'string' && isFinite(Number(i.quantidade)) && isFinite(Number(i.minimo)); })) return d;
+    } catch (e) {}
+    nrskSinalizarFalhaModulo('meuEstoqueCasa');
+    return [];
+}
+let listaCompras = lerListaCompras();
 
 function salvarDadosMercado() {
     localStorage.setItem('nrskListaMercado', JSON.stringify(listaCompras));
@@ -9,7 +26,7 @@ function formatarMoeda(valor) {
 }
 
 function puxarFaltantesDoEstoque() {
-    const estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
+    const estoqueAtual = lerEstoqueMercado();
     const faltantes = estoqueAtual.filter(function(i) { return i.quantidade <= i.minimo; });
 
     if (faltantes.length === 0) {
@@ -65,34 +82,31 @@ function calcularResumoCarrinho() {
 }
 
 function exportarBackupMercado() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(listaCompras));
-    const link = document.createElement('a');
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", "lista_mercado_nrsk_sv.json");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    nrskBaixarJson(listaCompras, 'lista_mercado_nrsk_sv_' + hojeISO() + '.json');
 }
 
-function importarBackupMercado(event, callbackSucesso) {
+function validarBackupMercado(dados) {
+    const lista = nrskValidarListaBackup(dados);
+    if (!lista.every(function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim().length > 0 && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && Number(i.preco || 0) >= 0 && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0; })) {
+        throw new Error('O arquivo não contém uma lista de mercado válida.');
+    }
+    return lista;
+}
+
+async function importarBackupMercado(event, callbackSucesso) {
     const arquivo = event.target.files.item(0);
     if (!arquivo) return;
-
-    const leitor = new FileReader();
-    leitor.onload = function(e) {
-        try {
-            const dados = JSON.parse(e.target.result);
-            if (Array.isArray(dados)) {
-                listaCompras = dados;
-                salvarDadosMercado();
-                callbackSucesso();
-                alert('Lista restaurada com sucesso!');
-            }
-        } catch (err) {
-            alert('Erro ao ler o arquivo da lista.');
-        }
-    };
-    leitor.readAsText(arquivo);
+    const anterior = listaCompras;
+    try {
+        const dados = validarBackupMercado(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
+        if (!confirm('Substituir a lista atual pelos ' + dados.length + ' item(ns) deste backup?')) return;
+        await nrskPrepararRestauracao(['nrskListaMercado']);
+        listaCompras = dados;
+        try { salvarDadosMercado(); } catch (e) { listaCompras = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
+        callbackSucesso();
+        alert('Lista restaurada com sucesso!');
+    } catch (err) { alert(err.message || 'Não foi possível restaurar a lista.'); }
+    finally { event.target.value = ''; }
 }
 
 function enviarComprasParaEstoque(valorPago) {
@@ -102,7 +116,7 @@ function enviarComprasParaEstoque(valorPago) {
         return false;
     }
 
-    const estoqueAtual = JSON.parse(localStorage.getItem('meuEstoqueCasa')) || [];
+    const estoqueAtual = lerEstoqueMercado();
     const hojeIso = hojeISO();
 
     let atualizados = 0;

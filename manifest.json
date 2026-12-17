@@ -1,7 +1,8 @@
 {
   "name": "NORSK SV - Plataforma Doméstica",
   "short_name": "NORSK SV",
-  "description": "Gestão doméstica: estoque, mercado, contas e tarefas",
+  "id": "./",
+  "description": "Gestão doméstica: estoque, compras, finanças, tarefas, horta e notas",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

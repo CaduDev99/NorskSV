@@ -1,4 +1,11 @@
-let listaTarefas = JSON.parse(localStorage.getItem('nrskTarefasCasa')) || [];
+function lerTarefasSalvas() {
+    try {
+        const raw = localStorage.getItem('nrskTarefasCasa');
+        if (raw === null) return [];
+        return validarBackupTarefas(JSON.parse(raw));
+    } catch (e) { nrskSinalizarFalhaModulo('nrskTarefasCasa'); return []; }
+}
+let listaTarefas = lerTarefasSalvas();
 
 function salvarTarefas() {
     localStorage.setItem('nrskTarefasCasa', JSON.stringify(listaTarefas));
@@ -11,44 +18,43 @@ function formatarDataBR(dataStr) {
 }
 
 function exportarBackupTarefas() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(listaTarefas));
-    const link = document.createElement('a');
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", "tarefas_nrsk_sv.json");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    nrskBaixarJson(listaTarefas, 'tarefas_nrsk_sv_' + hojeISO() + '.json');
 }
 
-function importarBackupTarefas(event, callback) {
+function validarBackupTarefas(dados) {
+    const lista = nrskValidarListaBackup(dados);
+    if (!lista.every(function(t) { return typeof t.titulo === 'string' && typeof t.categoria === 'string' && ['alta', 'media', 'baixa'].indexOf(t.prioridade) >= 0 && typeof t.feita === 'boolean'; })) {
+        throw new Error('O arquivo não contém uma lista de tarefas válida.');
+    }
+    return lista;
+}
+
+async function importarBackupTarefas(event, callback) {
     const arquivo = event.target.files.item(0);
     if (!arquivo) return;
-    const leitor = new FileReader();
-    leitor.onload = function(e) {
-        try {
-            const dados = JSON.parse(e.target.result);
-            if (Array.isArray(dados)) {
-                listaTarefas = dados;
-                salvarTarefas();
-                callback();
-                alert('Tarefas restauradas com sucesso!');
-            }
-        } catch (err) {
-            alert('Erro ao ler arquivo.');
-        }
-    };
-    leitor.readAsText(arquivo);
+    const anterior = listaTarefas;
+    try {
+        const dados = validarBackupTarefas(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
+        if (!confirm('Substituir a lista atual pelas ' + dados.length + ' tarefa(s) deste backup?')) return;
+        await nrskPrepararRestauracao(['nrskTarefasCasa']);
+        listaTarefas = dados;
+        try { salvarTarefas(); } catch (e) { listaTarefas = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
+        callback();
+        alert('Tarefas restauradas com sucesso!');
+    } catch (err) { alert(err.message || 'Não foi possível restaurar as tarefas.'); }
+    finally { event.target.value = ''; }
 }
 
 function gerarPdfTarefas(tarefasFiltradas, ehHistorico) {
     if (tarefasFiltradas.length === 0) return alert('Nenhuma tarefa nesta aba para gerar PDF.');
     const janela = window.open('', '_blank');
+    if (!janela) return alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente novamente.');
     const tituloRelatorio = ehHistorico ? 'Histórico de Tarefas Concluídas' : 'Tarefas Pendentes';
 
     const linhas = tarefasFiltradas.map(function(t) {
         const prazo = t.data ? formatarDataBR(t.data) + (t.hora ? ' às ' + t.hora : '') : 'Sem prazo';
         const statusCol = t.feita ? ('Concluída' + (t.concluidaEm ? ' em ' + t.concluidaEm : '')) : 'Pendente';
-        return '<tr><td>' + t.titulo + '</td><td>' + t.categoria + '</td><td>' + t.prioridade.toUpperCase() + '</td><td>' + prazo + '</td><td>' + statusCol + '</td></tr>';
+        return '<tr><td>' + esc(t.titulo) + '</td><td>' + esc(t.categoria) + '</td><td>' + esc(String(t.prioridade || 'baixa').toUpperCase()) + '</td><td>' + esc(prazo) + '</td><td>' + esc(statusCol) + '</td></tr>';
     }).join('');
 
     janela.document.write(

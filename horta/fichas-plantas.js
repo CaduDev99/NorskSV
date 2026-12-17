@@ -11,3 +11,14 @@ const CAMPOS_FICHA = ["fam", "esp", "vaso", "solo", "clima", "rega", "pragas", "
         if (SCI[g.n]) g.sci = SCI[g.n];
     });
 })();
+
+// Busca de fotos online: nomes populares que servem para mais de uma espécie ganham um botão para cada uma.
+const BUSCAS = {
+    'Erva-cidreira': [['Erva-cidreira verdadeira (Melissa officinalis)', 'Melissa officinalis'], ['Erva-cidreira brasileira (Lippia alba)', 'Lippia alba']],
+    'Erva-doce': [['Erva-doce / funcho (Foeniculum vulgare)', 'Foeniculum vulgare'], ['Anis (Pimpinella anisum)', 'Pimpinella anisum']],
+    'Espinafre': [['Espinafre-da-Nova-Zelândia (Tetragonia tetragonioides)', 'Tetragonia tetragonioides'], ['Espinafre comum (Spinacia oleracea)', 'Spinacia oleracea']],
+    'Boldo': [['Boldo-brasileiro (Plectranthus barbatus)', 'Plectranthus barbatus'], ['Boldo-do-Chile (Peumus boldus)', 'Peumus boldus']],
+    'Guaco': [['Guaco (Mikania glomerata)', 'Mikania glomerata']],
+    'Alecrim': [['Alecrim (Rosmarinus officinalis)', 'Rosmarinus officinalis']]
+};
+GUIA.forEach(function(g) { if (BUSCAS[g.n]) g.buscas = BUSCAS[g.n]; });

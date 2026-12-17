@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="assets/logo.png">
 
     <script src="armazenamento.js"></script>
+    <script src="util.js"></script>
     <script src="config.js"></script>
 </head>
 <body>
@@ -87,7 +88,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
-                navigator.serviceWorker.register('./sw.js');
+                navigator.serviceWorker.register('./sw.js').catch(function() {});
             });
         }
     </script>

@@ -138,26 +138,37 @@ function dinheiroMoeda(v, cod) {
 }
 function renderMoedas() {
     const box = $('moedasBox'); box.innerHTML = '';
-    Object.keys(fin.moedas).forEach(function(cod) {
+    Object.keys(fin.moedas).filter(function(cod) { return /^[A-Z]{3}$/.test(cod); }).forEach(function(cod) {
         const fixa = cod === 'USD' || cod === 'EUR';
         const d = document.createElement('div'); d.className = 'summary-card';
         d.innerHTML = '<span>' + esc(NOMES_MOEDA[cod] || cod) + ' (' + esc(cod) + ')</span><button type="button" class="btn-mais" data-alvo="moedaEdit-' + esc(cod) + '" title="Alterar valor" aria-label="Alterar valor">＋</button>' +
             '<strong>' + esc(dinheiroMoeda(fin.moedas[cod], cod)) + '</strong>' +
-            '<div class="saldo-edit" id="moedaEdit-' + esc(cod) + '" style="display:none"><input type="number" id="inMoeda-' + esc(cod) + '" step="0.01" min="0" placeholder="Novo valor total">' +
-            '<button type="button" class="btn-add" onclick="salvarMoeda(\'' + esc(cod) + '\')">Salvar</button>' +
-            (fixa ? '' : '<button type="button" class="btn-add btn-perigo" onclick="removerMoeda(\'' + esc(cod) + '\')" title="Remover esta moeda">🗑️</button>') + '</div>';
+            '<div class="saldo-edit" id="moedaEdit-' + esc(cod) + '" style="display:none"><input type="number" id="inMoeda-' + esc(cod) + '" step="0.01" min="0" placeholder="Valor nesta moeda">' +
+            '<div class="edit-ops"><button type="button" class="btn-add" onclick="ajustarMoeda(\'' + cod + '\', \'somar\')">＋ Somar</button>' +
+            '<button type="button" class="btn-add" onclick="ajustarMoeda(\'' + cod + '\', \'subtrair\')">− Tirar</button>' +
+            '<button type="button" class="btn-add" onclick="ajustarMoeda(\'' + cod + '\', \'definir\')">= Definir</button>' +
+            (fixa ? '' : '<button type="button" class="btn-add btn-perigo" onclick="removerMoeda(\'' + cod + '\')" title="Remover esta moeda">🗑️ Remover</button>') + '</div></div>';
         box.appendChild(d);
     });
 }
-function salvarMoeda(cod) {
-    const v = parseFloat($('inMoeda-' + cod).value); if (!isFinite(v) || v < 0) return alert('Digite quanto você tem nesta moeda.');
-    fin.moedas[cod] = r2(v); salvarFin(); renderTudo();
+function ajustarMoeda(cod, op) {
+    const campo = $('inMoeda-' + cod), v = parseFloat(campo.value), atual = Number(fin.moedas[cod]) || 0;
+    if (!/^[A-Z]{3}$/.test(cod) || !isFinite(v) || v < 0) return alert('Digite um valor válido nesta moeda.');
+    if (op === 'definir') fin.moedas[cod] = r2(v);
+    else {
+        if (!(v > 0)) return alert('Digite um valor maior que zero.');
+        if (op === 'subtrair' && v > atual) return alert('O valor é maior que o saldo desta moeda.');
+        fin.moedas[cod] = r2(atual + (op === 'somar' ? v : -v));
+    }
+    salvarFin(); renderTudo();
 }
-function removerMoeda(cod) { if (!confirm('Remover ' + (NOMES_MOEDA[cod] || cod) + ' da lista?')) return; delete fin.moedas[cod]; salvarFin(); renderTudo(); }
+function removerMoeda(cod) { if (cod === 'USD' || cod === 'EUR') return; if (!confirm('Remover ' + (NOMES_MOEDA[cod] || cod) + ' da lista?')) return; delete fin.moedas[cod]; salvarFin(); renderTudo(); }
 $('btnOutraMoeda').addEventListener('click', function() { const b = $('boxOutraMoeda'); b.style.display = b.style.display === 'none' ? '' : 'none'; });
 $('formMoeda').addEventListener('submit', function(e) {
     e.preventDefault();
-    fin.moedas[$('moedaCod').value] = r2(parseFloat($('moedaValor').value) || 0);
+    const cod = $('moedaCod').value;
+    if (Object.prototype.hasOwnProperty.call(fin.moedas, cod)) return alert('Esta moeda já está cadastrada. Altere o valor no cartão correspondente.');
+    fin.moedas[cod] = r2(parseFloat($('moedaValor').value) || 0);
     e.target.reset(); $('boxOutraMoeda').style.display = 'none'; salvarFin(); renderTudo();
 });
 
@@ -173,10 +184,30 @@ function removerReceb(id) { if (!confirm('Excluir este valor a receber?')) retur
 function alternarAss(id) { const a = fin.assinaturas.find(function(x) { return x.id === id; }); if (a) { a.ativa = a.ativa === false; salvarFin(); renderTudo(); } }
 function removerAss(id) { if (!confirm('Excluir esta assinatura?')) return; fin.assinaturas = fin.assinaturas.filter(function(x) { return x.id !== id; }); salvarFin(); renderTudo(); }
 
-$('btnSaldo').addEventListener('click', function() {
-    const v = parseFloat($('inSaldo').value); if (!isFinite(v)) return alert('Digite o saldo atual da conta.');
-    fin.saldo = r2(v); $('inSaldo').value = ''; fecharEdicao('saldoEdit'); salvarFin(); renderTudo();
-});
+function lerValorAjuste(id, mensagem) {
+    const v = parseFloat($(id).value);
+    if (!isFinite(v) || v < 0) { alert(mensagem); return null; }
+    return v;
+}
+function ajustarSaldo(op) {
+    const v = lerValorAjuste('inSaldo', 'Digite um valor válido para o saldo.'); if (v === null) return;
+    if (op === 'definir') fin.saldo = r2(v);
+    else {
+        if (!(v > 0)) return alert('Digite um valor maior que zero.');
+        const id = novoId(), data = hojeISO();
+        if (op === 'somar') {
+            fin.entradas.push({ id: id, desc: 'Depósito / ajuste', valor: r2(v), data: data, forma: 'Ajuste' });
+            fin.saldo = r2(fin.saldo + v); addHist('entrada', 'Depósito / ajuste', v, 'Ajuste', 'ent-' + id);
+        } else {
+            fin.gastos.push({ id: id, desc: 'Retirada / ajuste', valor: r2(v), data: data, categoria: 'Outros', origem: 'manual' });
+            fin.saldo = r2(fin.saldo - v); addHist('saida', 'Retirada / ajuste', v, 'Outros', 'gasto-' + id);
+        }
+    }
+    $('inSaldo').value = ''; fecharEdicao('saldoEdit'); salvarFin(); renderTudo();
+}
+$('btnSaldo').addEventListener('click', function() { ajustarSaldo('definir'); });
+$('btnSaldoMais').addEventListener('click', function() { ajustarSaldo('somar'); });
+$('btnSaldoMenos').addEventListener('click', function() { ajustarSaldo('subtrair'); });
 $('formSalario').addEventListener('submit', function(e) {
     e.preventDefault(); fin.salario.valor = r2(parseFloat($('salValor').value)); fin.salario.dia = parseInt($('salDia').value, 10); salvarFin(); renderTudo();
 });
@@ -199,10 +230,19 @@ $('formAss').addEventListener('submit', function(e) {
     e.target.reset(); salvarFin(); renderTudo();
 });
 if (Number(fin.salario.valor) > 0) { $('salValor').value = fin.salario.valor; $('salDia').value = fin.salario.dia; }
-$('btnInvest').addEventListener('click', function() {
-    const v = parseFloat($('inInvest').value); if (!isFinite(v) || v < 0) return alert('Digite o total investido.');
-    fin.investimentos = r2(v); $('inInvest').value = ''; fecharEdicao('investEdit'); salvarFin(); renderTudo();
-});
+function ajustarInvest(op) {
+    const v = lerValorAjuste('inInvest', 'Digite um valor válido para os investimentos.'); if (v === null) return;
+    if (op === 'definir') fin.investimentos = r2(v);
+    else {
+        if (!(v > 0)) return alert('Digite um valor maior que zero.');
+        if (op === 'subtrair' && v > fin.investimentos) return alert('O valor é maior que o total investido.');
+        fin.investimentos = r2(fin.investimentos + (op === 'somar' ? v : -v));
+    }
+    $('inInvest').value = ''; fecharEdicao('investEdit'); salvarFin(); renderTudo();
+}
+$('btnInvest').addEventListener('click', function() { ajustarInvest('definir'); });
+$('btnInvestMais').addEventListener('click', function() { ajustarInvest('somar'); });
+$('btnInvestMenos').addEventListener('click', function() { ajustarInvest('subtrair'); });
 $('formCx').addEventListener('submit', function(e) {
     e.preventDefault();
     fin.caixinhas.push({ id: novoId(), nome: $('cxNome').value.trim(), valor: r2(parseFloat($('cxValor').value)) });

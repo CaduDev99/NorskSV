@@ -1,0 +1,23 @@
+# Dependências e saídas de compilação
+node_modules/
+dist/
+out/
+release/
+coverage/
+
+# Android Studio / Gradle
+android/.gradle/
+android/local.properties
+android/app/build/
+
+# Chaves e certificados de assinatura: nunca versionar
+*.keystore
+*.jks
+*.p12
+*.pfx
+key.properties
+
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example

@@ -26,6 +26,79 @@ function hojeISO() {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+function nrskBaixarJson(dados, nome) {
+    var blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = nome; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+function nrskLerJsonArquivo(arquivo, limiteBytes) {
+    return new Promise(function(resolve, reject) {
+        if (!arquivo) return reject(new Error('Nenhum arquivo foi selecionado.'));
+        if (limiteBytes && arquivo.size > limiteBytes) return reject(new Error('O arquivo excede o limite permitido.'));
+        var leitor = new FileReader();
+        leitor.onerror = function() { reject(new Error('Não foi possível ler o arquivo.')); };
+        leitor.onload = function() {
+            try { resolve(JSON.parse(leitor.result)); }
+            catch (e) { reject(new Error('O arquivo não contém JSON válido.')); }
+        };
+        leitor.readAsText(arquivo);
+    });
+}
+
+function nrskValidarListaBackup(dados) {
+    if (!Array.isArray(dados) || dados.length > 50000) throw new Error('A lista do backup está inválida ou excede o limite de registros.');
+    function seguro(valor, profundidade) {
+        if (profundidade > 40) return false;
+        if (valor === null || typeof valor === 'boolean') return true;
+        if (typeof valor === 'string') return valor.length <= 5000000;
+        if (typeof valor === 'number') return isFinite(valor);
+        if (Array.isArray(valor)) return valor.length <= 50000 && valor.every(function(v) { return seguro(v, profundidade + 1); });
+        if (!valor || typeof valor !== 'object') return false;
+        return Object.keys(valor).every(function(k) {
+            if (k === '__proto__' || k === 'prototype' || k === 'constructor') return false;
+            if (k === 'id' && (!Number.isSafeInteger(valor[k]) || valor[k] < 0)) return false;
+            return seguro(valor[k], profundidade + 1);
+        });
+    }
+    if (!dados.every(function(item) { return item && typeof item === 'object' && !Array.isArray(item) && seguro(item, 0); })) {
+        throw new Error('Há registros inválidos no backup. Nenhum dado foi alterado.');
+    }
+    return dados;
+}
+
+function nrskValidarObjetoBackup(valor) {
+    function seguro(dado, profundidade) {
+        if (profundidade > 40) return false;
+        if (dado === null || typeof dado === 'boolean') return true;
+        if (typeof dado === 'string') return dado.length <= 5000000;
+        if (typeof dado === 'number') return isFinite(dado);
+        if (Array.isArray(dado)) return dado.length <= 50000 && dado.every(function(v) { return seguro(v, profundidade + 1); });
+        if (!dado || typeof dado !== 'object') return false;
+        return Object.keys(dado).every(function(k) {
+            if (k === '__proto__' || k === 'prototype' || k === 'constructor') return false;
+            if (k === 'id' && (!Number.isSafeInteger(dado[k]) || dado[k] < 0)) return false;
+            return seguro(dado[k], profundidade + 1);
+        });
+    }
+    if (!valor || typeof valor !== 'object' || Array.isArray(valor) || !seguro(valor, 0)) throw new Error('Os dados do backup estão inválidos.');
+    return valor;
+}
+
+window.nrskFalhasModulo = window.nrskFalhasModulo || [];
+function nrskSinalizarFalhaModulo(chave) {
+    if (window.nrskFalhasModulo.indexOf(chave) < 0) window.nrskFalhasModulo.push(chave);
+}
+
+async function nrskPrepararRestauracao(chaves) {
+    if (!window.nrskArmazenamento) throw new Error('O armazenamento seguro do app não está disponível. Nenhum dado foi alterado.');
+    const ponto = await window.nrskArmazenamento.criarPontoRestauracao();
+    const temDados = (chaves || []).some(function(chave) { return localStorage.getItem(chave) !== null; });
+    if (!ponto && temDados) throw new Error('Não foi possível criar uma cópia dos dados atuais neste aparelho. A restauração foi cancelada.');
+    return ponto;
+}
+
 // ---- Lotes do estoque: cada compra/entrada é um lote com sua validade ----
 function garantirLotes(item) {
     if (Array.isArray(item.lotes)) return item;

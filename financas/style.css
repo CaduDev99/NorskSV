@@ -307,3 +307,9 @@ input:focus, select:focus {
 .btn-outra { display: block; width: 100%; box-sizing: border-box; margin: 2px 0 14px; padding: 10px; border-radius: 8px; border: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; font-family: inherit; }
 .btn-outra:hover { border-color: var(--accent); color: var(--text-main); }
 .summary-card > span:first-child { display: block; padding-right: 38px; }
+
+.saldo-edit { flex-wrap: wrap; }
+.saldo-edit input { flex: 1 1 100%; min-width: 0; }
+.edit-ops { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.edit-ops .btn-add { flex: 1 1 auto; width: auto; padding: 7px 10px; font-size: 12.5px; white-space: nowrap; }
+.summary-card.expandido { grid-column: 1 / -1; }

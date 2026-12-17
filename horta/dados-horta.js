@@ -2,9 +2,17 @@ const CHAVE_HORTA = 'nrskHorta';
 
 function lerHorta() {
     try {
-        const d = JSON.parse(localStorage.getItem(CHAVE_HORTA));
-        if (d && typeof d === 'object') return { regiao: REGIOES[d.regiao] ? d.regiao : 'SE', culturas: Array.isArray(d.culturas) ? d.culturas : [] };
+        const bruto = localStorage.getItem(CHAVE_HORTA);
+        if (bruto === null) return { regiao: 'SE', culturas: [] };
+        const d = JSON.parse(bruto);
+        const culturasValidas = d && Array.isArray(d.culturas) && d.culturas.every(function(c) {
+            return c && Number.isSafeInteger(c.id) && typeof c.nome === 'string' &&
+                (c.registros === undefined || (Array.isArray(c.registros) && c.registros.every(function(r) { return r && Number.isSafeInteger(r.id) && typeof r.tipo === 'string'; }))) &&
+                (c.fotos === undefined || (Array.isArray(c.fotos) && c.fotos.every(function(f) { return f && Number.isSafeInteger(f.id) && typeof (f.legenda || '') === 'string'; })));
+        });
+        if (culturasValidas) return { regiao: REGIOES[d.regiao] ? d.regiao : 'SE', culturas: d.culturas };
     } catch (e) {}
+    nrskSinalizarFalhaModulo(CHAVE_HORTA);
     return { regiao: 'SE', culturas: [] };
 }
 let horta = lerHorta();

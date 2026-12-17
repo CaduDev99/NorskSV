@@ -28,10 +28,10 @@
     <div id="aba-geral">
     <div class="summary-grid">
         <div class="summary-card"><span>Conta corrente</span><button type="button" class="btn-mais" data-alvo="saldoEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resSaldo">R$ 0,00</strong>
-            <div class="saldo-edit" id="saldoEdit" style="display:none"><input type="number" id="inSaldo" step="0.01" placeholder="Novo valor total" title="Define o valor total atual da conta corrente"><button type="button" id="btnSaldo" class="btn-add">Salvar</button></div></div>
+            <div class="saldo-edit" id="saldoEdit" style="display:none"><input type="number" id="inSaldo" step="0.01" min="0" placeholder="Valor (R$)" title="Digite um valor e escolha somar, tirar ou definir o total"><div class="edit-ops"><button type="button" id="btnSaldoMais" class="btn-add">＋ Somar</button><button type="button" id="btnSaldoMenos" class="btn-add">− Tirar</button><button type="button" id="btnSaldo" class="btn-add">= Definir</button></div></div></div>
         <div id="moedasBox" style="display:contents"></div>
         <div class="summary-card"><span>Investimentos</span><button type="button" class="btn-mais" data-alvo="investEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resInvest">R$ 0,00</strong>
-            <div class="saldo-edit" id="investEdit" style="display:none"><input type="number" id="inInvest" step="0.01" placeholder="Novo valor total" title="Define o valor total investido"><button type="button" id="btnInvest" class="btn-add">Salvar</button></div></div>
+            <div class="saldo-edit" id="investEdit" style="display:none"><input type="number" id="inInvest" step="0.01" min="0" placeholder="Valor (R$)" title="Digite um valor e escolha somar, tirar ou definir o total"><div class="edit-ops"><button type="button" id="btnInvestMais" class="btn-add">＋ Somar</button><button type="button" id="btnInvestMenos" class="btn-add">− Tirar</button><button type="button" id="btnInvest" class="btn-add">= Definir</button></div></div></div>
     </div>
     <button type="button" id="btnOutraMoeda" class="btn-outra">＋ Adicionar outra moeda estrangeira</button>
     <div id="boxOutraMoeda" class="form-card" style="display:none"><form id="formMoeda" class="form-grid fin-3">

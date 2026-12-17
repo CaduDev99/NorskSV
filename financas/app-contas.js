@@ -11,6 +11,7 @@ formConta.addEventListener('submit', function(e) {
         categoria: document.getElementById('contaCategoria').value,
         valor: parseFloat(document.getElementById('contaValor').value),
         vencimento: document.getElementById('contaVencimento').value,
+        diaRecorrencia: parseInt(document.getElementById('contaVencimento').value.slice(-2), 10),
         recorrente: document.getElementById('contaRecorrente').value === 'fixa',
         paga: false
     });
@@ -46,7 +47,8 @@ function alternarPagamento(id) {
                 nome: conta.nome,
                 categoria: conta.categoria,
                 valor: conta.valor,
-                vencimento: avancarUmMes(conta.vencimento),
+                vencimento: avancarUmMes(conta.vencimento, conta.diaRecorrencia),
+                diaRecorrencia: conta.diaRecorrencia || parseInt(conta.vencimento.slice(-2), 10),
                 recorrente: true,
                 paga: false
             });

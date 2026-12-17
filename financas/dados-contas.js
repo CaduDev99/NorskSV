@@ -1,4 +1,12 @@
-let listaContas = JSON.parse(localStorage.getItem('nrskContasCasa')) || [];
+function lerContasSalvas() {
+    try {
+        const bruto = localStorage.getItem('nrskContasCasa');
+        if (bruto === null) return [];
+        const d = validarBackupContas(JSON.parse(bruto));
+        return d;
+    } catch (e) { nrskSinalizarFalhaModulo('nrskContasCasa'); return []; }
+}
+let listaContas = lerContasSalvas();
 
 function salvarContas() {
     localStorage.setItem('nrskContasCasa', JSON.stringify(listaContas));
@@ -23,48 +31,48 @@ function diasAteVencimento(dataStr) {
     return Math.ceil((venc - hoje) / (1000 * 60 * 60 * 24));
 }
 
-function avancarUmMes(dataStr) {
+function avancarUmMes(dataStr, diaPreferido) {
     const p = dataStr.split('-');
     let ano = parseInt(p[0], 10);
     let mes = parseInt(p[1], 10);
-    const dia = p[2];
+    const diaOriginal = Number.isInteger(Number(diaPreferido)) && Number(diaPreferido) >= 1 && Number(diaPreferido) <= 31 ? Number(diaPreferido) : parseInt(p[2], 10);
 
     mes += 1;
     if (mes > 12) {
         mes = 1;
         ano += 1;
     }
-    return ano + '-' + String(mes).padStart(2, '0') + '-' + dia;
+    const ultimoDia = new Date(ano, mes, 0).getDate();
+    const dia = Math.min(diaOriginal, ultimoDia);
+    return ano + '-' + String(mes).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
 }
 
 function exportarBackupContas() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(listaContas));
-    const link = document.createElement('a');
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", "contas_nrsk_sv.json");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    nrskBaixarJson(listaContas, 'contas_nrsk_sv_' + hojeISO() + '.json');
 }
 
-function importarBackupContas(event, callback) {
+function validarBackupContas(dados) {
+    const lista = nrskValidarListaBackup(dados);
+    if (!lista.every(function(c) { return Number.isSafeInteger(c.id) && typeof c.nome === 'string' && typeof c.categoria === 'string' && isFinite(Number(c.valor)) && Number(c.valor) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(c.vencimento || '') && typeof c.paga === 'boolean'; })) {
+        throw new Error('O arquivo não contém uma lista de contas válida.');
+    }
+    return lista;
+}
+
+async function importarBackupContas(event, callback) {
     const arquivo = event.target.files.item(0);
     if (!arquivo) return;
-    const leitor = new FileReader();
-    leitor.onload = function(e) {
-        try {
-            const dados = JSON.parse(e.target.result);
-            if (Array.isArray(dados)) {
-                listaContas = dados;
-                salvarContas();
-                callback();
-                alert('Contas restauradas com sucesso!');
-            }
-        } catch (err) {
-            alert('Erro ao ler arquivo.');
-        }
-    };
-    leitor.readAsText(arquivo);
+    const anterior = listaContas;
+    try {
+        const dados = validarBackupContas(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
+        if (!confirm('Substituir as contas atuais pelas ' + dados.length + ' conta(s) deste backup?')) return;
+        await nrskPrepararRestauracao(['nrskContasCasa']);
+        listaContas = dados;
+        try { salvarContas(); } catch (e) { listaContas = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
+        callback();
+        alert('Contas restauradas com sucesso!');
+    } catch (err) { alert(err.message || 'Não foi possível restaurar as contas.'); }
+    finally { event.target.value = ''; }
 }
 
 function gerarPdfContas(contasFiltradas) {

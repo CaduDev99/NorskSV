@@ -2,10 +2,33 @@ const CHAVE_FIN = 'nrskFinancas';
 
 function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
 
+function estruturaFinValida(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+    try { nrskValidarObjetoBackup(d); } catch (e) { return false; }
+    if (!['saldo', 'investimentos'].every(function(k) { return d[k] === undefined || isFinite(Number(d[k])); })) return false;
+    if (d.moedas !== undefined && (!d.moedas || typeof d.moedas !== 'object' || Array.isArray(d.moedas) || !Object.keys(d.moedas).every(function(k) { return /^[A-Z]{3}$/.test(k) && isFinite(Number(d.moedas[k])) && Number(d.moedas[k]) >= 0; }))) return false;
+    if (d.salario !== undefined && (!d.salario || typeof d.salario !== 'object' || Array.isArray(d.salario) ||
+        (d.salario.valor !== undefined && (!isFinite(Number(d.salario.valor)) || Number(d.salario.valor) < 0)) ||
+        (d.salario.dia !== undefined && (!Number.isInteger(Number(d.salario.dia)) || Number(d.salario.dia) < 1 || Number(d.salario.dia) > 31)))) return false;
+    const definicoes = {
+        caixinhas: function(x) { return typeof x.nome === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)); },
+        recebimentos: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string' && typeof x.recebido === 'boolean'; },
+        assinaturas: function(x) { return typeof x.nome === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && isFinite(Number(x.dia)) && (x.ativa === undefined || typeof x.ativa === 'boolean'); },
+        gastos: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string'; },
+        entradas: function(x) { return typeof x.desc === 'string' && Number(x.valor) >= 0 && isFinite(Number(x.valor)) && typeof x.data === 'string'; },
+        historico: function(x) { return ['entrada', 'saida'].indexOf(x.tipo) >= 0 && typeof x.desc === 'string' && isFinite(Number(x.valor)); }
+    };
+    return Object.keys(definicoes).every(function(k) {
+        return d[k] === undefined || (Array.isArray(d[k]) && d[k].every(function(x) { return x && Number.isSafeInteger(x.id) && definicoes[k](x); }));
+    });
+}
+
 function lerFin() {
     try {
-        const d = JSON.parse(localStorage.getItem(CHAVE_FIN));
-        if (d && typeof d === 'object') {
+        const bruto = localStorage.getItem(CHAVE_FIN);
+        if (bruto === null) return finPadrao();
+        const d = JSON.parse(bruto);
+        if (estruturaFinValida(d)) {
             const p = finPadrao();
             return {
                 saldo: Number(d.saldo) || 0,
@@ -21,6 +44,7 @@ function lerFin() {
             };
         }
     } catch (e) {}
+    nrskSinalizarFalhaModulo(CHAVE_FIN);
     return finPadrao();
 }
 
@@ -30,7 +54,7 @@ function r2(n) { return Math.round(n * 100) / 100; }
 function dinheiro(n) { return 'R$ ' + r2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function chaveMes(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 function soma(lista, f) { return lista.reduce(function(s, x) { return s + (Number(f(x)) || 0); }, 0); }
-function lerContasCasa() { try { return JSON.parse(localStorage.getItem('nrskContasCasa')) || []; } catch (e) { return []; } }
+function lerContasCasa() { try { const raw = localStorage.getItem('nrskContasCasa'); return raw === null ? [] : validarBackupContas(JSON.parse(raw)); } catch (e) { nrskSinalizarFalhaModulo('nrskContasCasa'); return []; } }
 function totalCaixinhas() { return r2(soma(fin.caixinhas, function(c) { return c.valor; })); }
 function patrimonio() { return r2(fin.saldo + totalCaixinhas() + fin.investimentos); }
 function assinaturasAtivas() { return fin.assinaturas.filter(function(a) { return a.ativa !== false; }); }

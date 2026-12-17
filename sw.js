@@ -1,5 +1,5 @@
 // Service worker NORSK SV: funciona offline. Atualiza sozinho: serve do cache e renova em segundo plano.
-const VERSAO = 'nrsk-sv-v14';
+const VERSAO = 'nrsk-sv-v17';
 const ARQUIVOS = [
   "./",
   "./armazenamento.js",
@@ -51,24 +51,43 @@ self.addEventListener('install', function(e) {
 
 self.addEventListener('activate', function(e) {
     e.waitUntil(caches.keys().then(function(ks) {
-        return Promise.all(ks.filter(function(k) { return k !== VERSAO; }).map(function(k) { return caches.delete(k); }));
+        return Promise.all(ks.filter(function(k) { return k.indexOf('nrsk-sv-') === 0 && k !== VERSAO; }).map(function(k) { return caches.delete(k); }));
     }).then(function() { return self.clients.claim(); }));
 });
 
 self.addEventListener('fetch', function(e) {
     if (e.request.method !== 'GET') return;
+    var url = new URL(e.request.url);
+    if (url.origin !== self.location.origin) return;
     e.respondWith(caches.open(VERSAO).then(async function(c) {
-        const guardado = await c.match(e.request, { ignoreSearch: true });
-        const rede = fetch(e.request).then(function(r) { if (r && r.ok) c.put(e.request, r.clone()); return r; }).catch(function() { return null; });
-        return guardado || (await rede) || c.match('./index.html');
+        if (e.request.mode === 'navigate') {
+            try {
+                var pagina = await fetch(e.request);
+                if (pagina && pagina.ok) c.put(e.request, pagina.clone()).catch(function() {});
+                return pagina;
+            } catch (erro) {
+                return (await c.match(e.request, { ignoreSearch: true })) || (await c.match('./index.html')) || Response.error();
+            }
+        }
+        var guardado = await c.match(e.request, { ignoreSearch: true });
+        if (guardado) {
+            fetch(e.request).then(function(r) { if (r && r.ok) c.put(e.request, r.clone()).catch(function() {}); }).catch(function() {});
+            return guardado;
+        }
+        try {
+            var recurso = await fetch(e.request);
+            if (recurso && recurso.ok) c.put(e.request, recurso.clone()).catch(function() {});
+            return recurso;
+        } catch (erro) { return Response.error(); }
     }));
 });
 
 self.addEventListener('notificationclick', function(e) {
     e.notification.close();
-    const url = (e.notification.data && e.notification.data.url) || './index.html';
+    const alvo = (e.notification.data && e.notification.data.url) || './index.html';
+    const url = new URL(alvo, self.registration.scope).href;
     e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(cs) {
-        for (const c of cs) { if (c.url === url && 'focus' in c) return c.focus(); }
+        for (const c of cs) { if (new URL(c.url).href === url && 'focus' in c) return c.focus(); }
         return self.clients.openWindow(url);
     }));
 });

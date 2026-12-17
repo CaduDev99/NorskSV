@@ -2,7 +2,21 @@ const CHAVE_NOTAS = 'nrskNotas';
 const CORES = [['', 'Padrão'], ['verde', 'Verde'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['azul', 'Azul']];
 const $ = function(id) { return document.getElementById(id); };
 
-function lerNotas() { try { const d = JSON.parse(localStorage.getItem(CHAVE_NOTAS)); if (Array.isArray(d)) return d; } catch (e) {} return []; }
+function lerNotas() {
+    try {
+        const bruto = localStorage.getItem(CHAVE_NOTAS);
+        if (bruto === null) return [];
+        const d = nrskValidarListaBackup(JSON.parse(bruto));
+        const validas = d.every(function(n) {
+            return Number.isSafeInteger(n.id) && ['nota', 'lista'].indexOf(n.tipo) >= 0 && typeof n.titulo === 'string' &&
+                (n.texto === undefined || typeof n.texto === 'string') &&
+                (n.itens === undefined || (Array.isArray(n.itens) && n.itens.every(function(i) { return i && Number.isSafeInteger(i.id) && typeof i.txt === 'string' && typeof i.feito === 'boolean'; })));
+        });
+        if (validas) return d.map(function(n) { return Object.assign({ texto: '', itens: [], cor: '', fixada: false, criada: Date.now(), atualizada: Date.now() }, n); });
+    } catch (e) {}
+    nrskSinalizarFalhaModulo(CHAVE_NOTAS);
+    return [];
+}
 let notas = lerNotas();
 function salvarNotas() { localStorage.setItem(CHAVE_NOTAS, JSON.stringify(notas)); }
 function achar(id) { return notas.find(function(n) { return n.id === id; }); }
