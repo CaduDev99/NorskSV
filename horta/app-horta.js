@@ -249,9 +249,60 @@ function lista(itens) { return '<ul>' + itens.map(function(i) { return '<li>' + 
 function slugPlanta(n) { return normalizarNome(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function carregarImagemPadrao(img, slug) {
     const ext = ['jpg', 'webp']; let i = 0;
-    img.onload = function() { img.hidden = false; };
-    img.onerror = function() { i++; if (i < ext.length) img.src = 'imagens/' + slug + '.' + ext[i]; else img.hidden = true; };
+    img.onload = function() { img.hidden = false; $('plFotoErro').hidden = true; };
+    img.onerror = function() {
+        i++;
+        if (i < ext.length) img.src = 'imagens/' + slug + '.' + ext[i];
+        else buscarImagemCommons(img, img.dataset.nome || slug);
+    };
     img.src = 'imagens/' + slug + '.' + ext[0];
+}
+function textoMetadadoCommons(valor) {
+    const texto = document.createElement('textarea');
+    texto.innerHTML = String(valor || '').replace(/<[^>]*>/g, ' ');
+    return texto.value.replace(/\s+/g, ' ').trim();
+}
+function buscarImagemCommons(img, nome) {
+    const g = itemDoGuia(nome), fonte = $('plFotoFonte');
+    if (!g || !fonte) { img.hidden = true; return; }
+    const slug = slugPlanta(g.n);
+    img.dataset.planta = slug;
+    const especie = String((g.buscas && g.buscas[0] && g.buscas[0][1]) || g.sci || g.n).split(/ \(| \/ /)[0];
+    const termos = [especie, g.n].filter(function(x, i, a) { return a.indexOf(x) === i; });
+    function buscar(termo, indice) {
+        const params = new URLSearchParams({
+            action: 'query', generator: 'search', gsrsearch: '"' + termo + '"',
+            gsrnamespace: '6', gsrlimit: '5', prop: 'imageinfo',
+            iiprop: 'url|extmetadata', iiurlwidth: '900', format: 'json', origin: '*'
+        });
+        return fetch('https://commons.wikimedia.org/w/api.php?' + params.toString())
+        .then(function(r) { if (!r.ok) throw new Error('Busca indisponível'); return r.json(); })
+        .then(function(d) {
+            const pages = d.query && d.query.pages ? Object.keys(d.query.pages).map(function(k) { return d.query.pages[k]; }) : [];
+            const page = pages.find(function(p) { return p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; });
+            if (img.dataset.planta !== slug) return;
+            if (!page) {
+                if (indice + 1 < termos.length) return buscar(termos[indice + 1], indice + 1);
+                img.hidden = true; $('plFotoErro').hidden = false; return;
+            }
+            const info = page.imageinfo[0], meta = info.extmetadata || {};
+            img.onload = function() {
+                if (img.dataset.planta !== slug) return;
+                img.hidden = false;
+                $('plFotoErro').hidden = true;
+                const credit = textoMetadadoCommons(meta.Artist && meta.Artist.value);
+                const license = textoMetadadoCommons(meta.LicenseShortName && meta.LicenseShortName.value);
+                const link = fonte.querySelector('a');
+                fonte.hidden = false;
+                fonte.querySelector('span').textContent = 'Foto: ' + (credit || 'Wikimedia Commons') + (license ? ' · ' + license : '');
+                if (/^https:\/\//.test(info.descriptionurl || '')) link.href = info.descriptionurl;
+                else link.href = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(page.title);
+            };
+            img.onerror = function() { img.hidden = true; fonte.hidden = true; $('plFotoErro').hidden = false; };
+            img.src = info.thumburl;
+        });
+    }
+    buscar(termos[0], 0).catch(function() { if (img.dataset.planta === slug) { img.hidden = true; fonte.hidden = true; $('plFotoErro').hidden = false; } });
 }
 function secaoImagens(g) {
     const buscas = g.buscas || [[null, String(g.sci || g.n).split(/ \(| \/ /)[0]]];
@@ -259,32 +310,16 @@ function secaoImagens(g) {
         const url = 'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=' + encodeURIComponent(b[1]);
         return '<a class="btn-link" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">🔎 ' + (b[0] ? 'Fotos: ' + esc(b[0]) : 'Ver fotos na internet') + '</a>';
     }).join('');
-    return '<h4>🖼️ Como identificar</h4><div class="planta-imgs"><div class="planta-imgs-linha"><img id="plImgPadrao" alt="Foto de ' + esc(g.n) + '" hidden><img id="plImgUser" alt="Minha foto de ' + esc(g.n) + '" hidden></div>' +
-        '<div class="cult-botoes">' + links +
-        '<button type="button" id="plFotoArq">📁 Minha foto (galeria)</button><button type="button" id="plFotoCam">📷 Tirar foto</button><button type="button" id="plFotoDel" hidden>🗑️ Remover minha foto</button></div>' +
-        '<input type="file" id="plArq" accept="image/*" hidden><input type="file" id="plCam" accept="image/*" capture="environment" hidden>' +
-        '<p class="planta-sci">As fotos online precisam de internet. A sua foto fica guardada neste aparelho e funciona offline.</p></div>';
+    return '<h4>🖼️ Como identificar</h4><div class="planta-imgs"><div class="planta-imgs-linha"><img id="plImgPadrao" alt="Foto de ' + esc(g.n) + '" hidden></div><p id="plFotoFonte" class="planta-sci" hidden><span></span> · <a target="_blank" rel="noopener noreferrer">ver origem e licença</a></p>' +
+        '<p id="plFotoErro" class="planta-foto-erro" role="status" hidden>Não foi possível carregar a foto. Verifique se há conexão com a internet.</p>' +
+        '<div class="cult-botoes">' + links + '</div></div>';
 }
 function ligarImagens(g) {
-    const slug = slugPlanta(g.n), user = $('plImgUser'), del = $('plFotoDel');
+    const slug = slugPlanta(g.n);
+    $('plImgPadrao').dataset.nome = g.n;
+    $('plFotoFonte').hidden = true;
+    $('plFotoErro').hidden = true;
     carregarImagemPadrao($('plImgPadrao'), slug);
-    const mostrar = function() {
-        if (!window.nrskArmazenamento) return;
-        window.nrskArmazenamento.lerFoto('ref-' + slug).then(function(u) { if (u) { user.src = u; user.hidden = false; del.hidden = false; } else { user.hidden = true; del.hidden = true; } });
-    };
-    const salvar = async function(arq) {
-        if (!arq) return;
-        try {
-            if (!window.nrskArmazenamento || !(await window.nrskArmazenamento.disponivel())) return alert('Este navegador não permite guardar fotos.');
-            await window.nrskArmazenamento.salvarFoto('ref-' + slug, await reduzirImagem(arq, 900)); mostrar();
-        } catch (e) { alert(e.message || 'Não foi possível salvar a foto.'); }
-    };
-    $('plArq').onchange = function() { salvar(this.files[0]); this.value = ''; };
-    $('plCam').onchange = function() { salvar(this.files[0]); this.value = ''; };
-    $('plFotoArq').onclick = function() { $('plArq').click(); };
-    $('plFotoCam').onclick = function() { $('plCam').click(); };
-    del.onclick = function() { if (confirm('Remover a sua foto desta planta?')) window.nrskArmazenamento.apagarFoto('ref-' + slug).then(mostrar); };
-    mostrar();
 }
 
 function abrirPlanta(nome) {

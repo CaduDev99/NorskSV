@@ -20,7 +20,7 @@
             </nav>
             <div class="fin-sidebar-bottom"><span class="status-dot"></span> Dados salvos neste dispositivo</div>
         </aside>
-        <main class="fin-main">
+        <main id="financas-main" class="fin-main">
     <header class="fin-topbar">
         <div><div class="eyebrow">NORSK SV <span> / </span> FINANÇAS</div><h1 id="tituloPagina">Visão geral</h1></div>
         <div class="topbar-actions"><span id="dataAtual" class="today-label"></span><button type="button" class="finance-help-button header-help-button" id="btnAjudaContextual" title="Como usar a visão geral" aria-label="Como usar a visão geral"><span aria-hidden="true">i</span><b>Como usar</b></button><a href="../index.html" class="btn-back">Voltar</a></div>
@@ -266,7 +266,8 @@
         <section class="panel-card"><div class="panel-title"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Operações recentes</h2></div></div><div id="listaOperacoesInv" class="items-container"></div></section>
 
         <section class="panel-card reserve-panel"><div class="panel-title"><div><span class="eyebrow">RESERVAS</span><h2>Caixinhas e reservas</h2><p class="section-subtitle">Guardar transfere da conta corrente para a caixinha; resgatar devolve o valor à conta. Essas movimentações não contam como receita ou despesa.</p></div></div>
-            <form id="formCx" class="form-grid fin-3 reserve-form"><input type="text" id="cxNome" placeholder="Nome da reserva" maxlength="80" required><input type="number" id="cxValor" placeholder="Depósito inicial (R$)" title="O depósito inicial será transferido da conta corrente" min="0" step="0.01" required><button type="submit" class="btn-add">＋ Adicionar reserva</button></form>
+            <button type="button" id="btnNovaCaixinha" class="btn-add reserve-create-button" aria-expanded="false" aria-controls="formCx">＋ Adicionar nova caixinha</button>
+            <form id="formCx" class="form-grid fin-3 reserve-form" hidden><input type="text" id="cxNome" placeholder="Nome da reserva" maxlength="80" required><input type="number" id="cxValor" placeholder="Depósito inicial (R$)" title="O depósito inicial será transferido da conta corrente" min="0" step="0.01" required><button type="submit" class="btn-add">＋ Adicionar reserva</button></form>
             <div id="listaCx" class="items-container"></div>
         </section>
         <p class="data-disclaimer">Valores de ativos e câmbio são informados manualmente nesta versão. Confira as cotações antes de usar os números para qualquer decisão.</p>

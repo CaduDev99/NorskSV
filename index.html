@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#1e2421">
     <title>NORSK SV - Plataforma Doméstica</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-ui.css">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/logo.png">
 
@@ -30,6 +31,42 @@
             <input type="file" id="importGeralFile" style="display:none" accept=".json">
         </div>
     </header>
+
+    <section class="weather-dashboard" id="weatherDashboard" aria-labelledby="weatherTitle">
+        <div class="weather-heading">
+            <div><span class="weather-eyebrow">CLIMA LOCAL</span><h2 id="weatherTitle">Previsão do tempo</h2><p id="weatherLocationName" class="weather-location-name">Configure sua cidade para acompanhar o clima.</p></div>
+            <button type="button" id="weatherRefresh" class="weather-refresh" aria-label="Atualizar previsão" title="Atualizar previsão" hidden>↻ Atualizar</button>
+        </div>
+        <div id="weatherEmpty" class="weather-empty">
+            <div class="weather-empty-icon" aria-hidden="true">☀</div>
+            <div><strong>Veja o tempo da sua região</strong><p>Escolha uma cidade nas configurações ou use a localização do celular.</p></div>
+            <button type="button" id="weatherOpenSettings" class="weather-settings-link">⚙ Configurar cidade</button>
+        </div>
+        <div id="weatherContent" hidden>
+            <div class="weather-current-card">
+                <div class="weather-current-main">
+                    <div id="weatherCurrentIcon" class="weather-icon weather-icon-large" aria-hidden="true"></div>
+                    <div><span class="weather-now-label">AGORA</span><div class="weather-current-temp"><strong id="weatherTemperature">—</strong><span>°C</span></div><p id="weatherCondition" class="weather-condition">—</p><p id="weatherFeelsLike" class="weather-feels">Sensação térmica —°</p></div>
+                </div>
+                <div class="weather-metrics">
+                    <article class="weather-metric"><span>Umidade</span><strong id="weatherHumidity">—</strong><small>no ar</small></article>
+                    <article class="weather-metric"><span>Chance de chuva</span><strong id="weatherRainChance">—</strong><small>hoje</small></article>
+                    <article class="weather-metric"><span>Chuva prevista</span><strong id="weatherRainAmount">—</strong><small>milímetros hoje</small></article>
+                </div>
+            </div>
+            <div class="weather-forecast-heading">
+                <button type="button" id="weatherForecastToggle" class="weather-forecast-toggle" aria-expanded="false" aria-controls="weatherForecastPanel">
+                    <span><span class="weather-eyebrow">PRÓXIMOS DIAS</span><strong>Previsão para 15 dias</strong></span><span class="weather-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6"></path></svg></span>
+                </button>
+                <p>Máxima e mínima • chuva</p>
+            </div>
+            <div id="weatherForecastPanel" class="weather-forecast-panel">
+                <div class="weather-forecast-clip"><div id="weatherForecast" class="weather-forecast-grid"></div></div>
+            </div>
+        </div>
+        <p id="weatherStatus" class="weather-status" role="status" hidden></p>
+        <div class="weather-footer"><span id="weatherUpdated"></span><span>Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div>
+    </section>
 
     <main class="dashboard-grid">
         <a href="estoque/index.html" class="module-card">
@@ -85,6 +122,7 @@
     </main>
 
     <script src="home.js"></script>
+    <script src="home-weather.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
@@ -92,6 +130,7 @@
             });
         }
     </script>
+    <script src="modern-layout.js"></script>
 
 </body>
 </html>

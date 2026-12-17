@@ -35,6 +35,8 @@
     css.textContent += ":root[data-tema=\"claro\"] .btn-status.active-pego, :root[data-tema=\"claro\"] .btn-pay.paid { color:#fff }\n";
     css.textContent += "\n.backup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:background .15s,border-color .15s,transform .15s}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{background:var(--primary);border-color:var(--accent);color:#fff;transform:translateY(-1px)}\n.backup-actions a.btn-back{border-color:var(--accent)}\n.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}\n.ajuda-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10000;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}\n.ajuda-box{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:640px;width:100%}\n.ajuda-box h2{margin:10px 0 4px;font-size:1.2rem}.ajuda-box h4{margin:16px 0 6px;font-size:.95rem}.ajuda-box ul{padding-left:20px}.ajuda-box li{font-size:.92rem;line-height:1.5;margin-bottom:6px}\n.ajuda-box .ajuda-fechar{padding:9px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--primary);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}\n";
     css.textContent += "@media (max-width:480px){.backup-actions{gap:6px}.backup-actions button,.backup-actions a.btn-back{padding:8px 12px;font-size:12.5px}.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:38px;height:38px;font-size:17px}}\n";
+    css.textContent += "\n/* Barra de ferramentas no mesmo padrão visual do painel de Finanças. */\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid rgba(108,196,151,.2);border-radius:10px;background:linear-gradient(145deg,#2b3530,#222a26);color:#dce5df;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;text-decoration:none;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .16s ease,border-color .16s ease,background .16s ease}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{transform:translateY(-1px);border-color:rgba(108,196,151,.58);background:linear-gradient(145deg,#30463a,#26342c);color:#fff}\n.backup-actions .finance-tool-icon{width:16px;height:16px;flex:none;fill:none;stroke:#9fceb2;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px}\n.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;min-height:38px;padding:5px 11px 5px 6px;border:1px solid var(--border);border-radius:999px;background:rgba(74,120,98,.12);color:#dce5df;font:inherit;font-size:11px;font-weight:650;box-shadow:none}\n.backup-actions #btnAjuda.finance-help-button:hover{transform:none;border-color:#6cc497;background:rgba(74,120,98,.25)}\n.backup-actions #btnAjuda.finance-help-button span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(108,196,151,.45);border-radius:50%;background:#2d4c3e;color:#bfe5cd;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:1}\n.backup-actions #btnAjuda.finance-help-button b{font-size:11px;white-space:nowrap}\n@media(max-width:480px){.backup-actions{gap:7px}.backup-actions button,.backup-actions a.btn-back{min-height:39px;padding:8px 9px;font-size:10px}.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;padding:8px 9px;font-size:10px}.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;padding:5px 9px 5px 5px;font-size:10px}}\n";
+    css.textContent += "#nrsk-cfg{width:min(390px,calc(100% - 24px));max-height:88vh;overflow:auto}\n@media(max-width:700px){.backup-actions{gap:5px}.backup-actions .finance-tool-button{width:40px;height:40px;min-height:40px;flex:none;padding:0;gap:0;border-radius:11px}.backup-actions .finance-tool-button .tool-label,.backup-actions #btnConfigHome .tool-label,.backup-actions #btnAjuda.finance-help-button b{display:none}.backup-actions .finance-tool-button .finance-tool-icon{width:20px;height:20px}.backup-actions #btnConfigHome.finance-config-button{width:40px;height:40px;min-height:40px;padding:0;border-radius:11px}.backup-actions #btnAjuda.finance-help-button{width:40px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:50%}.backup-actions #btnAjuda.finance-help-button span{width:27px;height:27px}.fin-topbar .finance-help-button{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}.fin-topbar .finance-help-button b{display:none}}\n";
     document.head.appendChild(css);
 
     // ---------- Avisos ----------
@@ -166,8 +168,19 @@
                     var forma = document.createElementNS('http://www.w3.org/2000/svg', item[0]);
                     Object.keys(item[1]).forEach(function(k) { forma.setAttribute(k, item[1][k]); }); svgCfg.appendChild(forma);
                 });
-                bh.appendChild(svgCfg); bh.appendChild(document.createTextNode('Configurações'));
-            } else bh.textContent = '⚙️';
+                var cfgLabelFin = document.createElement('span'); cfgLabelFin.className = 'tool-label'; cfgLabelFin.textContent = 'Configurações';
+                bh.appendChild(svgCfg); bh.appendChild(cfgLabelFin);
+            } else {
+                bh.className = 'finance-config-button';
+                var iconCfg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                iconCfg.setAttribute('viewBox', '0 0 24 24'); iconCfg.setAttribute('class', 'finance-tool-icon'); iconCfg.setAttribute('aria-hidden', 'true');
+                [['line',{x1:'4',y1:'6',x2:'20',y2:'6'}],['line',{x1:'4',y1:'12',x2:'20',y2:'12'}],['line',{x1:'4',y1:'18',x2:'20',y2:'18'}],['circle',{cx:'9',cy:'6',r:'2'}],['circle',{cx:'15',cy:'12',r:'2'}],['circle',{cx:'11',cy:'18',r:'2'}]].forEach(function(item) {
+                    var formaCfg = document.createElementNS('http://www.w3.org/2000/svg', item[0]);
+                    Object.keys(item[1]).forEach(function(k) { formaCfg.setAttribute(k, item[1][k]); }); iconCfg.appendChild(formaCfg);
+                });
+                var cfgLabelHome = document.createElement('span'); cfgLabelHome.className = 'tool-label'; cfgLabelHome.textContent = 'Configurações';
+                bh.appendChild(iconCfg); bh.appendChild(cfgLabelHome);
+            }
             bh.title = 'Configurações (tema e avisos)'; bh.setAttribute('aria-label', 'Configurações'); bh.onclick = alternar;
             linhaHome.appendChild(bh);
         }
@@ -234,6 +247,7 @@
     var AJUDA = {
         home: ['Como usar o NORSK SV', [
             ['Visão geral', ['A tela inicial reúne os módulos. Toque em um cartão para abrir.', 'O selo de cada cartão mostra um resumo: itens em falta, contas pendentes, culturas para colher, número de notas…']],
+            ['Previsão do tempo', ['Escolha a cidade em ⚙️ Configurações ou permita usar a localização do aparelho. O painel mostra as condições atuais e os próximos 15 dias; a última consulta fica guardada neste aparelho para quando estiver sem conexão.']],
             ['Botões do topo', ['⬇️ Backup Geral: baixa um arquivo com todos os dados do app. Guarde em local seguro.', '⬆️ Carregar backup: seleciona um arquivo de backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
             ['Avisos', ['Quando o app está aberto, ele avisa sobre validades, itens em falta, contas, assinaturas e tarefas. Ative as notificações em ⚙️ para receber também os avisos do sistema.']],
             ['Seus dados', ['Tudo fica salvo neste aparelho e funciona sem internet. Faça backups de vez em quando; o app também guarda uma cópia automática por dia (veja em ⚙️).']]]],
@@ -277,7 +291,10 @@
         if (paginaAtual() === 'financas') return;
         var linha = document.querySelector('.backup-actions'); if (!linha) return;
         var dados = AJUDA[paginaAtual()]; if (!dados) return;
-        var b = document.createElement('button'); b.type = 'button'; b.id = 'btnAjuda'; b.title = 'Como usar esta página'; b.setAttribute('aria-label', 'Ajuda'); b.textContent = 'ℹ️';
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'btnAjuda'; b.className = 'finance-help-button'; b.title = 'Como usar esta página'; b.setAttribute('aria-label', 'Como usar esta página');
+        var info = document.createElement('span'); info.setAttribute('aria-hidden', 'true'); info.textContent = 'i';
+        var infoLabel = document.createElement('b'); infoLabel.textContent = 'Como usar';
+        b.appendChild(info); b.appendChild(infoLabel);
         var o = document.createElement('div'); o.id = 'ajudaModal'; o.className = 'modal-overlay ajuda-modal';
         var box = document.createElement('div'); box.className = 'ajuda-box'; o.appendChild(box);
         var fechar = document.createElement('button'); fechar.type = 'button'; fechar.className = 'ajuda-fechar'; fechar.textContent = '✕ Fechar';
@@ -291,6 +308,42 @@
         fechar.onclick = fecharModal; o.addEventListener('click', function(e) { if (e.target === o) fecharModal(); });
         b.onclick = function() { o.style.display = 'flex'; o.scrollTop = 0; };
         document.body.appendChild(o); linha.appendChild(b);
+    }
+    function estilizarBotoesBackup() {
+        var botoes = [
+            ['btnBackupGeral', 'Backup', 'download'], ['btnRestaurarGeral', 'Carregar backup', 'upload'],
+            ['btnExportar', 'Backup', 'download'], ['btnImportar', 'Carregar backup', 'upload'],
+            ['btnExportarTarefas', 'Backup', 'download'], ['btnImportarTarefas', 'Carregar backup', 'upload'],
+            ['btnRestaurarLista', 'Carregar backup', 'upload'],
+            ['btnSalvarListaPlanejada', 'Backup da lista', 'download'], ['btnBaixarJsonCompra', 'Backup da compra', 'download'],
+            ['btnPdf', 'Salvar PDF', 'pdf'], ['btnPdfTarefas', 'Salvar PDF', 'pdf'],
+            ['btnPuxarEstoque', 'Puxar faltantes', 'pull'], ['btnLimparLista', 'Limpar', 'clear']
+        ];
+        function icone(tipo) {
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'finance-tool-icon'); svg.setAttribute('aria-hidden', 'true');
+            var formas = {
+                download: [['path',{d:'M4 5h16v14H4zM8 9h8'}],['path',{d:'M12 11v6m-3-3 3 3 3-3'}]],
+                upload: [['path',{d:'M4 5h16v14H4zM8 9h8'}],['path',{d:'M12 17v-6m-3 3 3-3 3 3'}]],
+                pdf: [['path',{d:'M7 3h8l5 5v13H7z'}],['path',{d:'M15 3v6h5M10 14h7M10 17h5'}]],
+                pull: [['path',{d:'M4 12h13M12 7l5 5-5 5'}],['path',{d:'M20 5v14'}]],
+                clear: [['path',{d:'M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3'}]],
+                back: [['path',{d:'M19 12H5m7 7-7-7 7-7'}]]
+            }[tipo] || [];
+            formas.forEach(function(def) { var forma = document.createElementNS('http://www.w3.org/2000/svg', def[0]); Object.keys(def[1]).forEach(function(k) { forma.setAttribute(k, def[1][k]); }); svg.appendChild(forma); });
+            return svg;
+        }
+        botoes.forEach(function(item) {
+            var b = document.getElementById(item[0]); if (!b) return;
+            var label = document.createElement('span'); label.className = 'tool-label'; label.textContent = item[1];
+            b.classList.add('finance-tool-button'); b.setAttribute('aria-label', item[1]); b.title = item[1];
+            b.replaceChildren(icone(item[2]), label);
+        });
+        document.querySelectorAll('.backup-actions a.btn-back').forEach(function(a) {
+            var label = document.createElement('span'); label.className = 'tool-label'; label.textContent = 'Voltar';
+            a.classList.add('finance-tool-button'); a.setAttribute('aria-label', 'Voltar à página inicial'); a.title = 'Voltar à página inicial';
+            a.replaceChildren(icone('back'), label);
+        });
     }
 
     // ---------- Rodapé: direitos autorais e marca ----------
@@ -332,7 +385,7 @@
 
     window.nrskAvisos = { verificar: verificar, coletar: coletar };
     document.addEventListener('DOMContentLoaded', function() {
-        montarPainel(); montarAjuda(); recolherFormularios(); montarRodape(); verificar(); mostrarAvisosRecuperacao();
+        montarPainel(); montarAjuda(); estilizarBotoesBackup(); recolherFormularios(); montarRodape(); verificar(); mostrarAvisosRecuperacao();
         setInterval(verificar, 15 * 60 * 1000);
         document.addEventListener('visibilitychange', function() { if (!document.hidden) verificar(); });
     });

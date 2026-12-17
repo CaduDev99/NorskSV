@@ -480,6 +480,8 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
 .operation-values .btn-delete { width: 28px; height: 28px; border: 1px solid transparent; border-radius: 7px; font-size: 19px; }
 .operation-values .btn-delete:hover { border-color: var(--border); background: #1c2420; }
 .reserve-form { margin-bottom: 13px; }
+.reserve-form[hidden] { display: none !important; }
+.reserve-create-button { width: 100%; margin: 4px 0 13px; }
 .data-disclaimer { margin: 8px 2px 25px; color: var(--text-muted); font-size: 10px; line-height: 1.6; }
 .inline-error { margin-top: 10px; color: #ef9a90; font-size: 11px; }
 #aba-investimentos[style*="display: none"] { display: none !important; }
@@ -491,6 +493,7 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
     .asset-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 @media (max-width: 700px) {
+    .fin-main { touch-action: pan-y; }
     .fin-shell { display: block; }
     .fin-sidebar { position: sticky; z-index: 20; top: 0; min-height: auto; height: auto; padding: 10px 14px 9px; border-right: 0; border-bottom: 1px solid var(--border); gap: 9px; }
     .fin-brand { padding: 0 2px; font-size: 12px; }
@@ -540,4 +543,15 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
     .backup-actions button { padding: 7px 9px; font-size: 11px; }
     .finance-form-entry { min-height: 50px; }
     .finance-form-toggle { padding: 7px; font-size: 9px; }
+}
+
+@media (max-width: 700px) {
+    .fin-main .finance-tools.backup-actions { gap: 5px; }
+    .fin-main .finance-tools.backup-actions button.finance-tool-button,
+    .fin-main .finance-tools.backup-actions button.finance-config-button { flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; gap: 0; border-radius: 11px; }
+    .fin-main .finance-tools .finance-tool-button > span,
+    .fin-main .finance-tools #btnConfigHome .tool-label { display: none; }
+    .fin-main .finance-tools .finance-tool-icon { width: 20px; height: 20px; }
+    .fin-topbar .finance-help-button { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+    .fin-topbar .finance-help-button b { display: none; }
 }

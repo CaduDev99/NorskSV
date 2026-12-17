@@ -558,7 +558,18 @@ $inv('formCx').addEventListener('submit', function(e) {
         fin = JSON.parse(snapshotAnterior);
         return alert('Não foi possível salvar a reserva. Nenhum valor foi alterado. Confira o espaço de armazenamento e tente novamente.');
     }
-    e.target.reset(); renderTudo();
+    e.target.reset();
+    $inv('formCx').hidden = true;
+    $inv('btnNovaCaixinha').setAttribute('aria-expanded', 'false');
+    $inv('btnNovaCaixinha').textContent = '＋ Adicionar nova caixinha';
+    renderTudo();
+});
+$inv('btnNovaCaixinha').addEventListener('click', function() {
+    const form = $inv('formCx'), abrir = form.hidden;
+    form.hidden = !abrir;
+    this.setAttribute('aria-expanded', String(abrir));
+    this.textContent = abrir ? '− Fechar formulário' : '＋ Adicionar nova caixinha';
+    if (abrir) $inv('cxNome').focus();
 });
 
 $inv('dataAtual').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
