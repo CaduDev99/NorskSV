@@ -17,6 +17,7 @@
             <nav class="fin-nav">
                 <button type="button" id="tabGeral" class="active"><span class="nav-icon">▦</span>Visão geral</button>
                 <button type="button" id="tabInvestimentos"><span class="nav-icon">◈</span>Investimentos</button>
+                <a class="fin-nav-link" href="../manual/index.html"><span class="nav-icon">▤</span>Manual</a>
             </nav>
             <div class="fin-sidebar-bottom"><span class="status-dot"></span> Dados salvos neste dispositivo</div>
         </aside>
@@ -34,6 +35,17 @@
     </div>
 
     <div id="aba-geral">
+    <button type="button" id="btnAbrirSaldosIniciais" class="btn-secondary initial-balance-toggle" aria-expanded="false" aria-controls="painelSaldosIniciais">＋ Definir saldos iniciais</button>
+    <section id="painelSaldosIniciais" class="form-card initial-balance-panel" hidden>
+        <div class="section-heading"><div><span class="eyebrow">PONTO DE PARTIDA</span><h2 class="sec-title">Cadastrar seus valores atuais</h2></div></div>
+        <p class="sec-nota">Defina o que você já tem hoje sem criar entradas, compras ou transferências. O valor de investimentos é um total inicial sem detalhamento por ativo; não inclua nele valores que já cadastrou individualmente.</p>
+        <form id="formSaldosIniciais" class="form-grid fin-3">
+            <label class="field-wrap"><span class="field-label">Saldo atual da conta corrente (R$)</span><input type="number" id="saldoInicialConta" min="0" step="0.01" required></label>
+            <label class="field-wrap"><span class="field-label">Investimentos atuais sem detalhamento (R$)</span><input type="number" id="saldoInicialInvestimentos" min="0" step="0.01" required></label>
+            <button type="submit" class="btn-add">Salvar valores iniciais</button>
+        </form>
+        <p id="statusSaldosIniciais" class="finance-form-status" role="status"></p>
+    </section>
     <div class="finance-view-heading">
         <div><span class="eyebrow">CONTROLE DO DIA A DIA</span><h2>Seu panorama financeiro</h2><p class="section-subtitle">Saldo, movimentações e contas da casa em um só lugar.</p></div>
     </div>

@@ -1,5 +1,36 @@
 const $ = function(id) { return document.getElementById(id); };
 
+const btnSaldosIniciais = $('btnAbrirSaldosIniciais');
+const painelSaldosIniciais = $('painelSaldosIniciais');
+btnSaldosIniciais.addEventListener('click', function() {
+    const abrir = painelSaldosIniciais.hidden;
+    painelSaldosIniciais.hidden = !abrir;
+    btnSaldosIniciais.setAttribute('aria-expanded', String(abrir));
+    $('saldoInicialConta').value = Number(fin.saldo || 0).toFixed(2);
+    $('saldoInicialInvestimentos').value = Number(fin.investimentos || 0).toFixed(2);
+    if (abrir) painelSaldosIniciais.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+$('formSaldosIniciais').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const conta = Number($('saldoInicialConta').value);
+    const investimentosIniciais = Number($('saldoInicialInvestimentos').value);
+    if (!isFinite(conta) || conta < 0 || !isFinite(investimentosIniciais) || investimentosIniciais < 0) {
+        $('statusSaldosIniciais').textContent = 'Informe dois valores válidos, iguais ou maiores que zero.';
+        return;
+    }
+    const anterior = { saldo: fin.saldo, investimentos: fin.investimentos };
+    fin.saldo = r2(conta);
+    fin.investimentos = r2(investimentosIniciais);
+    try { salvarFin(); }
+    catch (err) {
+        fin.saldo = anterior.saldo; fin.investimentos = anterior.investimentos;
+        $('statusSaldosIniciais').textContent = 'Não foi possível salvar. Os valores anteriores foram mantidos.';
+        return;
+    }
+    renderTudo();
+    $('statusSaldosIniciais').textContent = 'Valores iniciais salvos. Nenhuma transação foi criada.';
+});
+
 // Botão ＋ dos cartões (conta corrente / investimentos): mostra ou esconde o campo de valor
 function fecharEdicao(idBox) {
     const box = $(idBox); if (!box) return; box.style.display = 'none';
@@ -342,6 +373,11 @@ function abrirAba(nome, atualizarHash) {
     $('tituloPagina').textContent = investimentos ? 'Investimentos' : 'Visão geral';
     $('btnAjudaContextual').title = investimentos ? 'Como usar investimentos' : 'Como usar a visão geral';
     $('btnAjudaContextual').setAttribute('aria-label', $('btnAjudaContextual').title);
+    const painelAnimado = investimentos ? $('aba-investimentos') : $('aba-geral');
+    painelAnimado.classList.remove('nrsk-swipe-esquerda', 'nrsk-swipe-direita');
+    void painelAnimado.offsetWidth;
+    painelAnimado.classList.add(investimentos ? 'nrsk-swipe-esquerda' : 'nrsk-swipe-direita');
+    setTimeout(function() { painelAnimado.classList.remove('nrsk-swipe-esquerda', 'nrsk-swipe-direita'); }, 300);
     if (atualizarHash !== false) history.replaceState(history.state, '', investimentos ? '#investimentos' : location.pathname + location.search);
     if (investimentos && typeof renderInvestimentos === 'function') renderInvestimentos();
     if (!investimentos && location.hash === '#contas') setTimeout(function() {

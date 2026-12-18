@@ -6,11 +6,12 @@
         { label: 'Tarefas', href: 'tarefas/index.html', icon: '✓' },
         { label: 'Finanças', href: 'financas/index.html', icon: '▦' },
         { label: 'Horta', href: 'horta/index.html', icon: '♧' },
-        { label: 'Notas', href: 'notas/index.html', icon: '▧' }
+        { label: 'Notas', href: 'notas/index.html', icon: '▧' },
+        { label: 'Manual', href: 'manual/index.html', icon: '▤' }
     ];
     const current = location.pathname.replace(/\\/g, '/').replace(/^\//, '');
     const pathParts = current.split('/').filter(Boolean);
-    const moduleFolders = ['mercado', 'estoque', 'horta', 'notas', 'tarefas', 'financas', 'contas'];
+    const moduleFolders = ['mercado', 'estoque', 'horta', 'notas', 'tarefas', 'financas', 'contas', 'manual'];
     const rootPath = !moduleFolders.some(function(folder) { return pathParts.indexOf(folder) !== -1; });
     const shell = document.createElement('div');
     shell.className = 'fin-shell';

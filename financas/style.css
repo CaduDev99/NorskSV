@@ -283,6 +283,9 @@ input:focus, select:focus {
 .saldo-edit input { flex: 1; min-width: 0; }
 
 .fin-tabs { display: flex; gap: 8px; margin: 4px 0 16px; }
+.initial-balance-toggle { margin:0 0 14px; }
+.initial-balance-panel { margin:0 0 18px; }
+.initial-balance-panel[hidden] { display:none; }
 .fin-tabs button { flex: 1; padding: 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); font-size: 15px; font-weight: 600; cursor: pointer; }
 .fin-tabs button.active { background: var(--primary); border-color: var(--accent); color: #fff; }
 .cx-row { display: flex; align-items: center; gap: 8px; }

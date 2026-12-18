@@ -10,13 +10,15 @@
     "android:sync": "npm run prepare:web && cap sync android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug && cd .. && node scripts/copy-apk.mjs",
     "desktop:dir": "electron-builder --dir --win",
-    "desktop:exe": "electron-builder --win nsis"
+    "desktop:icon": "node scripts/create-icon.cjs",
+    "desktop:exe": "npm run desktop:icon && electron-builder --win nsis"
   },
   "devDependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/cli": "^8.0.0",
     "electron": "^39.0.0",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.0.0",
+    "png-to-ico": "^3.0.2"
   },
   "dependencies": {
     "@capacitor/core": "^8.0.0",
@@ -36,6 +38,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "assets/norsk-sv.ico",
       "target": [
         "nsis"
       ],
@@ -45,7 +48,10 @@
       "oneClick": true,
       "perMachine": false,
       "allowElevation": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/norsk-sv.ico",
+      "uninstallerIcon": "assets/norsk-sv.ico",
+      "installerHeaderIcon": "assets/norsk-sv.ico"
     }
   },
   "allowScripts": {

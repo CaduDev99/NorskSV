@@ -117,6 +117,45 @@
 :root[data-tema="claro"] .nrsk-weather-settings .nrsk-weather-config-status { color:#315b46; }
 :root[data-tema="claro"] .fin-sidebar { color:#e5eee8; }
 `;
+    css.textContent += `
+:root[data-tema="claro"] .finance-help-button,
+:root[data-tema="claro"] .header-help-button,
+:root[data-tema="claro"] .fin-sidebar .fin-nav-link,
+:root[data-tema="claro"] .fin-sidebar .fin-brand { color:#f4f8f5 !important; }
+:root[data-tema="claro"] .fin-sidebar .fin-brand strong { color:#a4d7b7 !important; }
+:root[data-tema="claro"] .fin-sidebar .fin-nav-link.active,
+:root[data-tema="claro"] .fin-sidebar .fin-nav-link:hover { color:#fff !important; }
+:root[data-tema="claro"] .fin-sidebar .fin-nav button { color:#f1f6f2 !important; }
+:root[data-tema="claro"] .fin-sidebar .fin-nav button.active,
+:root[data-tema="claro"] .fin-sidebar .fin-nav button:hover { color:#fff !important; }
+:root[data-tema="claro"] .fin-sidebar .fin-nav-label,
+:root[data-tema="claro"] .fin-sidebar .fin-sidebar-bottom { color:#bdcfc3 !important; }
+:root[data-tema="claro"] .finance-help-button,
+:root[data-tema="claro"] .header-help-button,
+:root[data-tema="claro"] #btnAjuda.finance-help-button { background:#e7f0ea !important; color:#20372a !important; border-color:#acc5b5 !important; }
+:root[data-tema="claro"] .finance-help-button span,
+:root[data-tema="claro"] #btnAjuda.finance-help-button span { background:#d4e7da !important; color:#214c33 !important; border-color:#8eaf9a !important; }
+:root[data-tema="claro"] .finance-help-button b,
+:root[data-tema="claro"] #btnAjuda.finance-help-button b { color:#20372a !important; }
+:root[data-tema="claro"] .finance-tools .finance-tool-button,
+:root[data-tema="claro"] .backup-actions .finance-tool-button { background:#f7faf8 !important; color:#20372a !important; border-color:#b9cfc1 !important; }
+:root[data-tema="claro"] .finance-tools .finance-tool-button:hover,
+:root[data-tema="claro"] .backup-actions .finance-tool-button:hover { background:#e5f0e9 !important; color:#173b27 !important; border-color:#6d9e7f !important; }
+:root[data-tema="claro"] .finance-tools .finance-tool-icon,
+:root[data-tema="claro"] .backup-actions .finance-tool-icon { stroke:#285b3b !important; }
+:root[data-tema="claro"] #nrsk-cfg-btn { background:#e6f0e9 !important; color:#214b32 !important; border-color:#91b59d !important; }
+:root[data-tema="claro"] .weather-current-card { color:#18231d !important; background:#fff !important; border-color:#cbd8d0 !important; box-shadow:0 8px 25px rgba(30,70,45,.08) !important; }
+:root[data-tema="claro"] .weather-current-temp strong { color:#163b28 !important; }
+:root[data-tema="claro"] .weather-current-temp span { color:#42664f !important; }
+:root[data-tema="claro"] .weather-condition,
+:root[data-tema="claro"] .weather-feels { color:#46574d !important; }
+:root[data-tema="claro"] .weather-metric { color:#24382b !important; background:#eef4f0 !important; border-color:#d1ddd5 !important; }
+:root[data-tema="claro"] .weather-metric > span,
+:root[data-tema="claro"] .weather-metric small { color:#526258 !important; }
+:root[data-tema="claro"] .weather-metric strong { color:#173f2b !important; }
+:root[data-tema="claro"] .weather-icon-large { filter:drop-shadow(0 4px 5px rgba(32,70,42,.12)); }
+:root[data-tema="claro"] .fin-topbar .finance-help-button { background:#e7f0ea !important; color:#20372a !important; }
+`;
     document.head.appendChild(css);
 
     // ---------- Avisos ----------
@@ -425,40 +464,40 @@
     var AJUDA = {
         home: ['Como usar o NORSK SV', [
             ['Visão geral', ['A tela inicial reúne os módulos. Toque em um cartão para abrir.', 'O selo de cada cartão mostra um resumo: itens em falta, contas pendentes, culturas para colher, número de notas…']],
-            ['Previsão do tempo', ['Escolha a cidade em ⚙️ Configurações ou permita usar a localização do aparelho. O painel mostra as condições atuais e os próximos 15 dias; a última consulta fica guardada neste aparelho para quando estiver sem conexão.']],
+            ['Previsão do tempo', ['Escolha a cidade em ⚙️ Configurações ou permita usar a localização do aparelho. O painel mostra as condições atuais. Toque em “Previsão para 15 dias” para abrir ou recolher a lista; a previsão precisa de internet.']],
             ['Botões do topo', ['↗️ Compartilhar backup: prepara um arquivo com os dados do app e abre as opções de envio; se o compartilhamento não estiver disponível, baixa o arquivo.', '⬆️ Carregar backup: seleciona um arquivo de backup e substitui os dados atuais (pede confirmação).', '⚙️ Configurações: tema claro/escuro, notificações, hora do lembrete das tarefas e cópias automáticas.', 'ℹ️ Ajuda: abre este guia em qualquer tela.']],
-            ['Avisos', ['Quando o app está aberto, ele avisa sobre validades, itens em falta, contas, assinaturas e tarefas. Ative as notificações em ⚙️ para receber também os avisos do sistema.']],
+            ['Avisos', ['Ative as notificações em ⚙️ para receber alertas de validade, itens em falta, contas e tarefas. O Android agenda avisos locais para tarefas, validades e contas; no Windows o toque toca quando um aviso aparece com o app aberto.']],
             ['Seus dados', ['Tudo fica salvo neste aparelho e funciona sem internet. Faça backups de vez em quando; o app também guarda uma cópia automática por dia (veja em ⚙️).']]]],
         estoque: ['Como usar o Estoque', [
             ['Cadastrar itens', ['Toque em “＋ Adicionar item ao estoque” e preencha nome, categoria, onde está guardado, quantidade, unidade, estoque mínimo e datas.', 'O estoque mínimo é o que gera o aviso de “em falta”.']],
-            ['Quantidades', ['Use − e + para consumir ou repor. Ao consumir, sai primeiro o lote que vence antes.', '✏️ edita o item e 🗑️ exclui.']],
+            ['Quantidades', ['Use − e + para consumir ou repor. Ao consumir, sai primeiro o lote que vence antes.', '✏️ edita o item e 🗑️ exclui. Deslize para os lados no celular para alternar entre as seções com abas.']],
             ['Lotes e validades', ['📦 Lotes mostra cada compra separada, com a sua validade. Você pode adicionar lotes, ajustar a validade ou excluir.', 'Compras vindas do Mercado entram como um lote novo: preencha a validade depois.']],
             ['Alertas', ['Os cartões do topo mostram o total guardado, os itens a repor e os vencidos ou vencendo (próximos 60 dias).']],
             ['Relatório e backup', ['📄 Salvar PDF gera um relatório. Backup e Carregar backup cuidam só dos dados do estoque.']]]],
         mercado: ['Como usar o Mercado', [
-            ['1. Montar Lista', ['Adicione o que precisa comprar (nome, quantidade e unidade).', '“📥 Puxar Faltantes” coloca na lista os itens que estão abaixo do mínimo no estoque. “💾 Salvar / Backup da Lista” guarda a lista.']],
+            ['1. Montar Lista', ['Adicione nome, quantidade, unidade e marca opcional. “Puxar faltantes” coloca na lista itens que estão abaixo do mínimo no estoque. Use “Backup da lista” para salvar uma cópia. Deslize para os lados no celular para ir ao Modo Mercado.']],
             ['2. Modo Mercado', ['No mercado, toque em ✅ Peguei e informe a marca, a quantidade e o preço de cada item. O total aparece no rodapé.', 'Pegou algo que não estava na lista? Use “Pegou algo fora da lista?” e “Adicionar ao Carrinho”.']],
             ['Finalizar a compra', ['Toque em “✅ Finalizar Compra”, digite o valor cobrado no caixa e confira a diferença. “📄 Gerar PDF” e “⬇️ Salvar Backup” guardam o comprovante.', 'Com “📦 Enviar Itens Pegos para o Estoque”, os itens entram como lote novo (somando se já existirem; kg↔g e L↔ml são convertidos).', 'A compra também vira um gasto em Finanças e é descontada da conta corrente.', 'Itens já enviados não são enviados de novo.']]]],
         financas: ['Como usar as Finanças', [
-            ['Seus valores', ['Conta corrente, moedas e o saldo de investimentos anteriores podem ser ajustados manualmente. Compras e vendas da carteira são lançadas em Investimentos e ficam ligadas ao saldo. Cotações e câmbio são manuais nesta versão.', '“＋ Adicionar outra moeda” inclui libra, franco, iene e outras. Elas não são convertidas para reais.']],
+            ['Seus valores', ['Use “Definir saldos iniciais” para cadastrar, separadamente e sem transações, o saldo atual da conta corrente e o total de investimentos já existentes sem detalhamento. Não inclua ativos que já estejam cadastrados individualmente, para evitar duplicar o patrimônio.', 'Compras e vendas posteriores da carteira ficam ligadas ao caixa. Cotações e câmbio são manuais. Moedas estrangeiras ficam separadas e não são convertidas automaticamente para reais.']],
             ['Resumo do mês', ['Entradas, saídas e o valor previsto na conta corrente no fim do mês. Compras e vendas de investimentos aparecem como transferências, sem inflar receitas ou gastos; o lucro/prejuízo realizado é mostrado à parte.']],
-            ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Salário também é configurado aqui. Caixinhas e reservas ficam em Investimentos.', '🧹 Limpar dados apaga só o que você marcar, para recomeçar.']],
+            ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Salário também é configurado aqui. Caixinhas e reservas ficam em Investimentos.', 'No celular, deslize para alternar entre Visão geral e Investimentos. 🧹 Limpar dados apaga só o que você marcar.']],
             ['Histórico', ['Mostra entradas, saídas e transferências. As operações de investimento podem ser removidas na lista de operações, com reversão da movimentação correspondente no saldo.']],
             ['Contas da casa', ['As contas e o saldo ficam na mesma visão. Cadastre contas fixas (repetem todo mês) ou avulsas. Ao marcar como paga, o valor sai da conta corrente; se desmarcar, volta.']]]],
         horta: ['Como usar a Horta', [
             ['Minhas culturas', ['Toque em “＋ Nova cultura”: nome, local, quantidade, data do plantio e mês previsto da colheita (o app sugere pelo ciclo da planta).', 'Marque ✅ Colhi quando terminar; dá para reabrir depois.']],
             ['Registros', ['📋 Registros guarda o que você fez: rega, adubação, poda, produtos aplicados, transplante, pragas e observações.']],
             ['Evolução em fotos', ['📷 Evolução guarda fotos com data e legenda. Escolha da galeria ou use a câmera. Tire uma por mês para ver o crescimento. Toque na foto para ampliar.']],
-            ['Guia de plantio', ['Escolha a região e veja, mês a mês, a época de plantio de hortaliças, temperos e ervas medicinais. “Só o que dá para plantar este mês” filtra a lista.', 'Toque no nome da planta para abrir a ficha: como plantar, cultivo, uso, chá, receitas e cuidados.', 'Na ficha, você pode ver fotos na internet e guardar a sua própria foto para identificar a planta.']],
+            ['Guia de plantio', ['Escolha Hortaliças, Temperos ou Ervas medicinais, selecione a região e pesquise. “Só o que dá para plantar este mês” filtra a lista.', 'Toque no nome da planta para abrir a ficha com instruções e imagem de referência. A imagem precisa de internet.', 'No celular, deslize para alternar entre Minhas culturas e Guia de plantio.']],
             ['Atenção', ['O guia é uma referência geral. Ervas medicinais: uso tradicional, que não substitui orientação de um profissional de saúde.']]]],
         tarefas: ['Como usar as Tarefas', [
             ['Criar tarefas', ['Toque em “＋ Nova tarefa”, informe título, categoria, prioridade, data e hora e confirme em “+ Adicionar Tarefa”.']],
             ['Acompanhar', ['Marque como feita quando concluir. “📋 Pendentes” mostra o que falta e “✅ Histórico Concluídas” o que já foi feito; “🧹 Limpar Histórico” esvazia a lista de concluídas.', '📄 PDF, ⬇️ Backup e ⬆️ Carregar backup cuidam só das tarefas.']],
-            ['Lembretes', ['Tarefas do dia aparecem nos avisos. À noite, o app lembra das tarefas de amanhã. Escolha a hora em ⚙️ Configurações.']]]],
+            ['Lembretes', ['Tarefas do dia aparecem nos avisos. Escolha a hora do lembrete de amanhã em ⚙️ Configurações. No celular, deslize entre Pendentes e Histórico Concluídas.']]]],
         notas: ['Como usar o Bloco de Notas', [
             ['Criar', ['“＋ Nova nota” abre um texto livre. “＋ Nova lista” cria uma lista com itens para marcar (compras, tarefas, checklist).']],
             ['Editar', ['Toque numa nota para abrir. Tudo é salvo automaticamente enquanto você escreve.', 'Na lista: digite o item e aperte Enter, marque com o quadradinho e use “Remover itens marcados” para limpar.']],
-            ['Organizar', ['📌 fixa a nota no topo. As bolinhas coloridas marcam a cor. Use a busca e o filtro para encontrar notas e listas.', '🗑️ exclui a nota. Notas vazias são descartadas sozinhas.']]]]
+            ['Organizar', ['📌 fixa a nota no topo. As bolinhas coloridas marcam a cor. Use a busca e o filtro para encontrar notas e listas; no celular, deslize entre Tudo, Só notas e Só listas.', '🗑️ exclui a nota. Notas vazias são descartadas sozinhas.']]]]
     };
     function paginaAtual() {
         var m = location.pathname.match(/\/(estoque|mercado|financas|horta|tarefas|notas)\//);

@@ -159,7 +159,7 @@ function calcularResultadoVenda(operacao) {
 function totalAtivosInvestidos() {
     return r2(fin.ativos.reduce(function(total, ativo) { return total + calcularPosicaoAtivo(ativo).valorAtual; }, 0));
 }
-function totalCarteiraInvestimentos() { return r2(totalCaixinhas() + totalAtivosInvestidos()); }
+function totalCarteiraInvestimentos() { return r2(Number(fin.investimentos || 0) + totalCaixinhas() + totalAtivosInvestidos()); }
 function resultadoInvestimentos(chave) {
     return r2(fin.operacoesInvestimento.filter(function(o) {
         return (o.tipo === 'venda' || o.tipo === 'provento') && String(o.data).slice(0, 7) === chave;

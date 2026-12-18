@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e2421">
+    <title>Manual do NORSK SV</title>
+    <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../modern-ui.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="../armazenamento.js"></script>
+    <script src="../config.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand-container"><img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo"><h1>Manual do aplicativo</h1></div>
+        <div class="backup-actions"><a href="../index.html" class="btn-back">⬅️ Voltar</a></div>
+    </header>
+    <main class="manual-main">
+        <div id="manualLista">
+            <div class="manual-intro"><span class="eyebrow">GUIA COMPLETO</span><h2>Como usar cada módulo</h2><p>Escolha um módulo para abrir as instruções passo a passo. Os dados ficam salvos neste aparelho.</p></div>
+            <div id="manualModulos" class="manual-grid"></div>
+        </div>
+        <article id="manualDetalhe" class="manual-detail" hidden>
+            <button type="button" id="manualVoltar" class="btn-secondary">← Todos os módulos</button>
+            <div id="manualConteudo"></div>
+        </article>
+    </main>
+    <script src="app-manual.js"></script>
+    <script src="../modern-layout.js"></script>
+</body>
+</html>

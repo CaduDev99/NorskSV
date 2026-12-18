@@ -232,6 +232,7 @@ function renderAlocacaoInv() {
         const p = calcularPosicaoAtivo(a), classe = ROTULOS_ATIVOS[a.tipo] || 'Outro';
         if (p.valorAtual > 0) grupos[classe] = (grupos[classe] || 0) + p.valorAtual;
     });
+    if (Number(fin.investimentos) > 0) grupos['Patrimônio inicial (sem detalhamento)'] = Number(fin.investimentos);
     if (totalCaixinhas() > 0) grupos.Reservas = (grupos.Reservas || 0) + totalCaixinhas();
     const itens = Object.keys(grupos).map(function(nome) { return { nome: nome, valor: grupos[nome] }; }).sort(function(a, b) { return b.valor - a.valor; });
     const total = itens.reduce(function(s, x) { return s + x.valor; }, 0);
@@ -318,13 +319,13 @@ function renderInvestimentos() {
     const naoRealizado = abertas.reduce(function(s, x) { return s + x.posicao.resultadoNaoRealizado; }, 0);
     const mesAtual = resultadoInvestimentos(chaveMes(new Date()));
     $inv('invValorAtual').textContent = dinheiro(totalCarteiraInvestimentos());
-    $inv('invCusto').textContent = dinheiro(custo + totalCaixinhas());
+    $inv('invCusto').textContent = dinheiro(custo + Number(fin.investimentos || 0) + totalCaixinhas());
     $inv('invNaoRealizado').textContent = dinheiro(naoRealizado);
     $inv('invNaoRealizado').className = corResultadoInv(naoRealizado);
     $inv('invRealizado').textContent = dinheiro(realizado);
     $inv('invRealizado').className = corResultadoInv(realizado);
     $inv('invResultadoMes').textContent = 'Neste mês: ' + dinheiro(mesAtual);
-    $inv('invQtdAtivos').textContent = abertas.length + (abertas.length === 1 ? ' posição aberta' : ' posições abertas') + ' · ' + fin.ativos.length + ' ativo(s) cadastrado(s)';
+    $inv('invQtdAtivos').textContent = abertas.length + (abertas.length === 1 ? ' posição aberta' : ' posições abertas') + ' · ' + fin.ativos.length + ' ativo(s) detalhado(s)' + (Number(fin.investimentos) > 0 ? ' · inclui saldo inicial' : '');
     renderAlocacaoInv(); renderAtivosInv(); renderOperacoesInv(); atualizarSeletorAtivos(); atualizarSeletorAtivoDestino(); mostrarCamposDestinoDividendo(); renderCx();
 }
 
