@@ -259,6 +259,22 @@ async function criarArquivoBackupGeral() {
 async function compartilharBackupGeral() {
     try {
         const backup = await criarArquivoBackupGeral();
+        const capacitor = window.Capacitor;
+        const plugins = window.nrskCapPlugin ? {
+            Filesystem: window.nrskCapPlugin('Filesystem'),
+            Share: window.nrskCapPlugin('Share')
+        } : (capacitor && capacitor.Plugins);
+        if (capacitor && capacitor.isNativePlatform && capacitor.isNativePlatform() && plugins && plugins.Filesystem && plugins.Share) {
+            const base64 = btoa(unescape(encodeURIComponent(backup.conteudo)));
+            const salvo = await plugins.Filesystem.writeFile({ path: backup.nome, data: base64, directory: 'CACHE', recursive: true });
+            await plugins.Share.share({
+                title: 'Backup do NORSK SV',
+                text: 'Backup geral dos dados do NORSK SV.',
+                files: [salvo.uri],
+                dialogTitle: 'Compartilhar backup'
+            });
+            return;
+        }
         if (backup.arquivo && navigator.share && navigator.canShare && navigator.canShare({ files: [backup.arquivo] })) {
             try {
                 await navigator.share({ files: [backup.arquivo], title: 'Backup do NORSK SV', text: 'Backup geral dos dados do NORSK SV.' });

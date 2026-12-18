@@ -3,6 +3,8 @@ node_modules/
 dist/
 out/
 release/
+www/
+.tools/
 coverage/
 
 # Android Studio / Gradle

@@ -1,11 +1,12 @@
 // Service worker NORSK SV: funciona offline. Atualiza sozinho: serve do cache e renova em segundo plano.
-const VERSAO = 'nrsk-sv-v40';
+const VERSAO = 'nrsk-sv-v47';
 const ARQUIVOS = [
   "./",
   "./armazenamento.js",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/logo.png",
+  "./assets/notification-sound.mp3",
   "./config.js",
   "./contas/index.html",
   "./estoque/acoes-estoque.js",

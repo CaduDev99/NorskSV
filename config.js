@@ -2,6 +2,27 @@
 (function() {
     var raiz = document.currentScript.src.replace(/config\.js.*$/, '');
     var html = document.documentElement;
+    window.nrskCapPlugin = window.nrskCapPlugin || function(nome) {
+        var c = window.Capacitor;
+        if (!c) return null;
+        if (c.Plugins && c.Plugins[nome]) return c.Plugins[nome];
+        if (typeof c.registerPlugin !== 'function') return null;
+        c.__nrskPlugins = c.__nrskPlugins || {};
+        if (!c.__nrskPlugins[nome]) c.__nrskPlugins[nome] = c.registerPlugin(nome);
+        return c.__nrskPlugins[nome];
+    };
+    var ultimoSomNotificacao = 0;
+    function tocarSomNotificacao() {
+        if (!/Electron/i.test(navigator.userAgent)) return;
+        var agora = Date.now();
+        if (agora - ultimoSomNotificacao < 1500) return;
+        ultimoSomNotificacao = agora;
+        try {
+            var som = new Audio(new URL('assets/notification-sound.mp3', new URL(raiz, document.baseURI)).href);
+            som.volume = 0.8;
+            som.play().catch(function() {});
+        } catch (e) {}
+    }
     function ler(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }
     function cfg() { try { return JSON.parse(localStorage.getItem('nrskConfig')) || {}; } catch (e) { return {}; } }
     function salvarCfg(c) { localStorage.setItem('nrskConfig', JSON.stringify(c)); }
@@ -37,6 +58,65 @@
     css.textContent += "@media (max-width:480px){.backup-actions{gap:6px}.backup-actions button,.backup-actions a.btn-back{padding:8px 12px;font-size:12.5px}.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:38px;height:38px;font-size:17px}}\n";
     css.textContent += "\n/* Barra de ferramentas no mesmo padrão visual do painel de Finanças. */\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid rgba(108,196,151,.2);border-radius:10px;background:linear-gradient(145deg,#2b3530,#222a26);color:#dce5df;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;text-decoration:none;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .16s ease,border-color .16s ease,background .16s ease}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{transform:translateY(-1px);border-color:rgba(108,196,151,.58);background:linear-gradient(145deg,#30463a,#26342c);color:#fff}\n.backup-actions .finance-tool-icon{width:16px;height:16px;flex:none;fill:none;stroke:#9fceb2;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px}\n.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;min-height:38px;padding:5px 11px 5px 6px;border:1px solid var(--border);border-radius:999px;background:rgba(74,120,98,.12);color:#dce5df;font:inherit;font-size:11px;font-weight:650;box-shadow:none}\n.backup-actions #btnAjuda.finance-help-button:hover{transform:none;border-color:#6cc497;background:rgba(74,120,98,.25)}\n.backup-actions #btnAjuda.finance-help-button span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(108,196,151,.45);border-radius:50%;background:#2d4c3e;color:#bfe5cd;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:1}\n.backup-actions #btnAjuda.finance-help-button b{font-size:11px;white-space:nowrap}\n@media(max-width:480px){.backup-actions{gap:7px}.backup-actions button,.backup-actions a.btn-back{min-height:39px;padding:8px 9px;font-size:10px}.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;padding:8px 9px;font-size:10px}.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;padding:5px 9px 5px 5px;font-size:10px}}\n";
     css.textContent += "#nrsk-cfg{width:min(390px,calc(100% - 24px));max-height:88vh;overflow:auto}\n@media(max-width:700px){.backup-actions{gap:5px}.backup-actions .finance-tool-button{width:40px;height:40px;min-height:40px;flex:none;padding:0;gap:0;border-radius:11px}.backup-actions .finance-tool-button .tool-label,.backup-actions #btnConfigHome .tool-label,.backup-actions #btnAjuda.finance-help-button b{display:none}.backup-actions .finance-tool-button .finance-tool-icon{width:20px;height:20px}.backup-actions #btnConfigHome.finance-config-button{width:40px;height:40px;min-height:40px;padding:0;border-radius:11px}.backup-actions #btnAjuda.finance-help-button{width:40px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:50%}.backup-actions #btnAjuda.finance-help-button span{width:27px;height:27px}.fin-topbar .finance-help-button{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}.fin-topbar .finance-help-button b{display:none}}\n";
+    css.textContent += `
+:root[data-tema="claro"] {
+  --bg-color:#f2f5f3; --card-bg:#fff; --input-bg:#fff; --text-main:#18231d; --text-muted:#526258;
+  --primary:#315b46; --primary-hover:#3d6c53; --accent:#3d785c; --warning:#80570d; --border:#c5d1ca;
+  --surface-raised:#fff; --surface-soft:#e8efea; --outline-soft:rgba(39,76,55,.15); --green-glow:rgba(61,120,92,.18);
+}
+:root[data-tema="claro"] body { color:var(--text-main); }
+:root[data-tema="claro"] .module-card,
+:root[data-tema="claro"] .summary-card,
+:root[data-tema="claro"] .form-card,
+:root[data-tema="claro"] .extra-card,
+:root[data-tema="claro"] .item-card,
+:root[data-tema="claro"] .cult-card,
+:root[data-tema="claro"] .guia-card,
+:root[data-tema="claro"] .nota-card,
+:root[data-tema="claro"] .task-card,
+:root[data-tema="claro"] .shop-card,
+:root[data-tema="claro"] .plan-item,
+:root[data-tema="claro"] .bill-card,
+:root[data-tema="claro"] .chart-box,
+:root[data-tema="claro"] .lotes-box { color:var(--text-main); background:linear-gradient(145deg,#fff,#f5f8f6); border-color:var(--border); }
+:root[data-tema="claro"] .module-card:hover,
+:root[data-tema="claro"] .item-card:hover,
+:root[data-tema="claro"] .cult-card:hover,
+:root[data-tema="claro"] .guia-card:hover,
+:root[data-tema="claro"] .nota-card:hover { background:#eaf2ed; }
+:root[data-tema="claro"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-tema="claro"] select,
+:root[data-tema="claro"] textarea { color:#18231d; background:#fff; border-color:#b8c9be; }
+:root[data-tema="claro"] .modal-box,
+:root[data-tema="claro"] .planta-box,
+:root[data-tema="claro"] .nota-box,
+:root[data-tema="claro"] .ajuda-box,
+:root[data-tema="claro"] #nrsk-cfg { color:#18231d; background:#fff; border-color:#c5d1ca; }
+:root[data-tema="claro"] .finance-tool-button,
+:root[data-tema="claro"] .weather-refresh,
+:root[data-tema="claro"] .weather-settings-link,
+:root[data-tema="claro"] .nrsk-weather-settings button { color:#20372a; background:linear-gradient(145deg,#fff,#edf3ef); border-color:#c2d3c8; }
+:root[data-tema="claro"] .finance-tool-button:hover,
+:root[data-tema="claro"] .weather-refresh:hover,
+:root[data-tema="claro"] .weather-settings-link:hover { color:#fff; background:#315b46; }
+:root[data-tema="claro"] .finance-tool-icon { stroke:#315b46; }
+:root[data-tema="claro"] .weather-eyebrow,
+:root[data-tema="claro"] .weather-now-label { color:#426d53; }
+:root[data-tema="claro"] .weather-location-name,
+:root[data-tema="claro"] .weather-day-name,
+:root[data-tema="claro"] .weather-day-condition,
+:root[data-tema="claro"] .weather-forecast-heading > p,
+:root[data-tema="claro"] .weather-footer { color:#526258; }
+:root[data-tema="claro"] .weather-day-card { color:#18231d; background:#fff; border-color:#d4ded8; }
+:root[data-tema="claro"] .weather-day-card:first-child { background:#e8f1eb; }
+:root[data-tema="claro"] .weather-day-temps { color:#18231d; }
+:root[data-tema="claro"] .weather-day-rain { color:#22647a; }
+:root[data-tema="claro"] .weather-footer a { color:#315b46; }
+:root[data-tema="claro"] .weather-chevron { color:#315b46; background:#e8f1eb; border-color:#b8cdbf; }
+:root[data-tema="claro"] .nrsk-weather-settings { background:#edf4ef; }
+:root[data-tema="claro"] .nrsk-weather-settings .nrsk-weather-config-status { color:#315b46; }
+:root[data-tema="claro"] .fin-sidebar { color:#e5eee8; }
+`;
     document.head.appendChild(css);
 
     // ---------- Avisos ----------
@@ -87,7 +167,83 @@
         }
         return av;
     }
+    function agendarAvisosNativos() {
+        var c = window.Capacitor;
+        var nativo = window.nrskCapPlugin('LocalNotifications');
+        if (!c || !c.isNativePlatform || !c.isNativePlatform() || !nativo) return;
+        Promise.resolve(nativo.checkPermissions()).then(function(permissao) {
+            if (!permissao || permissao.display !== 'granted') return;
+            return nativo.createChannel({ id: 'norsk-sv-alertas', name: 'Avisos do NORSK SV', description: 'Validades, contas e tarefas', importance: 4, sound: 'notification_sound.mp3', vibration: true, visibility: 1 }).then(function() {
+                var agora = new Date();
+                var agenda = [];
+                var chaveIds = 'nrskAvisosNativosAgendados';
+                function urlApp(pagina) { return new URL(pagina, new URL(raiz, document.baseURI)).href; }
+                function dataHora(iso, hora) {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return null;
+                    var partes = (hora || '09:00').split(':');
+                    var d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), +(partes[0] || 9), +(partes[1] || 0), 0, 0);
+                    return isNaN(d.getTime()) ? null : d;
+                }
+                function incluir(chave, texto, iso, hora, pagina) {
+                    var quando = dataHora(iso, hora);
+                    if (!quando || quando <= agora || quando.getTime() - agora.getTime() > 60 * 86400000) return;
+                    var id = 17;
+                    String(chave).split('').forEach(function(letra) { id = (id * 31 + letra.charCodeAt(0)) & 0x7fffffff; });
+                    agenda.push({ id: id || 17, title: 'NORSK SV', body: texto, schedule: { at: quando }, channelId: 'norsk-sv-alertas', smallIcon: 'ic_stat_norsk', iconColor: '#6cc497', extra: { url: urlApp(pagina) } });
+                }
+                var tarefas = ler('nrskTarefasCasa');
+                var horaLembrete = cfg().horaLembrete || '20:00';
+                tarefas.forEach(function(t) {
+                    if (t.feita || !t.data) return;
+                    incluir('tarefa:' + t.id, 'Tarefa' + (t.hora ? ' às ' + t.hora : '') + ': ' + t.titulo, t.data, t.hora || '09:00', 'tarefas/index.html');
+                    var v = dataHora(t.data, horaLembrete);
+                    if (v) { v.setDate(v.getDate() - 1); if (v > agora) incluir('lembrete-tarefa:' + t.id, 'Amanhã: ' + t.titulo, v.toISOString().slice(0, 10), horaLembrete, 'tarefas/index.html'); }
+                });
+                ler('meuEstoqueCasa').forEach(function(i) {
+                    if (!i.dataValidade) return;
+                    var aviso = dataHora(i.dataValidade, '09:00');
+                    if (!aviso) return;
+                    aviso.setDate(aviso.getDate() - 7);
+                    incluir('validade:' + i.id, i.nome + ' vence em até 7 dias.', aviso.toISOString().slice(0, 10), '09:00', 'estoque/index.html');
+                });
+                ler('nrskContasCasa').forEach(function(conta) {
+                    if (conta.paga || !conta.vencimento) return;
+                    var aviso = dataHora(conta.vencimento, '09:00');
+                    if (!aviso) return;
+                    aviso.setDate(aviso.getDate() - 3);
+                    incluir('conta:' + conta.id, 'A conta ' + conta.nome + ' vence em até 3 dias.', aviso.toISOString().slice(0, 10), '09:00', 'financas/index.html#contas');
+                });
+                agenda = agenda.slice(0, 60);
+                var anteriores = [];
+                try { anteriores = JSON.parse(localStorage.getItem(chaveIds) || '[]'); } catch (e) {}
+                var cancelar = anteriores.filter(function(id) { return Number.isInteger(id); }).map(function(id) { return { id: id }; });
+                var cancelamento = cancelar.length ? nativo.cancel({ notifications: cancelar }).catch(function() {}) : Promise.resolve();
+                return cancelamento.then(function() {
+                    if (agenda.length) return nativo.schedule({ notifications: agenda }).then(function() { localStorage.setItem(chaveIds, JSON.stringify(agenda.map(function(a) { return a.id; }))); });
+                    localStorage.removeItem(chaveIds);
+                });
+            });
+        }).catch(function() {});
+    }
     function notificarSistema(a) {
+        var capacitor = window.Capacitor;
+        var nativo = window.nrskCapPlugin('LocalNotifications');
+        if (capacitor && capacitor.isNativePlatform && capacitor.isNativePlatform() && nativo) {
+            var id = 1;
+            for (var i = 0; i < String(a.k).length; i++) id = (id * 31 + String(a.k).charCodeAt(i)) & 0x7fffffff;
+            nativo.schedule({ notifications: [{
+                id: id || 1,
+                title: 'NORSK SV',
+                body: a.t,
+                schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true },
+                channelId: 'norsk-sv-alertas',
+                smallIcon: 'ic_stat_norsk',
+                iconColor: '#6cc497',
+                extra: { url: new URL(a.p, new URL(raiz, document.baseURI)).href }
+            }] }).catch(function() {});
+            return;
+        }
+        tocarSomNotificacao();
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
         var opts = { body: 'NORSK SV', icon: raiz + 'assets/icon-192.png', tag: a.k, data: { url: raiz + a.p } };
         if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function(r) { r.showNotification(a.t, opts); }).catch(function() {});
@@ -122,10 +278,26 @@
         bt.onclick = function() { var t = html.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro'; aplicarTema(t); var c = cfg(); c.tema = t; salvarCfg(c); rotuloTema(); };
         var bn = document.createElement('button'); bn.type = 'button'; bn.style.marginTop = '8px';
         function rotuloNotif() {
+            var capacitor = window.Capacitor;
+            var nativo = window.nrskCapPlugin('LocalNotifications');
+            if (capacitor && capacitor.isNativePlatform && capacitor.isNativePlatform() && nativo && nativo.checkPermissions) {
+                nativo.checkPermissions().then(function(p) { bn.textContent = p.display === 'granted' ? '🔔 Notificações ativadas' : '🔔 Ativar notificações'; }).catch(function() { bn.textContent = '🔔 Ativar notificações'; });
+                return;
+            }
             bn.textContent = !('Notification' in window) ? '🔕 Notificações indisponíveis' : (Notification.permission === 'granted' ? '🔔 Notificações ativadas' : '🔔 Ativar notificações');
         }
         rotuloNotif();
-        bn.onclick = function() { if ('Notification' in window) Notification.requestPermission().then(function() { rotuloNotif(); verificar(); }); };
+        bn.onclick = function() {
+            var capacitor = window.Capacitor;
+            var nativo = window.nrskCapPlugin('LocalNotifications');
+            if (capacitor && capacitor.isNativePlatform && capacitor.isNativePlatform() && nativo) {
+                nativo.requestPermissions().then(function() {
+                    if (nativo.createChannel) return nativo.createChannel({ id: 'norsk-sv-alertas', name: 'Avisos do NORSK SV', description: 'Validades, contas e tarefas', importance: 4, sound: 'notification_sound.mp3', vibration: true, visibility: 1 });
+                }).then(function() { rotuloNotif(); agendarAvisosNativos(); verificar(); }).catch(function() { rotuloNotif(); });
+                return;
+            }
+            if ('Notification' in window) Notification.requestPermission().then(function() { rotuloNotif(); verificar(); });
+        };
         var lb = document.createElement('label'); lb.textContent = 'Lembrete das tarefas de amanhã (a partir de):';
         var hr = document.createElement('input'); hr.type = 'time'; hr.value = cfg().horaLembrete || '20:00';
         hr.onchange = function() { var c = cfg(); c.horaLembrete = hr.value || '20:00'; salvarCfg(c); };
@@ -153,6 +325,12 @@
         [bt, bn, lb, hr, lc, sel, br, st].forEach(function(e) { p.appendChild(e); });
         var alternar = function() { p.style.display = p.style.display === 'block' ? 'none' : 'block'; if (p.style.display === 'block') atualizarCopias(); };
         btn.onclick = alternar;
+        document.addEventListener('pointerdown', function(evento) {
+            if (p.style.display === 'block' && !p.contains(evento.target) && !btn.contains(evento.target)) p.style.display = 'none';
+        });
+        document.addEventListener('keydown', function(evento) {
+            if (evento.key === 'Escape' && p.style.display === 'block') p.style.display = 'none';
+        });
         var fechar = document.createElement('button'); fechar.type = 'button'; fechar.textContent = 'Fechar'; fechar.style.marginTop = '12px'; fechar.onclick = alternar; p.appendChild(fechar);
         document.body.appendChild(p);
         var linhaHome = document.querySelector('.backup-actions');
@@ -387,7 +565,26 @@
     window.nrskAvisos = { verificar: verificar, coletar: coletar };
     document.addEventListener('DOMContentLoaded', function() {
         montarPainel(); montarAjuda(); estilizarBotoesBackup(); recolherFormularios(); montarRodape(); verificar(); mostrarAvisosRecuperacao();
+        agendarAvisosNativos();
+        var pluginNotif = window.nrskCapPlugin('LocalNotifications');
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && pluginNotif) {
+            pluginNotif.addListener('localNotificationActionPerformed', function(evento) {
+                var destino = evento && evento.notification && evento.notification.extra && evento.notification.extra.url;
+                if (destino) window.location.assign(destino);
+            }).catch(function() {});
+        }
         setInterval(verificar, 15 * 60 * 1000);
         document.addEventListener('visibilitychange', function() { if (!document.hidden) verificar(); });
     });
+    try {
+        var setItemOriginal = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(chave, valor) {
+            var retorno = setItemOriginal.call(this, chave, valor);
+            if (this === window.localStorage && ['nrskTarefasCasa', 'meuEstoqueCasa', 'nrskContasCasa', 'nrskConfig'].indexOf(String(chave)) >= 0) {
+                clearTimeout(window.__nrskAgendaTimeout);
+                window.__nrskAgendaTimeout = setTimeout(agendarAvisosNativos, 700);
+            }
+            return retorno;
+        };
+    } catch (e) {}
 })();

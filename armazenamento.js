@@ -5,13 +5,36 @@
     var nativoSet = Storage.prototype.setItem;
     var dbP = null;
     var timerCopia = null;
+    var inicioCarregamento = Date.now();
+    var exibirTelaInicial = true;
+    try {
+        if (window.name === 'norsk-sv-sessao-aberta' || sessionStorage.getItem('nrskSplashVisto') === '1') exibirTelaInicial = false;
+        else {
+            window.name = 'norsk-sv-sessao-aberta';
+            sessionStorage.setItem('nrskSplashVisto', '1');
+        }
+    } catch (e) {}
+    function finalizarCarregamento() {
+        if (!exibirTelaInicial) return;
+        var raiz = document.documentElement;
+        if (!raiz.classList.contains('nrsk-verificando-dados')) return;
+        var espera = Math.max(0, 720 - (Date.now() - inicioCarregamento));
+        setTimeout(function() {
+            raiz.classList.remove('nrsk-verificando-dados');
+            raiz.classList.add('nrsk-carregamento-saindo');
+            setTimeout(function() { raiz.classList.remove('nrsk-carregamento-saindo'); }, 260);
+        }, espera);
+    }
 
     // Evita que a pessoa edite dados enquanto a recuperação automática está em andamento.
     try {
+        if (exibirTelaInicial) {
         document.documentElement.classList.add('nrsk-verificando-dados');
         var telaRecuperacao = document.createElement('style');
-        telaRecuperacao.textContent = ':root.nrsk-verificando-dados{background:#1e2421}:root.nrsk-verificando-dados body{visibility:hidden}:root.nrsk-verificando-dados:before{content:"Verificando os dados locais…";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#1e2421;color:#fff;font:16px Arial,sans-serif}';
+        var logoCarregamento = /\/(estoque|mercado|financas|horta|tarefas|notas|contas)\//.test(location.pathname) ? '../assets/logo.png' : 'assets/logo.png';
+        telaRecuperacao.textContent = `:root.nrsk-verificando-dados,:root.nrsk-carregamento-saindo{background:#1e2421}:root.nrsk-verificando-dados body{visibility:hidden}:root.nrsk-verificando-dados:before,:root.nrsk-carregamento-saindo:before{content:"NORSK SV";position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding-top:40px;background-image:radial-gradient(ellipse at 50% 42%,rgba(74,120,98,.2),transparent 48%),url("${logoCarregamento}");background-repeat:no-repeat;background-size:auto,136px 136px;background-position:center,center calc(50% - 52px);color:#dce8e0;font:700 18px Arial,sans-serif;letter-spacing:3px;opacity:1;animation:nrsk-logo-flutua 3s ease-in-out infinite}:root.nrsk-verificando-dados:after,:root.nrsk-carregamento-saindo:after{content:"";position:fixed;z-index:2147483647;top:calc(50% + 54px);left:calc(50% - 12px);box-sizing:border-box;width:24px;height:24px;border:2px solid rgba(108,196,151,.2);border-top-color:#6cc497;border-right-color:#9cddb5;border-radius:50%;animation:nrsk-carregando .8s linear infinite;opacity:1}:root.nrsk-carregamento-saindo:before,:root.nrsk-carregamento-saindo:after{opacity:0;transition:opacity .24s ease}@keyframes nrsk-carregando{to{transform:rotate(360deg)}}@keyframes nrsk-logo-flutua{0%,100%{background-position:center,center calc(50% - 52px)}50%{background-position:center,center calc(50% - 57px)}}@media(prefers-reduced-motion:reduce){:root.nrsk-verificando-dados:before,:root.nrsk-verificando-dados:after,:root.nrsk-carregamento-saindo:before,:root.nrsk-carregamento-saindo:after{animation:none}:root.nrsk-carregamento-saindo:before,:root.nrsk-carregamento-saindo:after{transition:none}}`;
         document.head.appendChild(telaRecuperacao);
+        }
     } catch (e) {}
 
     function db() {
@@ -344,6 +367,6 @@
         }
         sessionStorage.removeItem('nrskRestaurou');
         CHAVES.forEach(function(k) { var v = localStorage.getItem(k); if (v !== null && valorValido(k, v)) guardar(k, v); });
-        fotografar().then(function() { document.documentElement.classList.remove('nrsk-verificando-dados'); });
-    }).catch(function() { document.documentElement.classList.remove('nrsk-verificando-dados'); });
+        fotografar().then(finalizarCarregamento);
+    }).catch(finalizarCarregamento);
 })();

@@ -1,0 +1,16 @@
+{
+  "appId": "br.com.norsksv.app",
+  "appName": "NORSK SV",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_norsk",
+      "iconColor": "#6cc497",
+      "sound": "notification_sound.mp3"
+    }
+  }
+}
