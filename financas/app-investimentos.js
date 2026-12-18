@@ -226,6 +226,85 @@ function atualizarPreviaReinvestDividendo() {
 
 function corResultadoInv(v) { return Number(v) >= 0 ? 'positivo' : 'negativo'; }
 
+function atualizarModoCadastroCarteira() {
+    const importando = fin.modoCadastroCarteiraInicial === true;
+    const posicoesIniciais = fin.ativos.filter(function(a) { return Number(a.posicaoInicial && a.posicaoInicial.quantidade) > 0; });
+    const podeEditar = posicoesIniciais.length > 0 && fin.operacoesInvestimento.length === 0;
+    const campos = $inv('camposPosicaoInicial');
+    const slot = $inv('initialPortfolioFormSlot'), placeholder = $inv('assetFormPlaceholder');
+    const entry = $inv('btnAbrirCadastroAtivo').closest('.finance-form-entry');
+    if (campos) campos.hidden = !importando;
+    $inv('btnModoCadastroCarteira').hidden = importando || podeEditar || fin.operacoesInvestimento.length > 0;
+    $inv('btnEditarConfigInvestimentos').hidden = importando || !podeEditar;
+    $inv('btnConcluirCadastroCarteira').hidden = !importando || posicoesIniciais.length === 0;
+    $inv('secaoOperacoesInv').hidden = importando;
+    if (importando) {
+        slot.hidden = false; slot.appendChild(entry); slot.appendChild(campos);
+    } else {
+        slot.hidden = true;
+        placeholder.parentNode.insertBefore(entry, placeholder.nextSibling);
+        entry.parentNode.insertBefore(campos, entry.nextSibling);
+    }
+    $inv('tituloCadastroCarteira').textContent = importando ? 'Configuração de investimentos em andamento' : 'Configurar investimentos atuais';
+    $inv('textoCadastroCarteira').textContent = importando
+        ? 'Adicione e revise cada ativo que já possui. As posições não criam operações e não alteram sua conta. Você pode voltar à Visão geral e continuar depois; a carteira só será atualizada quando finalizar.'
+        : fin.operacoesInvestimento.length > 0
+            ? 'A carteira já tem operações registradas. Para preservar os saldos e o histórico, a configuração inicial foi encerrada.'
+            : podeEditar
+            ? 'As posições atuais continuam disponíveis para edição enquanto você não registrar novas operações. O total exibido é calculado pela quantidade e cotação de cada ativo.'
+            : 'Cadastre os ativos e as quantidades que já possui. O valor total da carteira será calculado com as cotações informadas; nada será descontado da conta corrente.';
+    const status = $inv('statusCadastroCarteira');
+    status.hidden = !importando;
+    status.textContent = importando
+        ? posicoesIniciais.length + ' posição(ões) com quantidade cadastrada. ' + (posicoesIniciais.length ? 'Você pode continuar editando ou finalizar.' : 'Use “Adicionar posição existente” abaixo para cadastrar seus ativos.')
+        : '';
+    $inv('btnAbrirCadastroAtivo').textContent = importando ? '＋ Adicionar posição existente' : '＋ Cadastrar novo ativo';
+}
+
+function atualizarMoedaPosicaoInicial() {
+    const moeda = $inv('ativoMoeda').value || 'BRL';
+    const campos = $inv('camposPosicaoInicial').querySelectorAll('.field-wrap .field-label');
+    campos[1].textContent = 'Preço médio de compra por unidade (' + moeda + ')';
+    campos[2].textContent = 'Cotação atual por unidade (' + moeda + ')';
+    campos[3].parentElement.style.display = moeda === 'BRL' ? 'none' : '';
+    if (moeda === 'BRL') $inv('ativoCambioInicial').value = '1';
+}
+$inv('ativoMoeda').addEventListener('change', atualizarMoedaPosicaoInicial);
+
+$inv('btnModoCadastroCarteira').addEventListener('click', function() {
+    iniciarConfiguracaoInvestimentos();
+});
+$inv('btnEditarConfigInvestimentos').addEventListener('click', iniciarConfiguracaoInvestimentos);
+$inv('btnVoltarVisaoGeral').addEventListener('click', function() { abrirAba('geral'); });
+
+function iniciarConfiguracaoInvestimentos() {
+    if (fin.operacoesInvestimento.length) return alert('Há operações financeiras registradas na carteira. Não é seguro reabrir o ponto de partida porque isso poderia alterar cálculos e histórico já usados.');
+    fin.modoCadastroCarteiraInicial = true;
+    try { salvarFin(); } catch (err) { fin.modoCadastroCarteiraInicial = false; return alert('Não foi possível abrir a configuração de investimentos.'); }
+    atualizarModoCadastroCarteira(); renderTudo();
+    alternarFormularioInvestimentos('ativo', true);
+    document.getElementById('cadastroCarteiraInicial').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+$inv('btnConcluirCadastroCarteira').addEventListener('click', function() {
+    const qtd = fin.ativos.filter(function(a) { return Number(a.posicaoInicial && a.posicaoInicial.quantidade) > 0; }).length;
+    if (qtd === 0) return alert('Adicione pelo menos uma posição com quantidade antes de finalizar.');
+    const ajusteAnterior = Number(fin.investimentos) > 0 ? ' O valor genérico de investimentos que estava salvo (' + dinheiro(fin.investimentos) + ') será zerado para não duplicar as posições detalhadas.' : '';
+    if (!confirm('Concluir o cadastro com ' + qtd + ' posição(ões)? A carteira passará a mostrar a soma das cotações atuais cadastradas. O saldo da conta corrente e o histórico não serão alterados.' + ajusteAnterior + ' Compras, vendas e proventos que você lançar daqui em diante serão vinculados ao caixa.')) return;
+    const anterior = { modo: fin.modoCadastroCarteiraInicial, investimentos: fin.investimentos };
+    fin.modoCadastroCarteiraInicial = false;
+    fin.investimentos = 0;
+    try { salvarFin(); }
+    catch (err) {
+        fin.modoCadastroCarteiraInicial = anterior.modo; fin.investimentos = anterior.investimentos;
+        return alert('Não foi possível concluir. O cadastro e os valores anteriores foram mantidos.');
+    }
+    atualizarModoCadastroCarteira(); renderTudo();
+    $inv('statusCadastroCarteira').textContent = 'Cadastro inicial concluído. A carteira foi somada sem alterar o caixa nem criar histórico.';
+    $inv('statusCadastroCarteira').hidden = false;
+});
+atualizarModoCadastroCarteira(); atualizarMoedaPosicaoInicial();
+
 function renderAlocacaoInv() {
     const c = $inv('invAlocacao'), grupos = {};
     fin.ativos.forEach(function(a) {
@@ -258,6 +337,8 @@ function renderAtivosInv() {
         card.className = 'asset-card';
         const identificacao = (a.ticker ? '<strong class="asset-ticker">' + esc(a.ticker) + '</strong>' : '') + '<h3>' + esc(a.nome) + '</h3>';
         const cotacao = a.moeda === 'BRL' ? formatarMoedaInv(a.cotacaoAtual, 'BRL') : formatarMoedaInv(a.cotacaoAtual, a.moeda) + ' × R$ ' + formatarQuantidadeInv(a.cambioAtual);
+        const temOperacoesAtivo = fin.operacoesInvestimento.some(function(o) { return o.ativoId === a.id; });
+        const acaoEditarInicial = fin.modoCadastroCarteiraInicial && !temOperacoesAtivo ? '<button type="button" class="btn-small" onclick="editarPosicaoInicial(' + a.id + ')">Editar valores</button>' : '';
         const valorNaMoedaAtivo = p.quantidade * Number(a.cotacaoAtual || 0);
         const valorMoedaAtivo = a.moeda !== 'BRL' ? '<div><small>Valor atual em ' + esc(a.moeda) + '</small><strong>' + esc(formatarMoedaInv(valorNaMoedaAtivo, a.moeda)) + '</strong></div>' : '';
         const atualizado = a.atualizadoEm ? 'Atualizado em ' + esc(a.atualizadoEm.split('-').reverse().join('/')) : 'Cotação ainda não informada';
@@ -265,8 +346,8 @@ function renderAtivosInv() {
         card.innerHTML = '<div class="asset-main"><div class="asset-heading"><div>' + identificacao + '</div><span class="asset-type">' + esc(ROTULOS_ATIVOS[a.tipo] || 'Outro') + ' · ' + esc(a.moeda) + '</span></div>' + termosRendaFixa +
             '<div class="asset-metrics"><div><small>Quantidade</small><strong>' + formatarQuantidadeInv(p.quantidade) + '</strong></div><div><small>Valor atual em R$</small><strong>' + esc(dinheiro(p.valorAtual)) + '</strong></div>' + valorMoedaAtivo +
             '<div><small>Custo médio / unidade</small><strong>' + esc(dinheiro(p.custoMedio)) + '</strong></div><div><small>Resultado aberto</small><strong class="' + corResultadoInv(p.resultadoNaoRealizado) + '">' + esc(dinheiro(p.resultadoNaoRealizado)) + '</strong></div></div>' +
-            '<div class="asset-footer"><span>' + esc(cotacao) + ' <small>· ' + atualizado + '</small></span><div><button type="button" class="btn-small" onclick="atualizarCotacaoAtivo(' + a.id + ')">Atualizar cotação</button>' +
-            (fin.operacoesInvestimento.some(function(o) { return o.ativoId === a.id; }) ? '' : '<button type="button" class="btn-small btn-delete-asset" onclick="removerAtivoInv(' + a.id + ')">Excluir</button>') + '</div></div>' +
+            '<div class="asset-footer"><span>' + esc(cotacao) + ' <small>· ' + atualizado + '</small></span><div>' + acaoEditarInicial + '<button type="button" class="btn-small" onclick="atualizarCotacaoAtivo(' + a.id + ')">Atualizar cotação</button>' +
+            (temOperacoesAtivo ? '' : '<button type="button" class="btn-small btn-delete-asset" onclick="removerAtivoInv(' + a.id + ')">Excluir</button>') + '</div></div>' +
             (p.inconsistente ? '<p class="inline-error">As operações deste ativo não fecham: confira a ordem das compras e vendas.</p>' : '') + '</div>';
         c.appendChild(card);
     });
@@ -338,6 +419,18 @@ $inv('formAtivo').addEventListener('submit', function(e) {
     const moeda = $inv('ativoMoeda').value;
     const tipo = $inv('ativoTipo').value;
     const ativo = { id: novoId(), nome: nome, ticker: ticker, tipo: tipo, moeda: moeda, cotacaoAtual: 0, cambioAtual: 1, atualizadoEm: '' };
+    const importando = fin.modoCadastroCarteiraInicial === true;
+    if (importando) {
+        const quantidade = Number($inv('ativoQuantidadeInicial').value || 0);
+        const custoMedio = Number($inv('ativoCustoMedioInicial').value || 0);
+        const cotacao = Number($inv('ativoCotacaoInicial').value || 0);
+        const cambioInicial = moeda === 'BRL' ? 1 : Number($inv('ativoCambioInicial').value);
+        if (!isFinite(quantidade) || quantidade < 0 || !isFinite(custoMedio) || custoMedio < 0 || !isFinite(cotacao) || cotacao < 0 || !(cambioInicial > 0) || !isFinite(cambioInicial))
+            return alert('Confira quantidade, preço médio, cotação e câmbio da posição.');
+        if (quantidade > 0 && (!(custoMedio > 0) || !(cotacao > 0))) return alert('Para cadastrar uma posição, informe a quantidade, o preço médio de compra e a cotação atual.');
+        ativo.cotacaoAtual = cotacao; ativo.cambioAtual = cambioInicial; ativo.atualizadoEm = quantidade > 0 ? hojeISO() : '';
+        ativo.posicaoInicial = { quantidade: quantidade, custoTotal: r2(quantidade * custoMedio * cambioInicial) };
+    }
     if (tipo === 'renda-fixa') {
         ativo.indexador = $inv('ativoIndexador').value;
         ativo.taxaAnual = $inv('ativoTaxa').value === '' ? 0 : Number($inv('ativoTaxa').value);
@@ -347,8 +440,8 @@ $inv('formAtivo').addEventListener('submit', function(e) {
     const snapshotAnterior = JSON.stringify(fin);
     fin.ativos.push(ativo);
     try { salvarFin(); } catch (err) { fin = JSON.parse(snapshotAnterior); return alert('Não foi possível salvar o ativo. Confira o espaço de armazenamento e tente novamente.'); }
-    e.target.reset(); $inv('ativoMoeda').value = 'BRL'; mostrarCamposRendaFixa(); renderTudo(); $inv('operacaoAtivo').value = String(ativo.id); mostrarCamposOperacao();
-    recolherFormularioInvestimentos('ativo', 'Ativo cadastrado e selecionado para uma nova operação.');
+    e.target.reset(); $inv('ativoMoeda').value = 'BRL'; $inv('ativoCambioInicial').value = '1'; atualizarMoedaPosicaoInicial(); mostrarCamposRendaFixa(); atualizarModoCadastroCarteira(); renderTudo(); $inv('operacaoAtivo').value = String(ativo.id); mostrarCamposOperacao();
+    recolherFormularioInvestimentos('ativo', importando ? 'Posição adicionada à carteira inicial. O caixa e o histórico não foram alterados.' : 'Ativo cadastrado e selecionado para uma nova operação.');
 });
 
 $inv('formOperacaoInv').addEventListener('submit', function(e) {
@@ -470,6 +563,37 @@ function atualizarCotacaoAtivo(id) {
         if (!isFinite(cambio) || cambio <= 0) return alert('Taxa de câmbio inválida.');
     }
     ativo.cotacaoAtual = r2(preco); ativo.cambioAtual = cambio; ativo.atualizadoEm = hojeISO(); salvarFin(); renderTudo();
+}
+
+function editarPosicaoInicial(id) {
+    if (!fin.modoCadastroCarteiraInicial) return;
+    const ativo = ativoPorId(id); if (!ativo || fin.operacoesInvestimento.some(function(o) { return o.ativoId === id; })) return;
+    const posicao = ativo.posicaoInicial || { quantidade: 0, custoTotal: 0 };
+    const quantidadeAtual = Number(posicao.quantidade) || 0;
+    const cambioAtual = ativo.moeda === 'BRL' ? 1 : Number(ativo.cambioAtual) || 1;
+    const precoMedioAtual = quantidadeAtual > 0 ? Number(posicao.custoTotal) / quantidadeAtual / cambioAtual : 0;
+    const quantidadeTxt = prompt('Quantidade atual de ' + (ativo.ticker || ativo.nome) + ':', String(quantidadeAtual));
+    if (quantidadeTxt === null) return;
+    const quantidade = Number(quantidadeTxt.replace(',', '.'));
+    const custoTxt = prompt('Preço médio de compra por unidade (' + ativo.moeda + '):', String(precoMedioAtual));
+    if (custoTxt === null) return;
+    const custoMedio = Number(custoTxt.replace(',', '.'));
+    const cotacaoTxt = prompt('Cotação atual por unidade (' + ativo.moeda + '):', String(ativo.cotacaoAtual || ''));
+    if (cotacaoTxt === null) return;
+    const cotacao = Number(cotacaoTxt.replace(',', '.'));
+    let cambio = 1;
+    if (ativo.moeda !== 'BRL') {
+        const cambioTxt = prompt('Câmbio atual: quantos reais valem 1 ' + ativo.moeda + '?', String(cambioAtual));
+        if (cambioTxt === null) return;
+        cambio = Number(cambioTxt.replace(',', '.'));
+    }
+    if (!isFinite(quantidade) || quantidade < 0 || !isFinite(custoMedio) || custoMedio < 0 || !isFinite(cotacao) || cotacao < 0 || !(cambio > 0) || !isFinite(cambio) || (quantidade > 0 && (!(custoMedio > 0) || !(cotacao > 0))))
+        return alert('Confira quantidade, preço médio, cotação e câmbio. Para uma posição aberta, o preço médio e a cotação precisam ser maiores que zero.');
+    const anterior = JSON.stringify(fin);
+    ativo.posicaoInicial = { quantidade: quantidade, custoTotal: r2(quantidade * custoMedio * cambio) };
+    ativo.cotacaoAtual = cotacao; ativo.cambioAtual = cambio; ativo.atualizadoEm = quantidade > 0 ? hojeISO() : '';
+    try { salvarFin(); } catch (err) { fin = JSON.parse(anterior); return alert('Não foi possível salvar. Os valores anteriores foram mantidos.'); }
+    atualizarModoCadastroCarteira(); renderTudo();
 }
 
 function removerAtivoInv(id) {

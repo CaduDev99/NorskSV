@@ -188,8 +188,19 @@ input:focus, select:focus {
     height: 22px;
     margin-top: 2px;
     accent-color: var(--primary);
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    border: 1px solid #8fa99a;
+    border-radius: 5px;
+    background: #fff;
     cursor: pointer;
 }
+.task-left input[type="checkbox"]::after { content:""; width:10px; height:6px; border:solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); transition:transform .12s ease; }
+.task-left input[type="checkbox"]:checked { border-color:#315b46; background:#315b46; }
+.task-left input[type="checkbox"]:checked::after { transform:rotate(-45deg) scale(1); }
 
 .task-info h3 {
     font-size: 1.05rem;

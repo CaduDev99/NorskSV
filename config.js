@@ -144,6 +144,67 @@
 :root[data-tema="claro"] .finance-tools .finance-tool-icon,
 :root[data-tema="claro"] .backup-actions .finance-tool-icon { stroke:#285b3b !important; }
 :root[data-tema="claro"] #nrsk-cfg-btn { background:#e6f0e9 !important; color:#214b32 !important; border-color:#91b59d !important; }
+:root[data-tema="claro"] .backup-actions button.finance-config-button,
+:root[data-tema="claro"] .backup-actions #btnConfigHome.finance-config-button { background:#f7faf8 !important; color:#20372a !important; border:1px solid #b9cfc1 !important; border-radius:10px !important; box-shadow:0 5px 15px rgba(30,70,45,.10) !important; }
+:root[data-tema="claro"] .backup-actions button.finance-config-button:hover,
+:root[data-tema="claro"] .backup-actions #btnConfigHome.finance-config-button:hover { background:#e5f0e9 !important; color:#173b27 !important; border-color:#6d9e7f !important; }
+:root[data-tema="claro"] .backup-actions button.finance-config-button .finance-tool-icon,
+:root[data-tema="claro"] #nrsk-cfg-btn .finance-tool-icon { width:20px; height:20px; stroke:#285b3b !important; }
+:root[data-tema="claro"] #nrsk-cfg-btn { display:grid; place-items:center; width:42px; height:42px; border-width:1px; border-radius:11px; background:#f7faf8 !important; color:#214b32 !important; border-color:#b9cfc1 !important; box-shadow:0 5px 15px rgba(30,70,45,.14) !important; }
+:root[data-tema="claro"] .initial-balance-toggle { background:linear-gradient(145deg,#f7faf8,#e7f0ea) !important; color:#20372a !important; border-color:#a9c3b2 !important; box-shadow:0 8px 22px rgba(30,70,45,.10) !important; }
+:root[data-tema="claro"] .initial-balance-toggle:hover { background:linear-gradient(145deg,#e5f0e9,#d9e9df) !important; border-color:#6d9e7f !important; color:#173b27 !important; }
+:root[data-tema="claro"] .fin-main .field-label { color:#20372a !important; }
+:root[data-tema="claro"] .fin-main .field-wrap small { color:#526258 !important; }
+:root[data-tema="claro"] .fin-main .btn-lancar { color:#20372a !important; background:linear-gradient(145deg,#f7faf8,#e5f0e9) !important; border:1px solid #a9c3b2 !important; box-shadow:0 6px 18px rgba(30,70,45,.08) !important; }
+:root[data-tema="claro"] .fin-main .btn-lancar:hover { color:#fff !important; background:#315b46 !important; border-color:#315b46 !important; }
+:root[data-tema="claro"] input[type="checkbox"] { appearance:none; -webkit-appearance:none; display:inline-grid; place-content:center; flex:none; border:1px solid #8fa99a; border-radius:5px; background:#fff; accent-color:#315b46; }
+:root[data-tema="claro"] input[type="checkbox"]::after { content:""; width:10px; height:6px; border:solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); transform-origin:center; transition:transform .12s ease; }
+:root[data-tema="claro"] input[type="checkbox"]:checked { border-color:#315b46; background:#315b46; }
+:root[data-tema="claro"] input[type="checkbox"]:checked::after { transform:rotate(-45deg) scale(1); }
+:root[data-tema="claro"] #aba-investimentos .panel-card,
+:root[data-tema="claro"] #aba-investimentos .summary-card,
+:root[data-tema="claro"] #aba-investimentos .asset-card,
+:root[data-tema="claro"] #aba-investimentos .initial-position-grid { color:#18231d !important; background:#fff !important; border-color:#c5d5cb !important; }
+:root[data-tema="claro"] #aba-investimentos .invest-summary-grid .featured-card { background:linear-gradient(145deg,#e8f2eb,#f8fbf9) !important; border-left-color:#3d785c !important; }
+:root[data-tema="claro"] #aba-investimentos .panel-card h2,
+:root[data-tema="claro"] #aba-investimentos .summary-card span,
+:root[data-tema="claro"] #aba-investimentos .summary-card strong,
+:root[data-tema="claro"] #aba-investimentos .summary-card small,
+:root[data-tema="claro"] #aba-investimentos .asset-card h3,
+:root[data-tema="claro"] #aba-investimentos .asset-metrics strong,
+:root[data-tema="claro"] #aba-investimentos .operation-description strong { color:#18231d !important; }
+:root[data-tema="claro"] #aba-investimentos .section-subtitle,
+:root[data-tema="claro"] #aba-investimentos .asset-metrics small,
+:root[data-tema="claro"] #aba-investimentos .field-wrap small,
+:root[data-tema="claro"] #aba-investimentos .asset-footer,
+:root[data-tema="claro"] #aba-investimentos .operation-description small,
+:root[data-tema="claro"] #aba-investimentos .allocation-row small { color:#526258 !important; }
+:root[data-tema="claro"] #aba-investimentos .asset-ticker { color:#285b3b !important; }
+:root[data-tema="claro"] #aba-investimentos .field-label { color:#20372a !important; }
+:root[data-tema="claro"] #aba-investimentos .asset-type { color:#34483c !important; background:#edf3ef !important; }
+:root[data-tema="claro"] #aba-investimentos .asset-terms span { color:#634812 !important; background:#f7efd9 !important; }
+:root[data-tema="claro"] #aba-investimentos .asset-footer,
+:root[data-tema="claro"] #aba-investimentos .operation-row { border-color:#d6e0da !important; }
+:root[data-tema="claro"] #aba-investimentos .allocation-track { background:#e7eee9 !important; }
+:root[data-tema="claro"] #aba-investimentos .finance-form-toggle,
+:root[data-tema="claro"] #aba-investimentos .btn-small { color:#20372a !important; background:#f7faf8 !important; border-color:#aec5b6 !important; }
+:root[data-tema="claro"] #aba-investimentos .finance-form-toggle:hover,
+:root[data-tema="claro"] #aba-investimentos .btn-small:hover { color:#173b27 !important; background:#e5f0e9 !important; border-color:#6d9e7f !important; }
+:root[data-tema="claro"] #aba-investimentos .market-status,
+:root[data-tema="claro"] #aba-investimentos .count-pill { color:#234d35 !important; background:#e7f0ea !important; border-color:#b7cdbf !important; }
+:root[data-tema="claro"] #aba-investimentos .finance-form-status { color:#244c35 !important; background:#edf5ef !important; border-color:#c0d8c7 !important; }
+:root[data-tema="claro"] #aba-investimentos .operation-result.positivo,
+:root[data-tema="claro"] #aba-investimentos .asset-metrics .positivo { color:#1b6b43 !important; }
+:root[data-tema="claro"] #aba-investimentos .operation-result.negativo,
+:root[data-tema="claro"] #aba-investimentos .asset-metrics .negativo { color:#b02a24 !important; }
+:root[data-tema="claro"] #aba-investimentos .operation-icon { color:#285b3b !important; background:#e7f0ea !important; }
+:root[data-tema="claro"] #aba-investimentos .operation-icon.venda { color:#704f13 !important; background:#f7efd9 !important; }
+:root[data-tema="claro"] .add-currency-card { color:#20372a !important; background:linear-gradient(145deg,#fff,#edf3ef) !important; border-color:#9bb9a5 !important; }
+:root[data-tema="claro"] .add-currency-card strong,
+:root[data-tema="claro"] .add-currency-card small { color:#20372a !important; }
+:root[data-tema="claro"] .add-currency-card .add-currency-icon { color:#1c613c !important; background:#e4f1e8 !important; border-color:#75a688 !important; box-shadow:0 2px 8px rgba(31,84,52,.12); }
+:root[data-tema="claro"] .btn-mais { color:#1c613c !important; background:#f8fbf9 !important; border-color:#83a991 !important; box-shadow:0 2px 7px rgba(31,84,52,.12); font-weight:800; }
+:root[data-tema="claro"] .btn-mais:hover { color:#fff !important; background:#315b46 !important; border-color:#315b46 !important; }
 :root[data-tema="claro"] .weather-current-card { color:#18231d !important; background:#fff !important; border-color:#cbd8d0 !important; box-shadow:0 8px 25px rgba(30,70,45,.08) !important; }
 :root[data-tema="claro"] .weather-current-temp strong { color:#163b28 !important; }
 :root[data-tema="claro"] .weather-current-temp span { color:#42664f !important; }
@@ -309,7 +370,14 @@
 
     // ---------- Painel de configurações ----------
     function montarPainel() {
-        var btn = document.createElement('button'); btn.id = 'nrsk-cfg-btn'; btn.type = 'button'; btn.title = 'Configurações'; btn.textContent = '⚙️';
+        var btn = document.createElement('button'); btn.id = 'nrsk-cfg-btn'; btn.type = 'button'; btn.title = 'Configurações'; btn.setAttribute('aria-label', 'Configurações');
+        var iconeCfgFlutuante = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        iconeCfgFlutuante.setAttribute('viewBox', '0 0 24 24'); iconeCfgFlutuante.setAttribute('class', 'finance-tool-icon'); iconeCfgFlutuante.setAttribute('aria-hidden', 'true');
+        [['line',{x1:'4',y1:'6',x2:'20',y2:'6'}],['line',{x1:'4',y1:'12',x2:'20',y2:'12'}],['line',{x1:'4',y1:'18',x2:'20',y2:'18'}],['circle',{cx:'9',cy:'6',r:'2'}],['circle',{cx:'15',cy:'12',r:'2'}],['circle',{cx:'11',cy:'18',r:'2'}]].forEach(function(item) {
+            var formaCfgFlutuante = document.createElementNS('http://www.w3.org/2000/svg', item[0]);
+            Object.keys(item[1]).forEach(function(k) { formaCfgFlutuante.setAttribute(k, item[1][k]); }); iconeCfgFlutuante.appendChild(formaCfgFlutuante);
+        });
+        btn.appendChild(iconeCfgFlutuante);
         var p = document.createElement('div'); p.id = 'nrsk-cfg';
         var bt = document.createElement('button'); bt.type = 'button';
         function rotuloTema() { bt.textContent = html.getAttribute('data-tema') === 'claro' ? '🌙 Mudar para tema escuro' : '☀️ Mudar para tema claro'; }
@@ -479,7 +547,7 @@
             ['2. Modo Mercado', ['No mercado, toque em ✅ Peguei e informe a marca, a quantidade e o preço de cada item. O total aparece no rodapé.', 'Pegou algo que não estava na lista? Use “Pegou algo fora da lista?” e “Adicionar ao Carrinho”.']],
             ['Finalizar a compra', ['Toque em “✅ Finalizar Compra”, digite o valor cobrado no caixa e confira a diferença. “📄 Gerar PDF” e “⬇️ Salvar Backup” guardam o comprovante.', 'Com “📦 Enviar Itens Pegos para o Estoque”, os itens entram como lote novo (somando se já existirem; kg↔g e L↔ml são convertidos).', 'A compra também vira um gasto em Finanças e é descontada da conta corrente.', 'Itens já enviados não são enviados de novo.']]]],
         financas: ['Como usar as Finanças', [
-            ['Seus valores', ['Use “Definir saldos iniciais” para cadastrar, separadamente e sem transações, o saldo atual da conta corrente e o total de investimentos já existentes sem detalhamento. Não inclua ativos que já estejam cadastrados individualmente, para evitar duplicar o patrimônio.', 'Compras e vendas posteriores da carteira ficam ligadas ao caixa. Cotações e câmbio são manuais. Moedas estrangeiras ficam separadas e não são convertidas automaticamente para reais.']],
+            ['Seus valores atuais', ['Em Visão geral, abra “Configurar finanças” para informar separadamente a conta corrente, o dólar, o euro e outras moedas cadastradas. Salvar esses valores define o ponto de partida de hoje, sem criar histórico. Contas pendentes vêm das contas da casa; o valor da carteira é calculado pelos ativos e reservas.', 'Em Investimentos, abra “Configurar investimentos” para registrar cada posição atual com tipo, quantidade, preço médio, cotação e câmbio. Nada é descontado da conta nem lançado como compra. Confira os ativos e finalize para atualizar a carteira da visão geral. Você pode editar a configuração antes de registrar novas operações.', 'Depois de finalizar, as compras, vendas e os proventos novos passam a atualizar o caixa e o histórico. Cotações e câmbio são manuais; moedas estrangeiras permanecem separadas e não são convertidas automaticamente para reais.']],
             ['Resumo do mês', ['Entradas, saídas e o valor previsto na conta corrente no fim do mês. Compras e vendas de investimentos aparecem como transferências, sem inflar receitas ou gastos; o lucro/prejuízo realizado é mostrado à parte.']],
             ['Lançar ou cadastrar', ['Gasto: desconta da conta corrente. Entrada: soma, e você informa a forma (Pix, transferência, dividendos…).', 'A receber: agende um valor e marque como recebido quando cair. Assinatura: cobrança mensal. Salário também é configurado aqui. Caixinhas e reservas ficam em Investimentos.', 'No celular, deslize para alternar entre Visão geral e Investimentos. 🧹 Limpar dados apaga só o que você marcar.']],
             ['Histórico', ['Mostra entradas, saídas e transferências. As operações de investimento podem ser removidas na lista de operações, com reversão da movimentação correspondente no saldo.']],
@@ -570,7 +638,9 @@
     function montarRodape() {
         var f = document.createElement('footer'); f.className = 'nrsk-footer';
         var a = document.createElement('p'); a.textContent = '© ' + new Date().getFullYear() + ' ' + MARCA.nome + MARCA.simbolo + ' — Central de Gestão e Armazenamento. Todos os direitos reservados.';
-        f.appendChild(a); document.body.appendChild(f);
+        f.appendChild(a);
+        var destino = document.querySelector('.fin-main') || document.body;
+        destino.appendChild(f);
     }
 
     function mostrarAvisosRecuperacao() {

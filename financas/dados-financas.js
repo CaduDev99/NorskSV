@@ -1,6 +1,6 @@
 const CHAVE_FIN = 'nrskFinancas';
 
-function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
+function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, modoCadastroCarteiraInicial: false, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
 
 const TIPOS_ATIVO = ['acao', 'fii', 'etf', 'fundo', 'renda-fixa', 'cripto', 'internacional', 'outro'];
 const TIPOS_OPERACAO_INV = ['compra', 'venda', 'provento'];
@@ -10,6 +10,7 @@ function ativoInvestimentoValido(a) {
         TIPOS_ATIVO.indexOf(a.tipo) >= 0 && typeof (a.ticker || '') === 'string' && /^[A-Z]{3}$/.test(a.moeda || 'BRL') &&
         isFinite(Number(a.cotacaoAtual)) && Number(a.cotacaoAtual) >= 0 &&
         isFinite(Number(a.cambioAtual)) && Number(a.cambioAtual) > 0 &&
+        (a.posicaoInicial === undefined || (!!a.posicaoInicial && isFinite(Number(a.posicaoInicial.quantidade)) && Number(a.posicaoInicial.quantidade) >= 0 && isFinite(Number(a.posicaoInicial.custoTotal)) && Number(a.posicaoInicial.custoTotal) >= 0)) &&
         (a.atualizadoEm === undefined || !a.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(a.atualizadoEm)) &&
         (a.indexador === undefined || (typeof a.indexador === 'string' && a.indexador.length <= 40)) &&
         (a.taxaAnual === undefined || (isFinite(Number(a.taxaAnual)) && Number(a.taxaAnual) >= 0)) &&
@@ -33,7 +34,7 @@ function operacaoInvestimentoValida(o) {
 
 function operacoesCarteiraValidas(ativos, operacoes) {
     return ativos.every(function(a) {
-        let quantidade = 0;
+        let quantidade = Number(a.posicaoInicial && a.posicaoInicial.quantidade) || 0;
         const lista = operacoes.filter(function(o) { return o.ativoId === a.id; }).slice()
             .sort(function(x, y) { return String(x.data).localeCompare(String(y.data)) || x.id - y.id; });
         for (let i = 0; i < lista.length; i++) {
@@ -52,6 +53,7 @@ function estruturaFinValida(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
     try { nrskValidarObjetoBackup(d); } catch (e) { return false; }
     if (!['saldo', 'investimentos'].every(function(k) { return d[k] === undefined || isFinite(Number(d[k])); })) return false;
+    if (d.modoCadastroCarteiraInicial !== undefined && typeof d.modoCadastroCarteiraInicial !== 'boolean') return false;
     if (d.moedas !== undefined && (!d.moedas || typeof d.moedas !== 'object' || Array.isArray(d.moedas) || !Object.keys(d.moedas).every(function(k) { return /^[A-Z]{3}$/.test(k) && isFinite(Number(d.moedas[k])) && Number(d.moedas[k]) >= 0; }))) return false;
     if (d.salario !== undefined && (!d.salario || typeof d.salario !== 'object' || Array.isArray(d.salario) ||
         (d.salario.valor !== undefined && (!isFinite(Number(d.salario.valor)) || Number(d.salario.valor) < 0)) ||
@@ -99,6 +101,7 @@ function lerFin() {
                 moedas: Object.assign({ USD: 0, EUR: 0 }, d.moedas && typeof d.moedas === 'object' ? d.moedas : {}),
                 caixinhas: Array.isArray(d.caixinhas) ? d.caixinhas : [],
                 investimentos: Number(d.investimentos) || 0,
+                modoCadastroCarteiraInicial: d.modoCadastroCarteiraInicial === true,
                 ativos: Array.isArray(d.ativos) ? d.ativos : [],
                 operacoesInvestimento: Array.isArray(d.operacoesInvestimento) ? d.operacoesInvestimento : [],
                 salario: Object.assign(p.salario, d.salario || {}),
@@ -124,7 +127,8 @@ function soma(lista, f) { return lista.reduce(function(s, x) { return s + (Numbe
 function lerContasCasa() { try { const raw = localStorage.getItem('nrskContasCasa'); return raw === null ? [] : validarBackupContas(JSON.parse(raw)); } catch (e) { nrskSinalizarFalhaModulo('nrskContasCasa'); return []; } }
 function totalCaixinhas() { return r2(soma(fin.caixinhas, function(c) { return c.valor; })); }
 function calcularPosicaoAtivo(ativo, operacoes) {
-    let quantidade = 0, custoTotal = 0, realizado = 0, inconsistente = false;
+    let quantidade = Number(ativo.posicaoInicial && ativo.posicaoInicial.quantidade) || 0;
+    let custoTotal = Number(ativo.posicaoInicial && ativo.posicaoInicial.custoTotal) || 0, realizado = 0, inconsistente = false;
     const ops = (operacoes || fin.operacoesInvestimento).filter(function(o) { return o.ativoId === ativo.id; })
         .slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; });
     ops.forEach(function(o) {
@@ -159,7 +163,10 @@ function calcularResultadoVenda(operacao) {
 function totalAtivosInvestidos() {
     return r2(fin.ativos.reduce(function(total, ativo) { return total + calcularPosicaoAtivo(ativo).valorAtual; }, 0));
 }
-function totalCarteiraInvestimentos() { return r2(Number(fin.investimentos || 0) + totalCaixinhas() + totalAtivosInvestidos()); }
+function totalCarteiraInvestimentos() {
+    const ativosConfirmados = fin.modoCadastroCarteiraInicial ? 0 : totalAtivosInvestidos();
+    return r2(Number(fin.investimentos || 0) + totalCaixinhas() + ativosConfirmados);
+}
 function resultadoInvestimentos(chave) {
     return r2(fin.operacoesInvestimento.filter(function(o) {
         return (o.tipo === 'venda' || o.tipo === 'provento') && String(o.data).slice(0, 7) === chave;
