@@ -34,20 +34,6 @@
     </div>
 
     <div id="aba-geral">
-    <div class="initial-balance-actions"><button type="button" id="btnAbrirSaldosIniciais" class="initial-balance-toggle" aria-expanded="false" aria-controls="painelSaldosIniciais">⚙ Configurar finanças</button></div>
-    <section id="painelSaldosIniciais" class="form-card initial-balance-panel" hidden>
-        <div class="section-heading"><div><span class="eyebrow">PONTO DE PARTIDA</span><h2 class="sec-title">Valores que você já tem hoje</h2></div></div>
-        <p class="sec-nota">Informe cada saldo atual separadamente. Esses valores iniciam o controle a partir de hoje, sem criar receitas, gastos ou histórico anterior. Contas pendentes e carteira de investimentos são calculadas a partir dos respectivos cadastros.</p>
-        <form id="formSaldosIniciais" class="form-grid fin-3">
-            <label class="field-wrap"><span class="field-label">Conta corrente (R$)</span><input type="number" id="saldoInicialConta" min="0" step="0.01" required></label>
-            <label class="field-wrap"><span class="field-label">Dólar (USD)</span><input type="number" id="saldoInicialUSD" min="0" step="0.01" required></label>
-            <label class="field-wrap"><span class="field-label">Euro (EUR)</span><input type="number" id="saldoInicialEUR" min="0" step="0.01" required></label>
-            <div id="saldoInicialMoedasExtras" class="initial-extra-currencies"></div>
-            <button type="submit" class="btn-add initial-finance-save">Salvar valores atuais</button>
-        </form>
-        <p id="statusSaldosIniciais" class="finance-form-status" role="status"></p>
-        <button type="button" id="btnIrCadastroCarteira" class="finance-form-toggle initial-balance-link">Configurar investimentos atuais →</button>
-    </section>
     <div class="finance-view-heading">
         <div><span class="eyebrow">CONTROLE DO DIA A DIA</span><h2>Seu panorama financeiro</h2><p class="section-subtitle">Saldo, movimentações e contas da casa em um só lugar.</p></div>
     </div>
@@ -212,19 +198,7 @@
     </div>
 
     <section id="aba-investimentos" style="display:none">
-        <div class="dashboard-intro"><div><span class="eyebrow">PATRIMÔNIO E CARTEIRA</span><h2>Acompanhe seus investimentos</h2><p class="section-subtitle">Cadastre sua carteira atual sem mexer no saldo. Ao concluir, compras, vendas e proventos novos passam a atualizar também as Finanças.</p></div><div class="view-actions"><span class="market-status"><i></i> Cotações manuais</span></div></div>
-
-        <section id="cadastroCarteiraInicial" class="panel-card initial-portfolio-card">
-            <div><span class="eyebrow">CONFIGURAÇÃO INICIAL</span><h2 id="tituloCadastroCarteira">Configurar investimentos atuais</h2><p id="textoCadastroCarteira" class="section-subtitle">Cadastre os ativos e as quantidades que já possui. O valor total da carteira será calculado com as cotações informadas; nada será descontado da conta corrente.</p></div>
-            <div class="initial-portfolio-actions">
-                <button type="button" id="btnModoCadastroCarteira" class="finance-form-toggle">＋ Configurar investimentos</button>
-                <button type="button" id="btnEditarConfigInvestimentos" class="finance-form-toggle" hidden>✎ Editar configuração</button>
-                <button type="button" id="btnConcluirCadastroCarteira" class="btn-add" hidden>Finalizar configuração</button>
-                <button type="button" id="btnVoltarVisaoGeral" class="finance-form-toggle">← Voltar para visão geral</button>
-            </div>
-            <p id="statusCadastroCarteira" class="finance-form-status" role="status" aria-live="polite" hidden></p>
-            <div id="initialPortfolioFormSlot" class="initial-portfolio-form-slot" hidden></div>
-        </section>
+        <div class="dashboard-intro"><div><span class="eyebrow">PATRIMÔNIO E CARTEIRA</span><h2>Acompanhe seus investimentos</h2><p class="section-subtitle">Cadastre ativos e acompanhe compras, vendas, proventos, cotações e reservas.</p></div><div class="view-actions"><span class="market-status"><i></i> Cotações manuais</span></div></div>
 
         <div class="invest-summary-grid">
             <article class="summary-card featured-card"><span>Valor atual da carteira</span><strong id="invValorAtual">R$ 0,00</strong><small id="invQtdAtivos">Nenhum ativo cadastrado</small></article>
@@ -239,7 +213,6 @@
 
         <section class="panel-card form-panel form-accordion"><div class="panel-title"><div><span class="eyebrow">CARTEIRA</span><h2>Cadastrar ativo</h2></div></div>
             <p id="statusCadastroAtivo" class="finance-form-status" role="status" aria-live="polite" hidden></p>
-            <div id="assetFormPlaceholder"></div>
             <div class="finance-form-entry">
                 <button type="button" id="btnAbrirCadastroAtivo" class="finance-form-toggle" aria-controls="camposCadastroAtivo" aria-expanded="false">＋ Cadastrar novo ativo</button>
             </div>
@@ -249,13 +222,6 @@
                 <input type="text" id="ativoTicker" placeholder="Código (ex.: PETR4, AAPL)" maxlength="20">
                 <select id="ativoTipo"><option value="acao">Ação</option><option value="fii">Fundo imobiliário (FII)</option><option value="etf">ETF</option><option value="fundo">Fundo de investimento</option><option value="renda-fixa">Renda fixa</option><option value="cripto">Criptoativo</option><option value="internacional">Outro ativo internacional</option><option value="outro">Outro</option></select>
                 <select id="ativoMoeda"><option value="BRL">Real (BRL)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option><option value="GBP">Libra (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option></select>
-                <div id="camposPosicaoInicial" class="initial-position-grid" hidden>
-                    <label class="field-wrap"><span class="field-label">Quantidade que já possui</span><input type="number" id="ativoQuantidadeInicial" min="0" step="any" placeholder="Ex.: 10"></label>
-                    <label class="field-wrap"><span class="field-label">Preço médio de compra por unidade</span><input type="number" id="ativoCustoMedioInicial" min="0" step="any" placeholder="Opcional"></label>
-                    <label class="field-wrap"><span class="field-label">Cotação atual por unidade</span><input type="number" id="ativoCotacaoInicial" min="0" step="any" placeholder="Ex.: 32,50"></label>
-                    <label class="field-wrap"><span class="field-label">Câmbio atual para reais</span><input type="number" id="ativoCambioInicial" min="0.000001" step="any" value="1"></label>
-                    <small>Estes valores só montam sua posição atual. Não registram compra nem alteram sua conta corrente.</small>
-                </div>
                 <div id="camposRendaFixa" class="rf-fields" style="display:none"><select id="ativoIndexador"><option value="">Indexador (opcional)</option><option>Prefixado</option><option>CDI</option><option>IPCA</option><option>Selic</option><option>TR</option><option>Poupança</option><option>Outro</option></select><input type="number" id="ativoTaxa" placeholder="Taxa anual (%)" min="0" step="0.0001"><input type="date" id="ativoVencimento" aria-label="Vencimento da renda fixa"></div>
                 <button type="submit" class="btn-add">＋ Adicionar ativo</button>
             </form>

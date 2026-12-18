@@ -1,54 +1,5 @@
 const $ = function(id) { return document.getElementById(id); };
 
-const btnSaldosIniciais = $('btnAbrirSaldosIniciais');
-const painelSaldosIniciais = $('painelSaldosIniciais');
-btnSaldosIniciais.addEventListener('click', function() {
-    const abrir = painelSaldosIniciais.hidden;
-    painelSaldosIniciais.hidden = !abrir;
-    btnSaldosIniciais.setAttribute('aria-expanded', String(abrir));
-    $('saldoInicialConta').value = Number(fin.saldo || 0).toFixed(2);
-    $('saldoInicialUSD').value = Number(fin.moedas.USD || 0).toFixed(2);
-    $('saldoInicialEUR').value = Number(fin.moedas.EUR || 0).toFixed(2);
-    const extras = $('saldoInicialMoedasExtras'); extras.innerHTML = '';
-    Object.keys(fin.moedas).filter(function(cod) { return cod !== 'USD' && cod !== 'EUR' && /^[A-Z]{3}$/.test(cod); }).sort().forEach(function(cod) {
-        const label = document.createElement('label'); label.className = 'field-wrap';
-        const titulo = document.createElement('span'); titulo.className = 'field-label'; titulo.textContent = (NOMES_MOEDA[cod] || cod) + ' (' + cod + ')';
-        const campo = document.createElement('input'); campo.type = 'number'; campo.min = '0'; campo.step = '0.01'; campo.value = Number(fin.moedas[cod] || 0).toFixed(2); campo.dataset.moedaInicial = cod;
-        label.appendChild(titulo); label.appendChild(campo); extras.appendChild(label);
-    });
-    if (abrir) painelSaldosIniciais.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-});
-$('btnIrCadastroCarteira').addEventListener('click', function() {
-    painelSaldosIniciais.hidden = true;
-    btnSaldosIniciais.setAttribute('aria-expanded', 'false');
-    abrirAba('investimentos');
-    setTimeout(function() {
-        $('cadastroCarteiraInicial').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (!fin.modoCadastroCarteiraInicial) iniciarConfiguracaoInvestimentos();
-    }, 80);
-});
-$('formSaldosIniciais').addEventListener('submit', function(event) {
-    event.preventDefault();
-    const conta = Number($('saldoInicialConta').value);
-    const usd = Number($('saldoInicialUSD').value), eur = Number($('saldoInicialEUR').value);
-    const moedasExtras = Array.prototype.map.call($('saldoInicialMoedasExtras').querySelectorAll('[data-moeda-inicial]'), function(campo) { return [campo.dataset.moedaInicial, Number(campo.value)]; });
-    if (![conta, usd, eur].every(function(valor) { return isFinite(valor) && valor >= 0; }) || moedasExtras.some(function(item) { return !isFinite(item[1]) || item[1] < 0; })) {
-        $('statusSaldosIniciais').textContent = 'Confira cada valor: todos devem ser iguais ou maiores que zero.';
-        return;
-    }
-    const anterior = { saldo: fin.saldo, moedas: Object.assign({}, fin.moedas) };
-    fin.saldo = r2(conta); fin.moedas.USD = r2(usd); fin.moedas.EUR = r2(eur);
-    moedasExtras.forEach(function(item) { fin.moedas[item[0]] = r2(item[1]); });
-    try { salvarFin(); }
-    catch (err) {
-        fin.saldo = anterior.saldo; fin.moedas = anterior.moedas;
-        $('statusSaldosIniciais').textContent = 'Não foi possível salvar. Os valores anteriores foram mantidos.';
-        return;
-    }
-    renderTudo();
-    $('statusSaldosIniciais').textContent = 'Conta corrente e saldos em moedas estrangeiras salvos como ponto de partida. Nenhuma transação foi criada.';
-});
-
 // Botão ＋ dos cartões (conta corrente / investimentos): mostra ou esconde o campo de valor
 function fecharEdicao(idBox) {
     const box = $(idBox); if (!box) return; box.style.display = 'none';
@@ -66,7 +17,7 @@ function renderResumo() {
     const p = previsaoAtual();
     $('resSaldo').textContent = dinheiro(p.saldo);
     $('resInvest').textContent = dinheiro(totalCarteiraInvestimentos());
-    $('legendaResInvest').textContent = fin.modoCadastroCarteiraInicial ? 'Cadastro em andamento · concluir em Investimentos' : 'Ver carteira →';
+    $('legendaResInvest').textContent = 'Ver carteira →';
     $('resPatrimonio').textContent = dinheiro(patrimonio());
     $('resEntradas').textContent = dinheiro(p.entradas);
     $('resSaidas').textContent = dinheiro(p.saidas);
@@ -449,11 +400,6 @@ function alternarFormularioInvestimentos(tipo, abrir) {
         ? '− Fechar ' + (ativo ? 'cadastro de ativo' : 'registro de operação')
         : '＋ ' + (ativo ? 'Cadastrar novo ativo' : 'Registrar nova operação');
     if (mostrar) { status.hidden = true; status.textContent = ''; }
-}
-function recolherFormularioInvestimentos(tipo, mensagem) {
-    alternarFormularioInvestimentos(tipo, false);
-    const status = $(tipo === 'ativo' ? 'statusCadastroAtivo' : 'statusOperacaoInv');
-    if (mensagem) { status.textContent = mensagem; status.hidden = false; }
 }
 $('btnAbrirCadastroAtivo').addEventListener('click', function() { alternarFormularioInvestimentos('ativo'); });
 $('btnAbrirOperacaoInv').addEventListener('click', function() { alternarFormularioInvestimentos('operacao'); });

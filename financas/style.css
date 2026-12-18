@@ -283,12 +283,6 @@ input:focus, select:focus {
 .saldo-edit input { flex: 1; min-width: 0; }
 
 .fin-tabs { display: flex; gap: 8px; margin: 4px 0 16px; }
-.initial-balance-actions { display:flex; justify-content:center; margin:8px 0 18px; }
-.initial-balance-toggle { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-width:min(390px,100%); min-height:50px; padding:12px 22px; margin:0; border:1px solid rgba(108,196,151,.35); border-radius:12px; background:linear-gradient(145deg,#30463a,#26342c); color:#edf5ef; font:inherit; font-size:15px; font-weight:700; box-shadow:0 8px 22px rgba(0,0,0,.16); cursor:pointer; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
-.initial-balance-toggle:hover { transform:translateY(-2px); border-color:#6cc497; background:linear-gradient(145deg,#365442,#2b3e32); }
-.initial-balance-panel { margin:0 0 18px; }
-.initial-balance-panel[hidden] { display:none; }
-.initial-balance-link { width:100%; margin-top:10px; }
 .initial-finance-save { grid-column:1/-1; }
 .initial-extra-currencies { display:contents; }
 .initial-portfolio-card { display:grid; gap:12px; margin-bottom:18px; border-color:rgba(108,196,151,.25); background:linear-gradient(145deg,var(--surface-raised),var(--surface-soft)); }
@@ -339,8 +333,8 @@ input:focus, select:focus {
 body { max-width: none; padding: 0; background: var(--bg-color); }
 .fin-shell { min-height: 100vh; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
 .fin-sidebar { min-height: 100vh; padding: 24px 15px 18px; background: #181e1b; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
-.fin-brand { display: flex; align-items: center; gap: 10px; color: var(--text-main); text-decoration: none; font-size: 15px; letter-spacing: 1.6px; font-weight: 500; padding: 0 9px; }
-.fin-brand img { width: 36px; height: 36px; object-fit: contain; border-radius: 9px; }
+.fin-brand { display: flex; align-items: center; gap: 12px; color: var(--text-main); text-decoration: none; font-size: 17px; letter-spacing: 1.7px; font-weight: 600; padding: 0 9px; }
+.fin-brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; }
 .fin-brand strong { color: #80b39a; }
 .fin-nav-label, .eyebrow { color: #91a39a; font-size: 10px; font-weight: 700; letter-spacing: 1.35px; }
 .fin-nav-label { padding: 0 12px; margin-bottom: -20px; }
@@ -522,8 +516,8 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
     .fin-main { touch-action: pan-y; }
     .fin-shell { display: block; }
     .fin-sidebar { position: sticky; z-index: 20; top: 0; min-height: auto; height: auto; padding: 10px 14px 9px; border-right: 0; border-bottom: 1px solid var(--border); gap: 9px; }
-    .fin-brand { padding: 0 2px; font-size: 12px; }
-    .fin-brand img { width: 28px; height: 28px; }
+    .fin-brand { gap: 10px; padding: 0 2px; font-size: 14px; letter-spacing: 1.5px; }
+    .fin-brand img { width: 36px; height: 36px; }
     .fin-nav-label, .fin-sidebar-bottom { display: none; }
     .fin-nav { flex-direction: row; gap: 7px; }
     .fin-nav button { justify-content: center; min-height: 39px; padding: 0 10px; font-size: 12px; }
@@ -540,7 +534,6 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
     .finance-view-heading { align-items: flex-start; }
     .view-actions { align-items: flex-end; flex-direction: column-reverse; }
     .finance-help-button { white-space: nowrap; }
-    .initial-balance-toggle { width:100%; min-width:0; }
     .initial-position-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .account-history-heading { align-items: flex-start; flex-direction: column; }
     .btn-history-toggle { width: 100%; }
