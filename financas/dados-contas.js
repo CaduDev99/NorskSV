@@ -65,20 +65,20 @@ async function importarBackupContas(event, callback) {
     const anterior = listaContas;
     try {
         const dados = validarBackupContas(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
-        if (!confirm('Substituir as contas atuais pelas ' + dados.length + ' conta(s) deste backup?')) return;
+        if (!(await nrskConfirmar('Substituir as contas atuais pelas ' + dados.length + ' conta(s) deste backup?', { titulo: 'Restaurar contas', okTexto: 'Substituir', perigo: true }))) return;
         await nrskPrepararRestauracao(['nrskContasCasa']);
         listaContas = dados;
         try { salvarContas(); } catch (e) { listaContas = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
         callback();
-        alert('Contas restauradas com sucesso!');
-    } catch (err) { alert(err.message || 'Não foi possível restaurar as contas.'); }
+        nrskToast('Contas restauradas com sucesso!', 'sucesso');
+    } catch (err) { nrskToast(err.message || 'Não foi possível restaurar as contas.', 'erro'); }
     finally { event.target.value = ''; }
 }
 
 function gerarPdfContas(contasFiltradas) {
-    if (contasFiltradas.length === 0) return alert('Nenhuma conta para gerar PDF.');
+    if (contasFiltradas.length === 0) return nrskToast('Nenhuma conta para gerar PDF.', 'aviso');
     const janela = window.open('', '_blank');
-    if (!janela) return alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.');
+    if (!janela) return nrskToast('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.', 'erro');
     const total = contasFiltradas.reduce(function(s, c) { return s + c.valor; }, 0);
 
     const linhas = contasFiltradas.map(function(c) {

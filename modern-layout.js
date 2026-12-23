@@ -1,13 +1,23 @@
 (function() {
+    const ICONS = {
+        home: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M9.5 20v-5.5h5V20"></path></svg>',
+        estoque: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>',
+        mercado: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.8l2.2 11a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.95-1.56l1.35-6.54H6.1"></path></svg>',
+        tarefas: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><path d="m8.2 12.3 2.6 2.6 5.2-5.4"></path></svg>',
+        financas: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path><circle cx="17.2" cy="13" r=".7"></circle></svg>',
+        horta: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg>',
+        notas: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg>',
+        manual: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22Z"></path><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2Z"></path></svg>'
+    };
     const links = [
-        { label: 'Início', href: 'index.html', icon: '⌂' },
-        { label: 'Estoque', href: 'estoque/index.html', icon: '▤' },
-        { label: 'Mercado', href: 'mercado/index.html', icon: '🛒' },
-        { label: 'Tarefas', href: 'tarefas/index.html', icon: '✓' },
-        { label: 'Finanças', href: 'financas/index.html', icon: '▦' },
-        { label: 'Horta', href: 'horta/index.html', icon: '♧' },
-        { label: 'Notas', href: 'notas/index.html', icon: '▧' },
-        { label: 'Manual', href: 'manual/index.html', icon: '▤' }
+        { label: 'Início', href: 'index.html', icon: ICONS.home, bottom: true },
+        { label: 'Estoque', href: 'estoque/index.html', icon: ICONS.estoque, bottom: true },
+        { label: 'Mercado', href: 'mercado/index.html', icon: ICONS.mercado, bottom: true },
+        { label: 'Tarefas', href: 'tarefas/index.html', icon: ICONS.tarefas, bottom: true },
+        { label: 'Finanças', href: 'financas/index.html', icon: ICONS.financas, bottom: true },
+        { label: 'Horta', href: 'horta/index.html', icon: ICONS.horta },
+        { label: 'Notas', href: 'notas/index.html', icon: ICONS.notas },
+        { label: 'Manual', href: 'manual/index.html', icon: ICONS.manual }
     ];
     const current = location.pathname.replace(/\\/g, '/').replace(/^\//, '');
     const pathParts = current.split('/').filter(Boolean);
@@ -30,21 +40,38 @@
     const backdrop = document.createElement('button'); backdrop.type = 'button'; backdrop.className = 'fin-menu-backdrop'; backdrop.setAttribute('aria-label', 'Fechar menu'); sidebar.appendChild(backdrop);
     const nav = document.createElement('nav');
     nav.className = 'fin-nav'; nav.id = 'nrsk-main-nav'; nav.setAttribute('aria-label', 'Páginas');
+    const bottomNav = document.createElement('nav');
+    bottomNav.className = 'nrsk-bottom-nav';
+    bottomNav.setAttribute('aria-label', 'Atalhos principais');
     links.forEach(function(item, i) {
-        const a = document.createElement('a');
-        a.href = (rootPath ? '' : '../') + item.href;
-        a.className = 'fin-nav-link';
+        const href = (rootPath ? '' : '../') + item.href;
         const active = rootPath ? i === 0 : current.indexOf(item.href) !== -1;
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'fin-nav-link';
         if (active) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
         const icon = document.createElement('span');
-        icon.className = 'nav-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = item.icon;
+        icon.className = 'nav-icon'; icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = item.icon;
         a.appendChild(icon); a.appendChild(document.createTextNode(item.label)); nav.appendChild(a);
+        if (item.bottom) {
+            const ba = document.createElement('a');
+            ba.href = href;
+            ba.className = 'nrsk-bottom-link' + (active ? ' active' : '');
+            if (active) ba.setAttribute('aria-current', 'page');
+            const bi = document.createElement('span');
+            bi.className = 'nrsk-bottom-icon'; bi.setAttribute('aria-hidden', 'true'); bi.innerHTML = item.icon;
+            const bl = document.createElement('span');
+            bl.textContent = item.label;
+            ba.appendChild(bi); ba.appendChild(bl);
+            bottomNav.appendChild(ba);
+        }
     });
     sidebar.appendChild(nav);
     const foot = document.createElement('div');
     foot.className = 'fin-sidebar-bottom';
-    foot.innerHTML = '<span class="status-dot"></span> Dados salvos neste dispositivo';
+    foot.innerHTML = '<span class="status-dot"></span><div><span>Dados salvos neste dispositivo</span><small class="nrsk-backup-hint" style="display:block;margin-top:3px;opacity:.8"></small></div>';
     sidebar.appendChild(foot);
+    if (typeof nrskAtualizarBadgeBackup === 'function') nrskAtualizarBadgeBackup();
     function fecharMenu() {
         sidebar.classList.remove('menu-aberto');
         toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Abrir menu');
@@ -69,4 +96,5 @@
     });
     shell.appendChild(sidebar); shell.appendChild(main);
     document.body.appendChild(shell);
+    document.body.appendChild(bottomNav);
 })();

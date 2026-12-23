@@ -26,6 +26,7 @@
             </div>
         </div>
         <div class="backup-actions">
+            <button type="button" id="btnPrivacidadeHome" aria-pressed="false" title="Ocultar valores financeiros"><span>Ocultar valores</span></button>
             <button type="button" id="btnCompartilharBackup" title="Compartilhar o backup pelos aplicativos disponíveis">↗️ Compartilhar backup</button>
             <button type="button" id="btnRestaurarGeral" title="Carregar um backup geral do aplicativo">⬆️ Carregar backup</button>
             <input type="file" id="importGeralFile" style="display:none" accept=".json">
@@ -70,7 +71,7 @@
 
     <main class="dashboard-grid">
         <a href="estoque/index.html" class="module-card">
-            <div class="module-icon">📦</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
             <div class="module-info">
                 <h2>Controle de Estoque</h2>
                 <p>Gerencie itens de longo prazo, validades e quantidades armazenadas.</p>
@@ -79,7 +80,7 @@
         </a>
 
         <a href="mercado/index.html" class="module-card">
-            <div class="module-icon">🛒</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.8l2.2 11a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.95-1.56l1.35-6.54H6.1"></path></svg></div>
             <div class="module-info">
                 <h2>Lista de Mercado</h2>
                 <p>Monte sua lista, marque itens no carrinho e acompanhe o total gasto.</p>
@@ -88,7 +89,7 @@
         </a>
 
         <a href="tarefas/index.html" class="module-card">
-            <div class="module-icon">✅</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><path d="m8.2 12.3 2.6 2.6 5.2-5.4"></path></svg></div>
             <div class="module-info">
                 <h2>Tarefas & Agenda</h2>
                 <p>Organize compromissos, trabalho, casa e manutenções por prioridade.</p>
@@ -96,7 +97,7 @@
             </div>
         </a>
         <a href="financas/index.html" class="module-card">
-            <div class="module-icon">💰</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path><circle cx="17.2" cy="13" r=".7"></circle></svg></div>
             <div class="module-info">
                 <h2>Finanças</h2>
                 <p>Contas da casa, salário, valores a receber, assinaturas, caixinhas, investimentos e gráfico.</p>
@@ -104,7 +105,7 @@
             </div>
         </a>
         <a href="horta/index.html" class="module-card">
-            <div class="module-icon">🌱</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg></div>
             <div class="module-info">
                 <h2>Horta</h2>
                 <p>Culturas, procedimentos, evolução em fotos e guia de plantio por região.</p>
@@ -112,7 +113,7 @@
             </div>
         </a>
         <a href="notas/index.html" class="module-card">
-            <div class="module-icon">📝</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg></div>
             <div class="module-info">
                 <h2>Bloco de Notas</h2>
                 <p>Anotações livres e listas com itens para marcar.</p>
@@ -120,7 +121,7 @@
             </div>
         </a>
         <a href="manual/index.html" class="module-card">
-            <div class="module-icon">📖</div>
+            <div class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22Z"></path><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2Z"></path></svg></div>
             <div class="module-info">
                 <h2>Manual do aplicativo</h2>
                 <p>Instruções detalhadas para usar cada módulo e seus recursos.</p>

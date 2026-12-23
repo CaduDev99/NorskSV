@@ -181,3 +181,266 @@ function registrarGasto(g) {
         if (localStorage.getItem('nrskSchema') !== '2') localStorage.setItem('nrskSchema', '2');
     } catch (e) {}
 })();
+
+// ---- Privacidade e lembrete de backup ----
+function nrskPrivacidadeAtiva() {
+    try { return localStorage.getItem('nrskPrivacidade') === '1'; } catch (e) { return false; }
+}
+function nrskAlternarPrivacidade() {
+    var novo = !nrskPrivacidadeAtiva();
+    try { localStorage.setItem('nrskPrivacidade', novo ? '1' : '0'); } catch (e) {}
+    return novo;
+}
+function nrskRegistrarBackup() {
+    try { localStorage.setItem('nrskUltimoBackup', new Date().toISOString()); } catch (e) {}
+    nrskAtualizarBadgeBackup();
+}
+function nrskTextoUltimoBackup() {
+    try {
+        var iso = localStorage.getItem('nrskUltimoBackup');
+        if (!iso) return 'Último backup: ainda não feito';
+        var dt = new Date(iso);
+        if (!isFinite(dt.getTime())) return 'Último backup: ainda não feito';
+        var hoje = new Date();
+        var d0 = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime();
+        var d1 = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+        var dias = Math.max(0, Math.round((d0 - d1) / 86400000));
+        if (dias === 0) return 'Último backup: hoje';
+        if (dias === 1) return 'Último backup: ontem';
+        return 'Último backup: há ' + dias + ' dias';
+    } catch (e) { return 'Último backup: —'; }
+}
+function nrskAtualizarBadgeBackup() {
+    var els = document.querySelectorAll('.nrsk-backup-hint');
+    var txt = nrskTextoUltimoBackup();
+    els.forEach(function(el) { el.textContent = txt; });
+}
+
+// ---- Toasts e modais próprios (compatível com tema escuro e claro) ----
+function nrskGarantirEstiloUI() {
+    if (!document.head || document.getElementById('nrsk-ui-styles')) return;
+    var s = document.createElement('style');
+    s.id = 'nrsk-ui-styles';
+    s.textContent =
+        '.nrsk-toast-stack{position:fixed;z-index:10050;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none}' +
+        '@media(max-width:700px){.nrsk-toast-stack{left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:none}}' +
+        '.nrsk-toast{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(108,196,151,.34);border-left:4px solid #6cc497;border-radius:11px;background:#232d28;color:#eef4f0;font-size:13px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.38);opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}' +
+        '.nrsk-toast.visivel{opacity:1;transform:translateY(0)}' +
+        '.nrsk-toast.erro{border-color:rgba(217,83,79,.4);border-left-color:#d9534f}' +
+        '.nrsk-toast.aviso{border-color:rgba(232,184,107,.4);border-left-color:#e8b86b}' +
+        '.nrsk-toast-btn{flex:none;padding:5px 10px;border:1px solid rgba(108,196,151,.45);border-radius:7px;background:rgba(45,76,62,.65);color:#d7f0e0;font:inherit;font-size:12px;font-weight:700;cursor:pointer}' +
+        '.nrsk-toast-btn:hover{background:#385e4d}' +
+        ':root[data-tema="claro"] .nrsk-toast{background:#fff;color:#18231d;border-color:#bfd3c6;border-left-color:#2d6a4f;box-shadow:0 10px 26px rgba(24,35,29,.16)}' +
+        ':root[data-tema="claro"] .nrsk-toast.erro{border-color:#e8b4b2;border-left-color:#b53835}' +
+        ':root[data-tema="claro"] .nrsk-toast.aviso{border-color:#e8d3ad;border-left-color:#a67c37}' +
+        ':root[data-tema="claro"] .nrsk-toast-btn{background:#e4efe8;color:#1d4e36;border-color:#9fc0ab}' +
+        '.nrsk-modal-backdrop{position:fixed;z-index:10040;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,10,.76)}' +
+        '.nrsk-modal-box{width:min(440px,100%);padding:20px;border:1px solid rgba(108,196,151,.3);border-radius:14px;background:#26302b;color:#f1f6f3;box-shadow:0 20px 60px rgba(0,0,0,.45);display:grid;gap:14px}' +
+        '.nrsk-modal-box h3{margin:0;font-size:17px}' +
+        '.nrsk-modal-msg{margin:0;color:#c2cec7;font-size:13px;line-height:1.5;white-space:pre-line}' +
+        '.nrsk-modal-field{display:grid;gap:6px}' +
+        '.nrsk-modal-field label{color:#c9d6ce;font-size:12px;font-weight:600}' +
+        '.nrsk-modal-field input{width:100%;min-height:42px;padding:9px 12px;border:1px solid #3d4b43;border-radius:8px;background:#19201c;color:#f1f6f3;font:inherit;font-size:14px}' +
+        '.nrsk-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}' +
+        '.nrsk-modal-actions button{min-height:38px;padding:8px 14px;border:1px solid #3d4b43;border-radius:8px;background:#1c2420;color:#e0e8e3;font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
+        '.nrsk-modal-actions button.nrsk-ok{background:#2d4c3e;border-color:#4a7862;color:#fff}' +
+        '.nrsk-modal-actions button.nrsk-perigo{background:#8f3434;border-color:#b24747;color:#fff}' +
+        ':root[data-tema="claro"] .nrsk-modal-box{background:#fff;color:#18231d;border-color:#bfd3c6}' +
+        ':root[data-tema="claro"] .nrsk-modal-msg,:root[data-tema="claro"] .nrsk-modal-field label{color:#3c4d43}' +
+        ':root[data-tema="claro"] .nrsk-modal-field input{background:#f4f7f5;color:#18231d;border-color:#c2d0c7}' +
+        ':root[data-tema="claro"] .nrsk-modal-actions button{background:#eef3f0;color:#1f3027;border-color:#c2d0c7}' +
+        ':root[data-tema="claro"] .nrsk-modal-actions button.nrsk-ok{background:#2d4c3e;border-color:#2d4c3e;color:#fff}';
+    document.head.appendChild(s);
+}
+
+function nrskToast(mensagem, tipo, opcoes) {
+    if (!document.body) return;
+    nrskGarantirEstiloUI();
+    var opts = opcoes || {};
+    var stack = document.getElementById('nrsk-toast-stack');
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'nrsk-toast-stack';
+        stack.className = 'nrsk-toast-stack';
+        stack.setAttribute('aria-live', 'polite');
+        document.body.appendChild(stack);
+    }
+    var toast = document.createElement('div');
+    toast.className = 'nrsk-toast' + (tipo ? ' ' + tipo : '');
+    var txt = document.createElement('span');
+    txt.textContent = String(mensagem || '');
+    toast.appendChild(txt);
+    var fechar = function() {
+        toast.classList.remove('visivel');
+        setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 220);
+    };
+    if (opts.acaoTexto && typeof opts.onAcao === 'function') {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nrsk-toast-btn';
+        btn.textContent = opts.acaoTexto;
+        btn.addEventListener('click', function() { fechar(); opts.onAcao(); });
+        toast.appendChild(btn);
+    }
+    stack.appendChild(toast);
+    requestAnimationFrame(function() { toast.classList.add('visivel'); });
+    var ms = opts.duracao || (opts.acaoTexto ? 6000 : (tipo === 'erro' ? 4800 : 3200));
+    setTimeout(fechar, ms);
+}
+
+function nrskAbrirModalBase(opcoes) {
+    nrskGarantirEstiloUI();
+    return new Promise(function(resolve) {
+        var backdrop = document.createElement('div');
+        backdrop.className = 'nrsk-modal-backdrop';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+        var box = document.createElement('div');
+        box.className = 'nrsk-modal-box';
+        if (opcoes.titulo) {
+            var h = document.createElement('h3');
+            h.textContent = opcoes.titulo;
+            box.appendChild(h);
+        }
+        if (opcoes.mensagem) {
+            var p = document.createElement('p');
+            p.className = 'nrsk-modal-msg';
+            p.textContent = opcoes.mensagem;
+            box.appendChild(p);
+        }
+        var inputs = [];
+        if (Array.isArray(opcoes.campos)) {
+            opcoes.campos.forEach(function(c) {
+                var wrap = document.createElement('div');
+                wrap.className = 'nrsk-modal-field';
+                var id = 'nrsk-mf-' + novoId();
+                var lbl = document.createElement('label');
+                lbl.setAttribute('for', id);
+                lbl.textContent = c.label || '';
+                var inp = document.createElement('input');
+                inp.id = id;
+                inp.type = c.tipo || 'text';
+                if (c.step !== undefined) inp.step = String(c.step);
+                if (c.min !== undefined) inp.min = String(c.min);
+                if (c.placeholder) inp.placeholder = c.placeholder;
+                inp.value = c.valorInicial !== undefined && c.valorInicial !== null ? String(c.valorInicial) : '';
+                wrap.appendChild(lbl); wrap.appendChild(inp);
+                box.appendChild(wrap);
+                inputs.push({ nome: c.nome, el: inp });
+            });
+        }
+        var actions = document.createElement('div');
+        actions.className = 'nrsk-modal-actions';
+        var finalizado = false;
+        function encerrar(valor) {
+            if (finalizado) return;
+            finalizado = true;
+            document.removeEventListener('keydown', onKey);
+            backdrop.remove();
+            resolve(valor);
+        }
+        if (!opcoes.apenasOk) {
+            var btnCancel = document.createElement('button');
+            btnCancel.type = 'button';
+            btnCancel.textContent = opcoes.cancelarTexto || 'Cancelar';
+            btnCancel.addEventListener('click', function() { encerrar(null); });
+            actions.appendChild(btnCancel);
+        }
+        var btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.className = opcoes.perigo ? 'nrsk-perigo' : 'nrsk-ok';
+        btnOk.textContent = opcoes.okTexto || 'Confirmar';
+        btnOk.addEventListener('click', function() {
+            if (inputs.length) {
+                var out = {};
+                inputs.forEach(function(item) { out[item.nome] = item.el.value; });
+                encerrar(out);
+            } else {
+                encerrar(true);
+            }
+        });
+        actions.appendChild(btnOk);
+        box.appendChild(actions);
+        backdrop.appendChild(box);
+        document.body.appendChild(backdrop);
+        function onKey(e) {
+            if (e.key === 'Escape') encerrar(null);
+            if (e.key === 'Enter' && inputs.length) { e.preventDefault(); btnOk.click(); }
+        }
+        document.addEventListener('keydown', onKey);
+        backdrop.addEventListener('click', function(e) { if (e.target === backdrop) encerrar(null); });
+        if (inputs.length) { inputs[0].el.focus(); inputs[0].el.select(); }
+        else btnOk.focus();
+    });
+}
+
+function nrskConfirmar(mensagem, opcoes) {
+    var o = Object.assign({ titulo: 'Confirmar ação', okTexto: 'Confirmar', cancelarTexto: 'Cancelar' }, opcoes || {}, { mensagem: mensagem });
+    return nrskAbrirModalBase(o).then(function(res) { return res === true; });
+}
+
+function nrskPrompt(mensagem, opcoes) {
+    var opts = opcoes || {};
+    return nrskAbrirModalBase({
+        titulo: opts.titulo || 'Informar valor',
+        mensagem: mensagem,
+        okTexto: opts.okTexto || 'Salvar',
+        cancelarTexto: opts.cancelarTexto || 'Cancelar',
+        campos: [{
+            nome: 'valor',
+            label: opts.label || '',
+            tipo: opts.tipo || 'text',
+            step: opts.step,
+            min: opts.min,
+            placeholder: opts.placeholder || '',
+            valorInicial: opts.valorInicial !== undefined ? opts.valorInicial : ''
+        }]
+    }).then(function(res) { return res ? res.valor : null; });
+}
+
+function nrskDialogCampos(opcoes) {
+    return nrskAbrirModalBase(opcoes || {});
+}
+
+// ---- Estados vazios padronizados (SVG + mensagem + ação direta) ----
+var NRSK_EMPTY_ICONS = {
+    box: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>',
+    cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.8l2.2 11a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.95-1.56l1.35-6.54H6.1"></path></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><path d="m8.2 12.3 2.6 2.6 5.2-5.4"></path></svg>',
+    wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path></svg>',
+    plant: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg>',
+    bill: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2Z"></path><path d="M8 9h8M8 13h5"></path></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>'
+};
+
+function nrskRenderEmptyState(container, opcoes) {
+    if (!container) return;
+    var o = opcoes || {};
+    var box = document.createElement('div');
+    box.className = 'nrsk-empty-state';
+    var ic = document.createElement('div');
+    ic.className = 'nrsk-empty-icon';
+    ic.innerHTML = NRSK_EMPTY_ICONS[o.icone] || NRSK_EMPTY_ICONS.box;
+    box.appendChild(ic);
+    if (o.titulo) {
+        var st = document.createElement('strong');
+        st.textContent = o.titulo;
+        box.appendChild(st);
+    }
+    if (o.texto) {
+        var p = document.createElement('p');
+        p.textContent = o.texto;
+        box.appendChild(p);
+    }
+    if (o.acaoTexto && typeof o.onAcao === 'function') {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nrsk-empty-btn';
+        btn.textContent = o.acaoTexto;
+        btn.addEventListener('click', o.onAcao);
+        box.appendChild(btn);
+    }
+    container.innerHTML = '';
+    container.appendChild(box);
+}

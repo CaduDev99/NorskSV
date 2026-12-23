@@ -265,7 +265,8 @@ function exportarBackupFinancas() {
         const conteudo = JSON.stringify(pacote, null, 2);
         if (new Blob([conteudo]).size > 50 * 1024 * 1024) throw new Error('O backup financeiro excederia 50 MB.');
         nrskBaixarJson(pacote, 'backup_financas_nrsk_sv_' + hojeISO() + '.json');
-    } catch (err) { alert(err.message || 'Não foi possível criar o backup de Finanças.'); }
+        if (typeof nrskRegistrarBackup === 'function') nrskRegistrarBackup();
+    } catch (err) { nrskToast(err.message || 'Não foi possível criar o backup de Finanças.', 'erro'); }
 }
 
 async function importarBackupFinancas(event) {
@@ -277,7 +278,7 @@ async function importarBackupFinancas(event) {
         const pergunta = backup.legadoContas
             ? 'Este backup antigo contém apenas as contas da casa; saldo e investimentos atuais serão mantidos. Restaurar essas contas? Uma cópia segura será criada antes.'
             : 'Restaurar conta corrente, lançamentos, investimentos e contas da casa deste backup? Uma cópia segura dos dados atuais será criada antes.';
-        if (!confirm(pergunta)) return;
+        if (!(await nrskConfirmar(pergunta, { titulo: 'Restaurar Finanças', okTexto: 'Restaurar', perigo: true }))) return;
         await nrskPrepararRestauracao(CHAVES_BACKUP_FINANCAS);
         const anteriores = {};
         CHAVES_BACKUP_FINANCAS.forEach(function(k) { anteriores[k] = localStorage.getItem(k); });
@@ -294,9 +295,9 @@ async function importarBackupFinancas(event) {
             }
             throw new Error('Não foi possível salvar o backup. Os dados atuais foram mantidos.');
         }
-        alert('Finanças restauradas com sucesso. O aplicativo será atualizado.');
-        location.reload();
-    } catch (err) { alert(err.message || 'Não foi possível restaurar Finanças. Os dados atuais foram preservados.'); }
+        nrskToast('Finanças restauradas com sucesso. Atualizando…', 'sucesso');
+        setTimeout(function() { location.reload(); }, 600);
+    } catch (err) { nrskToast(err.message || 'Não foi possível restaurar Finanças. Os dados atuais foram preservados.', 'erro'); }
     finally { event.target.value = ''; }
 }
 
@@ -310,7 +311,7 @@ function tabelaPdfFinancas(titulo, colunas, linhas) {
 
 function gerarPdfFinancas() {
     const janela = window.open('', '_blank');
-    if (!janela) return alert('O navegador bloqueou a janela do relatório. Permita pop-ups para este app e tente novamente.');
+    if (!janela) return nrskToast('O navegador bloqueou a janela do relatório. Permita pop-ups para este app e tente novamente.', 'erro');
     try {
         const hoje = new Date(), chave = chaveMes(hoje), totais = totaisMes(chave), previsao = previsaoAtual();
         const contas = validarBackupContas(listaContas).slice().sort(function(a, b) { return a.vencimento.localeCompare(b.vencimento); });
@@ -344,7 +345,7 @@ function gerarPdfFinancas() {
             const quantidade = o.quantidade === undefined ? '-' : formatarQuantidadeInv(o.quantidade);
             const preco = o.preco === undefined ? '-' : formatarMoedaInv(o.preco, a ? a.moeda : 'BRL');
             const resultado = o.tipo === 'venda' ? dinheiro(calcularResultadoVenda(o)) : o.tipo === 'provento' ? dinheiro(o.valorLiquido === undefined ? o.valor : o.valorLiquido) : '-';
-            return [formatarDataBR(o.data), a ? a.nome : 'Ativo removido', tipo, quantidade, preco, o.cambio, dinheiro(o.taxas || 0), dinheiro(o.valorCaixa), resultado, o.observacao || '-'];
+            return [formatarDataBR(o.data), a ? a.nome : 'Ativo removido', tipo, quantidade, preco, o.cambio, dinheiro(o.taxas || 0), o.vinculadoCaixa === false ? 'Sem impacto' : dinheiro(o.valorCaixa), resultado, o.observacao || '-'];
         });
         const linhasAReceber = fin.recebimentos.map(function(r) { return [r.desc, formatarDataBR(r.data), dinheiro(r.valor), r.recebido ? 'Recebido' : 'Pendente', r.forma || '-']; });
         const linhasAssinaturas = assinaturasAtivas().map(function(a) { return [a.nome, dinheiro(a.valor), 'Dia ' + a.dia]; });
@@ -367,5 +368,5 @@ function gerarPdfFinancas() {
             '<header><div><h1>NORSK SV — Relatório Financeiro</h1><p>Visão geral, contas da casa, movimentações e investimentos.</p></div><p>Gerado em ' + esc(hoje.toLocaleString('pt-BR')) + '</p></header><main class="report">' +
             secaoResumo + secaoContas + secaoMovimentos + secaoAtivos + secaoOperacoes + secaoPlanejados + '</main></body></html>');
         janela.document.close(); janela.focus(); setTimeout(function() { janela.print(); }, 300);
-    } catch (err) { janela.close(); alert(err.message || 'Não foi possível gerar o relatório financeiro.'); }
+    } catch (err) { janela.close(); nrskToast(err.message || 'Não foi possível gerar o relatório financeiro.', 'erro'); }
 }

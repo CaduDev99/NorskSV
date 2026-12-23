@@ -35,20 +35,20 @@ async function importarBackupTarefas(event, callback) {
     const anterior = listaTarefas;
     try {
         const dados = validarBackupTarefas(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
-        if (!confirm('Substituir a lista atual pelas ' + dados.length + ' tarefa(s) deste backup?')) return;
+        if (!(await nrskConfirmar('Substituir a lista atual pelas ' + dados.length + ' tarefa(s) deste backup?', { titulo: 'Restaurar tarefas', okTexto: 'Substituir', perigo: true }))) return;
         await nrskPrepararRestauracao(['nrskTarefasCasa']);
         listaTarefas = dados;
         try { salvarTarefas(); } catch (e) { listaTarefas = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
         callback();
-        alert('Tarefas restauradas com sucesso!');
-    } catch (err) { alert(err.message || 'Não foi possível restaurar as tarefas.'); }
+        nrskToast('Tarefas restauradas com sucesso!', 'sucesso');
+    } catch (err) { nrskToast(err.message || 'Não foi possível restaurar as tarefas.', 'erro'); }
     finally { event.target.value = ''; }
 }
 
 function gerarPdfTarefas(tarefasFiltradas, ehHistorico) {
-    if (tarefasFiltradas.length === 0) return alert('Nenhuma tarefa nesta aba para gerar PDF.');
+    if (tarefasFiltradas.length === 0) return nrskToast('Nenhuma tarefa nesta aba para gerar PDF.', 'aviso');
     const janela = window.open('', '_blank');
-    if (!janela) return alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente novamente.');
+    if (!janela) return nrskToast('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente novamente.', 'erro');
     const tituloRelatorio = ehHistorico ? 'Histórico de Tarefas Concluídas' : 'Tarefas Pendentes';
 
     const linhas = tarefasFiltradas.map(function(t) {

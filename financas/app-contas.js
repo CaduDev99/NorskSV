@@ -35,7 +35,8 @@ function alternarPagamento(id) {
     conta.paga = !conta.paga;
 
     if (conta.paga && conta.recorrente && !conta.proximaGerada) {
-        if (confirm('Conta fixa paga! Deseja lançar automaticamente a fatura do próximo mês?')) {
+        nrskConfirmar('Conta fixa paga! Deseja lançar automaticamente a fatura do próximo mês?', { titulo: 'Conta recorrente', okTexto: 'Lançar próximo mês' }).then(function(sim) {
+            if (!sim) return;
             conta.proximaGerada = true;
             listaContas.push({
                 id: novoId(),
@@ -47,19 +48,24 @@ function alternarPagamento(id) {
                 recorrente: true,
                 paga: false
             });
-        }
+            salvarContas();
+            atualizarFiltroMeses();
+            renderizarContas();
+            nrskToast('Próxima fatura agendada.', 'sucesso');
+        });
     }
     salvarContas();
     atualizarFiltroMeses();
     renderizarContas();
 }
 
-function removerConta(id) {
-    if (confirm('Excluir esta conta?')) {
+async function removerConta(id) {
+    if (await nrskConfirmar('Excluir esta conta?', { titulo: 'Excluir conta', okTexto: 'Excluir', perigo: true })) {
         listaContas = listaContas.filter(function(c) { return c.id !== id; });
         salvarContas();
         atualizarFiltroMeses();
         renderizarContas();
+        nrskToast('Conta excluída.', 'sucesso');
     }
 }
 
@@ -110,7 +116,15 @@ function renderizarContas() {
     document.getElementById('totalPendente').textContent = formatarMoeda(pendente);
 
     if (filtradas.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:20px;">Nenhuma conta encontrada.</p>';
+        nrskRenderEmptyState(container, {
+            icone: 'bill',
+            titulo: 'Nenhuma conta encontrada',
+            texto: 'Adicione suas contas fixas ou avulsas para acompanhar vencimentos e pagamentos.',
+            acaoTexto: '＋ Nova conta',
+            onAcao: function() {
+                if (window.nrskFormularios && window.nrskFormularios.formConta) window.nrskFormularios.formConta.abrir();
+            }
+        });
         return;
     }
 

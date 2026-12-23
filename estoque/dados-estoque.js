@@ -49,23 +49,23 @@ async function importarDados(event, callbackSucesso) {
     try {
         const dados = await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024);
         if (!Array.isArray(dados) || !dados.every(itemEstoqueValido)) throw new Error('O arquivo não parece um backup de estoque válido do NORSK SV.');
-        if (!confirm('Isso vai substituir TODO o estoque atual por ' + dados.length + ' item(ns) do backup. Continuar?')) return;
+        if (!(await nrskConfirmar('Isso vai substituir TODO o estoque atual por ' + dados.length + ' item(ns) do backup. Continuar?', { titulo: 'Restaurar estoque', okTexto: 'Substituir', perigo: true }))) return;
         await nrskPrepararRestauracao(['meuEstoqueCasa']);
         estoque = dados.map(function(i) { i.quantidade = Number(i.quantidade); i.minimo = Number(i.minimo); return i; });
         estoque.forEach(function(i) { garantirLotes(i); sincronizarLotes(i); });
         try { salvarNoNavegador(); } catch (e) { estoque = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
         if (callbackSucesso) callbackSucesso();
-        alert('Backup restaurado com sucesso!');
-    } catch (err) { alert(err.message || 'Não foi possível restaurar o estoque.'); }
+        nrskToast('Backup restaurado com sucesso!', 'sucesso');
+    } catch (err) { nrskToast(err.message || 'Não foi possível restaurar o estoque.', 'erro'); }
     finally { event.target.value = ''; }
 }
 
 function gerarPDF(itensParaRelatorio) {
-    if (itensParaRelatorio.length === 0) return alert('Nenhum item na lista atual para gerar PDF.');
+    if (itensParaRelatorio.length === 0) return nrskToast('Nenhum item na lista atual para gerar PDF.', 'aviso');
 
     const dataEmissao = new Date().toLocaleDateString('pt-BR');
     const janelaPrint = window.open('', '_blank');
-    if (!janelaPrint) return alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.');
+    if (!janelaPrint) return nrskToast('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.', 'erro');
 
     const linhas = itensParaRelatorio.map(function(item) {
         const unidade = item.unidade || 'un';

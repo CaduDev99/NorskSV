@@ -24,13 +24,14 @@ tabHistorico.addEventListener('click', function() {
     renderizarTarefas();
 });
 
-btnLimparHistorico.addEventListener('click', function() {
+btnLimparHistorico.addEventListener('click', async function() {
     const temConcluidas = listaTarefas.some(function(t) { return t.feita; });
     if (!temConcluidas) return;
-    if (confirm('Deseja apagar permanentemente todo o histórico de tarefas concluídas?')) {
+    if (await nrskConfirmar('Deseja apagar permanentemente todo o histórico de tarefas concluídas?', { titulo: 'Limpar histórico', okTexto: 'Apagar', perigo: true })) {
         listaTarefas = listaTarefas.filter(function(t) { return !t.feita; });
         salvarTarefas();
         renderizarTarefas();
+        nrskToast('Histórico de tarefas limpo.', 'sucesso');
     }
 });
 
@@ -77,11 +78,12 @@ function alternarTarefa(id) {
     }
 }
 
-function removerTarefa(id) {
-    if (confirm('Excluir esta tarefa?')) {
+async function removerTarefa(id) {
+    if (await nrskConfirmar('Excluir esta tarefa?', { titulo: 'Excluir tarefa', okTexto: 'Excluir', perigo: true })) {
         listaTarefas = listaTarefas.filter(function(t) { return t.id !== id; });
         salvarTarefas();
         renderizarTarefas();
+        nrskToast('Tarefa excluída.', 'sucesso');
     }
 }
 
@@ -109,8 +111,23 @@ function renderizarTarefas() {
     container.innerHTML = '';
 
     if (filtradas.length === 0) {
-        const msg = abaAtual === 'historico' ? 'Nenhuma tarefa concluída no histórico ainda.' : 'Nenhuma tarefa pendente.';
-        container.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:20px;">' + msg + '</p>';
+        if (abaAtual === 'historico') {
+            nrskRenderEmptyState(container, {
+                icone: 'check',
+                titulo: 'Nenhuma tarefa concluída ainda',
+                texto: 'As tarefas marcadas como feitas aparecem aqui para consulta.'
+            });
+        } else {
+            nrskRenderEmptyState(container, {
+                icone: 'check',
+                titulo: 'Tudo em dia por aqui',
+                texto: 'Nenhuma tarefa pendente neste filtro. Crie um novo compromisso ou manutenção.',
+                acaoTexto: '＋ Nova tarefa',
+                onAcao: function() {
+                    if (window.nrskFormularios && window.nrskFormularios.formTarefa) window.nrskFormularios.formTarefa.abrir();
+                }
+            });
+        }
         return;
     }
 

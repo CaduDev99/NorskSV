@@ -114,20 +114,22 @@ function alternarLotes(id) {
 function adicionarLoteForm(id) {
     const item = estoque.find(function(i) { return i.id === id; });
     const qtd = parseFloat(document.getElementById('loteQtd-' + id).value);
-    if (!item || !(qtd > 0)) return alert('Digite a quantidade do lote.');
+    if (!item || !(qtd > 0)) return nrskToast('Digite a quantidade do lote.', 'aviso');
     adicionarLote(item, qtd, document.getElementById('loteVal-' + id).value, '');
     lotesAbertos.add(id);
     salvarNoNavegador();
     renderizar();
+    nrskToast('Lote adicionado.', 'sucesso');
 }
 
-function removerLote(id, loteId) {
+async function removerLote(id, loteId) {
     const item = estoque.find(function(i) { return i.id === id; });
-    if (!item || !confirm('Excluir este lote?')) return;
+    if (!item || !(await nrskConfirmar('Excluir este lote?', { titulo: 'Excluir lote', okTexto: 'Excluir', perigo: true }))) return;
     item.lotes = item.lotes.filter(function(l) { return l.id !== loteId; });
     sincronizarLotes(item);
     salvarNoNavegador();
     renderizar();
+    nrskToast('Lote excluído.', 'sucesso');
 }
 
 function alterarValidadeLote(id, loteId, valor) {
@@ -140,12 +142,13 @@ function alterarValidadeLote(id, loteId, valor) {
     renderizar();
 }
 
-function removerItem(id) {
-    if (confirm('Tem certeza que deseja excluir este item?')) {
+async function removerItem(id) {
+    if (await nrskConfirmar('Tem certeza que deseja excluir este item?', { titulo: 'Excluir item', okTexto: 'Excluir', perigo: true })) {
         if (Number(inputEditId.value) === id) cancelarEdicao();
         estoque = estoque.filter(function(i) { return i.id !== id; });
         lotesAbertos.delete(id);
         salvarNoNavegador();
         renderizar();
+        nrskToast('Item excluído do estoque.', 'sucesso');
     }
 }

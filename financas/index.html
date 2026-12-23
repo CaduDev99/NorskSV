@@ -6,25 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NORSK SV - Finanças</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../modern-ui.css">
     <script src="../armazenamento.js"></script>
     <script src="../config.js"></script>
 </head>
 <body>
-    <div class="fin-shell">
-        <aside class="fin-sidebar" aria-label="Navegação financeira">
-            <a class="fin-brand" href="../index.html"><img src="../assets/logo.png" alt=""><span>NORSK <strong>SV</strong></span></a>
-            <div class="fin-nav-label">FINANCEIRO</div>
-            <nav class="fin-nav">
-                <button type="button" id="tabGeral" class="active"><span class="nav-icon">▦</span>Visão geral</button>
-                <button type="button" id="tabInvestimentos"><span class="nav-icon">◈</span>Investimentos</button>
-            </nav>
-            <div class="fin-sidebar-bottom"><span class="status-dot"></span> Dados salvos neste dispositivo</div>
-        </aside>
-        <main id="financas-main" class="fin-main">
+    <main id="financas-main">
     <header class="fin-topbar">
         <div><div class="eyebrow">NORSK SV <span> / </span> FINANÇAS</div><h1 id="tituloPagina">Visão geral</h1></div>
-        <div class="topbar-actions"><span id="dataAtual" class="today-label"></span><button type="button" class="finance-help-button header-help-button" id="btnAjudaContextual" title="Como usar a visão geral" aria-label="Como usar a visão geral"><span aria-hidden="true">i</span><b>Como usar</b></button><a href="../index.html" class="btn-back">Voltar</a></div>
+        <div class="topbar-actions"><span id="dataAtual" class="today-label"></span><button type="button" class="finance-help-button header-help-button" id="btnPrivacidadeFinancas" title="Ocultar valores" aria-label="Ocultar valores" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><b>Ocultar</b></button><button type="button" class="finance-help-button header-help-button" id="btnAjudaContextual" title="Como usar a visão geral" aria-label="Como usar a visão geral"><span aria-hidden="true">i</span><b>Como usar</b></button><a href="../index.html" class="btn-back">Voltar</a></div>
     </header>
+
+    <div class="fin-tabs" role="tablist" aria-label="Seções financeiras">
+        <button type="button" id="tabGeral" role="tab" aria-selected="true" class="active"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg></span><span>Visão geral</span></button>
+        <button type="button" id="tabInvestimentos" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></span><span>Investimentos</span></button>
+    </div>
 
     <div class="backup-actions finance-tools" aria-label="Ferramentas de finanças">
         <button type="button" class="finance-tool-button" id="btnPdfFinancas" title="Gerar um relatório financeiro completo"><svg class="finance-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l5 5v13H7z"></path><path d="M15 3v6h5M10 14h7M10 17h5"></path></svg><span>PDF de finanças</span></button>
@@ -189,7 +185,7 @@
     </section>
 
     <h2 class="sec-title">📈 Entradas e saídas (últimos 6 meses)</h2>
-    <div class="chart-box"><div id="grafico"></div>
+    <div class="chart-box"><div id="grafico"></div><div id="graficoDetalhe" class="chart-detail" aria-live="polite"></div>
         <div class="chart-legend"><span><i style="background:var(--accent)"></i>Entradas</span><span><i style="background:var(--danger)"></i>Saídas (contas + assinaturas + gastos)</span></div></div>
 
     <h2 class="sec-title">🕘 Histórico de movimentações</h2>
@@ -199,6 +195,19 @@
 
     <section id="aba-investimentos" style="display:none">
         <div class="dashboard-intro"><div><span class="eyebrow">PATRIMÔNIO E CARTEIRA</span><h2>Acompanhe seus investimentos</h2><p class="section-subtitle">Cadastre ativos e acompanhe compras, vendas, proventos, cotações e reservas.</p></div><div class="view-actions"><span class="market-status"><i></i> Cotações manuais</span></div></div>
+
+        <section class="panel-card initial-portfolio-card" aria-label="Configuração inicial da carteira">
+            <div>
+                <span class="eyebrow">PRIMEIRA CONFIGURAÇÃO</span>
+                <h2>Já tem investimentos ou reservas?</h2>
+                <p class="section-subtitle">Cadastre o que você já possuía antes de usar o app <strong>sem descontar da conta corrente</strong>. Assim você configura Investimentos e Visão geral sem deixar o saldo negativo.</p>
+            </div>
+            <div class="initial-portfolio-actions">
+                <button type="button" id="btnInicioAtivoExistente" class="finance-form-toggle">＋ Ativo que já tenho</button>
+                <button type="button" id="btnInicioCompraAntiga" class="finance-form-toggle">＋ Compra antiga (sem caixa)</button>
+                <button type="button" id="btnInicioReservaExistente" class="finance-form-toggle">＋ Caixinha existente</button>
+            </div>
+        </section>
 
         <div class="invest-summary-grid">
             <article class="summary-card featured-card"><span>Valor atual da carteira</span><strong id="invValorAtual">R$ 0,00</strong><small id="invQtdAtivos">Nenhum ativo cadastrado</small></article>
@@ -223,6 +232,14 @@
                 <select id="ativoTipo"><option value="acao">Ação</option><option value="fii">Fundo imobiliário (FII)</option><option value="etf">ETF</option><option value="fundo">Fundo de investimento</option><option value="renda-fixa">Renda fixa</option><option value="cripto">Criptoativo</option><option value="internacional">Outro ativo internacional</option><option value="outro">Outro</option></select>
                 <select id="ativoMoeda"><option value="BRL">Real (BRL)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option><option value="GBP">Libra (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option></select>
                 <div id="camposRendaFixa" class="rf-fields" style="display:none"><select id="ativoIndexador"><option value="">Indexador (opcional)</option><option>Prefixado</option><option>CDI</option><option>IPCA</option><option>Selic</option><option>TR</option><option>Poupança</option><option>Outro</option></select><input type="number" id="ativoTaxa" placeholder="Taxa anual (%)" min="0" step="0.0001"><input type="date" id="ativoVencimento" aria-label="Vencimento da renda fixa"></div>
+                <label class="checkbox-field" for="ativoJaTenho"><input type="checkbox" id="ativoJaTenho"><span><strong>Já tenho este ativo</strong> — informar posição atual sem descontar da conta corrente</span></label>
+                <div id="camposPosicaoInicial" class="initial-position-grid" hidden>
+                    <small>Os dados abaixo registram apenas o que você já possuía. O saldo da conta corrente não será alterado.</small>
+                    <label class="field-wrap" for="ativoQtdInicial"><span class="field-label">Quantidade atual</span><input type="number" id="ativoQtdInicial" placeholder="Ex.: 10" min="0.00000001" step="any"><small>Cotas, ações ou unidades que você já possui.</small></label>
+                    <label class="field-wrap" for="ativoCustoInicial"><span class="field-label">Total aplicado (R$)</span><input type="number" id="ativoCustoInicial" placeholder="Ex.: 1500,00" min="0.01" step="0.01"><small>Quanto você investiu no total nesta posição.</small></label>
+                    <label class="field-wrap" for="ativoCotacaoInicial"><span class="field-label" id="labelAtivoCotacaoInicial">Cotação atual (BRL)</span><input type="number" id="ativoCotacaoInicial" placeholder="Opcional em R$" min="0" step="any"><small id="ajudaAtivoCotacaoInicial">Se deixar em branco em BRL, usa o custo médio.</small></label>
+                    <label class="field-wrap" id="campoAtivoCambioInicial" for="ativoCambioInicial" hidden><span class="field-label" id="labelAtivoCambioInicial">Câmbio atual (R$)</span><input type="number" id="ativoCambioInicial" placeholder="Ex.: 5,20" min="0.000001" step="any"><small>Quantos reais valem 1 unidade da moeda.</small></label>
+                </div>
                 <button type="submit" class="btn-add">＋ Adicionar ativo</button>
             </form>
             </div>
@@ -255,6 +272,7 @@
                 </div>
                 <label class="field-wrap" id="campoDataOperacao" for="operacaoData"><span class="field-label" id="labelDataOperacao">8. Data da operação</span><input type="date" id="operacaoData"><small id="ajudaDataOperacao">Dia em que a compra ou venda aconteceu.</small></label>
                 <label class="field-wrap" for="operacaoObs"><span class="field-label" id="labelObsOperacao">9. Observação</span><input type="text" id="operacaoObs" placeholder="Opcional: corretora, nota ou comentário" maxlength="120"><small>Texto livre para ajudar a identificar o lançamento.</small></label>
+                <label class="checkbox-field" id="campoOperacaoSemCaixa" for="operacaoSemCaixa"><input type="checkbox" id="operacaoSemCaixa"><span><strong>Não movimentar a conta corrente</strong> — usar para compras/vendas antigas (já feitas antes de usar o app)</span></label>
                 <p id="operacaoFeedback" class="form-feedback" aria-live="polite"></p>
                 <button type="submit" id="btnRegistrarOperacao" class="btn-add">＋ Registrar no caixa e na carteira</button>
             </form>
@@ -266,7 +284,7 @@
 
         <section class="panel-card reserve-panel"><div class="panel-title"><div><span class="eyebrow">RESERVAS</span><h2>Caixinhas e reservas</h2><p class="section-subtitle">Guardar transfere da conta corrente para a caixinha; resgatar devolve o valor à conta. Essas movimentações não contam como receita ou despesa.</p></div></div>
             <button type="button" id="btnNovaCaixinha" class="btn-add reserve-create-button" aria-expanded="false" aria-controls="formCx">＋ Adicionar nova caixinha</button>
-            <form id="formCx" class="form-grid fin-3 reserve-form" hidden><input type="text" id="cxNome" placeholder="Nome da reserva" maxlength="80" required><input type="number" id="cxValor" placeholder="Depósito inicial (R$)" title="O depósito inicial será transferido da conta corrente" min="0" step="0.01" required><button type="submit" class="btn-add">＋ Adicionar reserva</button></form>
+            <form id="formCx" class="form-grid fin-3 reserve-form" hidden><input type="text" id="cxNome" placeholder="Nome da reserva" maxlength="80" required><input type="number" id="cxValor" placeholder="Valor inicial (R$)" title="Por padrão será transferido da conta corrente; marque abaixo se já existia" min="0" step="0.01" required><button type="submit" class="btn-add">＋ Adicionar reserva</button><label class="checkbox-field" for="cxJaTenho"><input type="checkbox" id="cxJaTenho"><span><strong>Já tenho esse valor guardado</strong> — não descontar da conta corrente</span></label></form>
             <div id="listaCx" class="items-container"></div>
         </section>
         <p class="data-disclaimer">Valores de ativos e câmbio são informados manualmente nesta versão. Confira as cotações antes de usar os números para qualquer decisão.</p>
@@ -281,7 +299,6 @@
         </section>
     </div>
     </main>
-    </div>
 
     <script src="../util.js"></script>
     <script src="dados-financas.js"></script>
@@ -289,5 +306,6 @@
     <script src="app-contas.js"></script>
     <script src="app-financas.js"></script>
     <script src="app-investimentos.js"></script>
+    <script src="../modern-layout.js"></script>
 </body>
 </html>

@@ -18,7 +18,18 @@ function renderCulturas() {
     const f = $('filtroCult').value;
     const itens = horta.culturas.filter(function(c) { return f === 'todas' || (f === 'colhidas') === (c.status === 'colhida'); })
         .sort(function(a, b) { return String(a.colheita || '9999').localeCompare(String(b.colheita || '9999')); });
-    if (!itens.length) { lista.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:14px;">Nenhuma cultura por aqui. Toque em “＋ Nova cultura”.</p>'; return; }
+    if (!itens.length) {
+        nrskRenderEmptyState(lista, {
+            icone: 'plant',
+            titulo: 'Nenhuma cultura por aqui',
+            texto: 'Cadastre suas plantas para acompanhar datas de colheita, cuidados e fotos.',
+            acaoTexto: '＋ Nova cultura',
+            onAcao: function() {
+                if (window.nrskFormularios && window.nrskFormularios.formCultura) window.nrskFormularios.formCultura.abrir();
+            }
+        });
+        return;
+    }
     itens.forEach(function(c) {
         const st = statusColheita(c), dias = diasDesde(c.plantio);
         const card = document.createElement('div'); card.className = 'cult-card cult-' + st.k;
@@ -48,11 +59,12 @@ function alternarColhida(id) {
     }
     salvarHorta(); renderTudo();
 }
-function removerCultura(id) {
-    const c = achar(id); if (!c || !confirm('Excluir "' + c.nome + '" com todos os registros e fotos?')) return;
+async function removerCultura(id) {
+    const c = achar(id); if (!c || !(await nrskConfirmar('Excluir "' + c.nome + '" com todos os registros e fotos?', { titulo: 'Excluir cultura', okTexto: 'Excluir', perigo: true }))) return;
     (c.fotos || []).forEach(function(f) { if (window.nrskArmazenamento) window.nrskArmazenamento.apagarFoto(f.id); });
     horta.culturas = horta.culturas.filter(function(x) { return x.id !== id; });
     salvarHorta(); renderTudo();
+    nrskToast('Cultura excluída.', 'sucesso');
 }
 
 // ---------- registros de procedimentos ----------
@@ -157,7 +169,7 @@ function abrirCameraWeb(id) {
     };
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(s) {
         stream = s; $('camVideo').srcObject = s; o.style.display = 'flex';
-    }).catch(function() { alert('Não consegui acessar a câmera (permissão negada ou sem câmera). Escolha uma foto da galeria.'); });
+    }).catch(function() { nrskToast('Não consegui acessar a câmera (permissão negada ou sem câmera). Escolha uma foto da galeria.', 'erro'); });
 }
 
 async function adicionarFoto(id, arq) {
@@ -165,18 +177,20 @@ async function adicionarFoto(id, arq) {
     if (!c) return;
     if (!arq) return;
     try {
-        if (!window.nrskArmazenamento || !(await window.nrskArmazenamento.disponivel())) return alert('Este navegador não permite guardar fotos.');
+        if (!window.nrskArmazenamento || !(await window.nrskArmazenamento.disponivel())) return nrskToast('Este navegador não permite guardar fotos.', 'erro');
         const url = await reduzirImagem(arq, 1000), fid = novoId();
         await window.nrskArmazenamento.salvarFoto(fid, url);
         c.fotos = c.fotos || []; c.fotos.push({ id: fid, data: $('ftData-' + id).value || hojeISO(), legenda: $('ftLeg-' + id).value.trim() });
         aberto[id] = 'foto'; salvarHorta(); renderTudo();
-    } catch (e) { alert(e.message || 'Não foi possível salvar a foto.'); }
+        nrskToast('Foto salva.', 'sucesso');
+    } catch (e) { nrskToast(e.message || 'Não foi possível salvar a foto.', 'erro'); }
 }
-function removerFoto(id, fotoId) {
-    const c = achar(id); if (!c || !confirm('Excluir esta foto?')) return;
+async function removerFoto(id, fotoId) {
+    const c = achar(id); if (!c || !(await nrskConfirmar('Excluir esta foto?', { titulo: 'Excluir foto', okTexto: 'Excluir', perigo: true }))) return;
     c.fotos = (c.fotos || []).filter(function(f) { return f.id !== fotoId; });
     if (window.nrskArmazenamento) window.nrskArmazenamento.apagarFoto(fotoId);
     salvarHorta(); renderTudo();
+    nrskToast('Foto excluída.', 'sucesso');
 }
 function abrirFoto(src, legenda) {
     let o = $('lightbox');
@@ -235,7 +249,19 @@ function renderGuia() {
             '<button type="button" onclick="usarNoCadastro(\'' + esc(g.n) + '\')">＋ Plantar na minha horta</button></div>';
         lista.appendChild(card);
     });
-    if (!n) lista.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:14px;">Nada encontrado com esses filtros.</p>';
+    if (!n) {
+        nrskRenderEmptyState(lista, {
+            icone: 'search',
+            titulo: 'Nada encontrado com esses filtros',
+            texto: 'Tente mudar a região, limpar a busca ou desmarcar o filtro deste mês.',
+            acaoTexto: 'Limpar filtros',
+            onAcao: function() {
+                $('guiaBusca').value = '';
+                $('guiaAgora').checked = false;
+                renderGuia();
+            }
+        });
+    }
 }
 Object.keys(REGIOES).forEach(function(k) { const o = document.createElement('option'); o.value = k; o.textContent = REGIOES[k]; $('guiaRegiao').appendChild(o); });
 $('guiaRegiao').value = horta.regiao;

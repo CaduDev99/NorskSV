@@ -158,12 +158,29 @@
             status.textContent = 'Cidade salva. A previsão foi atualizada.';
         });
         geo.addEventListener('click', function() {
-            if (!navigator.geolocation) { status.textContent = 'Este aparelho não disponibiliza localização. Escolha a cidade acima.'; return; }
+            if (!window.isSecureContext) {
+                status.textContent = 'O navegador bloqueia a localização em páginas sem HTTPS. Use o app instalado, HTTPS ou escolha sua cidade acima.';
+                return;
+            }
+            if (!navigator.geolocation) {
+                status.textContent = 'Este aparelho não disponibiliza localização. Escolha a cidade acima.';
+                return;
+            }
             status.textContent = 'Aguardando permissão de localização…';
             navigator.geolocation.getCurrentPosition(function(position) {
                 guardarLocalizacao({ name: 'Minha localização', latitude: position.coords.latitude, longitude: position.coords.longitude, timezone: 'auto', source: 'device' });
                 status.textContent = 'Localização salva. A previsão foi atualizada.';
-            }, function() { status.textContent = 'Não consegui acessar a localização. Você pode escolher sua cidade acima.'; }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 15 * 60 * 1000 });
+            }, function(err) {
+                if (err && err.code === 1) {
+                    status.textContent = 'Permissão de localização negada. Ative a permissão nas configurações do app/navegador ou escolha a cidade acima.';
+                } else if (err && err.code === 2) {
+                    status.textContent = 'Localização indisponível no momento. Confira se o GPS/Localização do aparelho está ligado ou escolha a cidade acima.';
+                } else if (err && err.code === 3) {
+                    status.textContent = 'Demorou demais para obter a localização. Tente novamente ou escolha a cidade acima.';
+                } else {
+                    status.textContent = 'Não consegui acessar a localização. Você pode escolher sua cidade acima.';
+                }
+            }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 15 * 60 * 1000 });
         });
     }
 

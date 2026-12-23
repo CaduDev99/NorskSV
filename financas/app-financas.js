@@ -1,4 +1,41 @@
 const $ = function(id) { return document.getElementById(id); };
+let indiceMesGrafico = 5;
+
+function aplicarPrivacidadeFinancas() {
+    const privado = typeof nrskPrivacidadeAtiva === 'function' && nrskPrivacidadeAtiva();
+    document.body.classList.toggle('nrsk-privado', privado);
+    const btn = $('btnPrivacidadeFinancas');
+    if (btn) {
+        btn.setAttribute('aria-pressed', String(privado));
+        btn.title = privado ? 'Mostrar valores' : 'Ocultar valores';
+        btn.setAttribute('aria-label', btn.title);
+        const b = btn.querySelector('b');
+        if (b) b.textContent = privado ? 'Mostrar' : 'Ocultar';
+    }
+    const seletores = '#resSaldo,#resInvest,#resPatrimonio,#resEntradas,#resSaidas,#resPrevisto,#resResultadoInv,#totalGeral,#totalPago,#totalPendente,#invValorAtual,#invCusto,#invNaoRealizado,#invRealizado,#invResultadoMes,#moedasBox .summary-card strong,.bill-value,.asset-metrics strong,.allocation-meta strong';
+    document.querySelectorAll(seletores).forEach(function(el) {
+        if (privado) {
+            if (el.textContent !== 'R$ •••••') el.dataset.valorReal = el.textContent;
+            el.textContent = 'R$ •••••';
+        } else if (el.dataset.valorReal) {
+            if (el.textContent === 'R$ •••••') el.textContent = el.dataset.valorReal;
+            delete el.dataset.valorReal;
+        }
+    });
+    const detalhe = $('graficoDetalhe');
+    if (detalhe && detalhe.dataset.mesRotulo) {
+        detalhe.innerHTML = '<strong>' + esc(detalhe.dataset.mesRotulo) + '</strong>' +
+            (privado
+                ? '<span>Entradas: R$ ••••• · Saídas: R$ ••••• · Saldo: R$ •••••</span>'
+                : '<span>Entradas: ' + esc(dinheiro(detalhe.dataset.entradas)) + ' · Saídas: ' + esc(dinheiro(detalhe.dataset.saidas)) + ' · Saldo: <span class="' + (Number(detalhe.dataset.saldo) >= 0 ? 'positivo' : 'negativo') + '">' + esc(dinheiro(detalhe.dataset.saldo)) + '</span></span>');
+    }
+}
+if ($('btnPrivacidadeFinancas')) {
+    $('btnPrivacidadeFinancas').addEventListener('click', function() {
+        nrskAlternarPrivacidade();
+        renderTudo();
+    });
+}
 
 // Botão ＋ dos cartões (conta corrente / investimentos): mostra ou esconde o campo de valor
 function fecharEdicao(idBox) {
@@ -37,7 +74,7 @@ function renderResumo() {
 function renderReceb() {
     const c = $('listaReceb'); c.innerHTML = '';
     const lista = fin.recebimentos.slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)); });
-    if (!lista.length) { c.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:12px;">Nenhum valor a receber agendado.</p>'; return; }
+    if (!lista.length) { nrskRenderEmptyState(c, { icone: 'wallet', titulo: 'Nenhum valor a receber', texto: 'Agende pagamentos futuros para acompanhar o previsto do mês.' }); return; }
     lista.forEach(function(r) {
         const d = document.createElement('div'); d.className = 'bill-card' + (r.recebido ? ' status-paga' : '');
         d.innerHTML = '<div class="bill-info"><h3>' + esc(r.desc) + '</h3><div class="bill-meta"><span>📅 ' + esc(String(r.data).split('-').reverse().join('/')) + '</span></div></div>' +
@@ -50,7 +87,7 @@ function renderReceb() {
 
 function renderAss() {
     const c = $('listaAss'); c.innerHTML = '';
-    if (!fin.assinaturas.length) { c.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:12px;">Nenhuma assinatura cadastrada.</p>'; return; }
+    if (!fin.assinaturas.length) { nrskRenderEmptyState(c, { icone: 'bill', titulo: 'Nenhuma assinatura cadastrada', texto: 'Adicione cobranças mensais recorrentes como streaming ou internet.' }); return; }
     fin.assinaturas.slice().sort(function(a, b) { return a.dia - b.dia; }).forEach(function(a) {
         const d = document.createElement('div'); d.className = 'bill-card' + (a.ativa === false ? ' status-paga' : '');
         d.innerHTML = '<div class="bill-info"><h3>' + esc(a.nome) + '</h3><div class="bill-meta"><span>📅 Cobra todo dia ' + esc(a.dia) + '</span></div></div>' +
@@ -65,26 +102,46 @@ function renderGrafico() {
     const dados = serieMeses(6), NS = 'http://www.w3.org/2000/svg';
     const W = 600, H = 220, base = 190, topo = 20, alt = base - topo;
     const max = Math.max.apply(null, dados.map(function(m) { return Math.max(m.entradas, m.saidas); }).concat([1]));
+    if (indiceMesGrafico < 0 || indiceMesGrafico >= dados.length) indiceMesGrafico = dados.length - 1;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    const el = function(tag, attrs, txt) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
-    el('line', { x1: 0, y1: base, x2: W, y2: base, stroke: 'currentColor', 'stroke-opacity': 0.25 });
+    const criar = function(pai, tag, attrs, txt) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; pai.appendChild(e); return e; };
+    criar(svg, 'line', { x1: 0, y1: base, x2: W, y2: base, stroke: 'currentColor', 'stroke-opacity': 0.25 });
     const larg = W / dados.length;
+    const grupos = [];
+    const selecionar = function(idx) {
+        indiceMesGrafico = idx;
+        grupos.forEach(function(g, gi) { g.classList.toggle('ativo', gi === idx); });
+        const m = dados[idx], saldoMes = r2(m.entradas - m.saidas);
+        const det = $('graficoDetalhe');
+        if (det) {
+            det.dataset.mesRotulo = m.rotulo.toUpperCase();
+            det.dataset.entradas = String(m.entradas);
+            det.dataset.saidas = String(m.saidas);
+            det.dataset.saldo = String(saldoMes);
+            aplicarPrivacidadeFinancas();
+        }
+    };
     dados.forEach(function(m, i) {
+        const g = criar(svg, 'g', { 'class': 'chart-bar-group' + (i === indiceMesGrafico ? ' ativo' : ''), tabindex: '0', role: 'button', 'aria-label': m.rotulo + ': ver entradas e saídas' });
+        criar(g, 'rect', { x: i * larg + 4, y: topo - 6, width: larg - 8, height: H - topo, rx: 8, 'class': 'chart-hit' });
         const x0 = i * larg + larg * 0.18, bw = larg * 0.3;
         [['entradas', 'bar-in', 0], ['saidas', 'bar-out', 1]].forEach(function(b) {
             const h = Math.max(m[b[0]] > 0 ? 2 : 0, m[b[0]] / max * alt);
-            const r = el('rect', { x: x0 + b[2] * (bw + 4), y: base - h, width: bw, height: h, rx: 3, 'class': b[1] });
-            const t = document.createElementNS(NS, 'title'); t.textContent = m.rotulo + ' — ' + b[0] + ': ' + dinheiro(m[b[0]]); r.appendChild(t);
+            criar(g, 'rect', { x: x0 + b[2] * (bw + 4), y: base - h, width: bw, height: h, rx: 3, 'class': b[1] });
         });
-        el('text', { x: i * larg + larg / 2, y: base + 16, 'text-anchor': 'middle' }, m.rotulo);
+        criar(g, 'text', { x: i * larg + larg / 2, y: base + 16, 'text-anchor': 'middle' }, m.rotulo);
+        g.addEventListener('click', function() { selecionar(i); });
+        g.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selecionar(i); } });
+        grupos.push(g);
     });
-    el('text', { x: 4, y: 12 }, dinheiro(max));
+    criar(svg, 'text', { x: 4, y: 12 }, nrskPrivacidadeAtiva() ? 'R$ •••••' : dinheiro(max));
     $('grafico').innerHTML = ''; $('grafico').appendChild(svg);
+    selecionar(indiceMesGrafico);
 }
 
 function renderCx() {
     const c = $('listaCx'); c.innerHTML = '';
-    if (!fin.caixinhas.length) { c.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:12px;">Nenhuma caixinha cadastrada.</p>'; return; }
+    if (!fin.caixinhas.length) { nrskRenderEmptyState(c, { icone: 'wallet', titulo: 'Nenhuma caixinha cadastrada', texto: 'Crie reservas separadas da conta corrente ou informe valores que já possui.', acaoTexto: '＋ Nova caixinha', onAcao: function() { const b = $('btnNovaCaixinha'); if (b) b.click(); } }); return; }
     fin.caixinhas.forEach(function(x) {
         const d = document.createElement('div'); d.className = 'bill-card';
         d.innerHTML = '<div class="bill-info"><h3>🐷 ' + esc(x.nome) + '</h3></div><div class="bill-actions reserve-actions"><span class="bill-value">' + dinheiro(x.valor) + '</span>' +
@@ -94,18 +151,19 @@ function renderCx() {
         c.appendChild(d);
     });
 }
-function movimentarCx(id, operacao) {
+async function movimentarCx(id, operacao) {
     const x = fin.caixinhas.find(function(i) { return i.id === id; }); if (!x) return;
     if (operacao !== 'guardar' && operacao !== 'resgatar') return;
     const guardar = operacao === 'guardar';
     const disponivel = guardar ? Number(fin.saldo) : Number(x.valor);
     const pergunta = guardar
-        ? 'Quanto deseja guardar em "' + x.nome + '"? Será transferido da conta corrente. Disponível: ' + dinheiro(disponivel)
-        : 'Quanto deseja resgatar de "' + x.nome + '" para a conta corrente? Disponível: ' + dinheiro(disponivel);
-    const valorInformado = prompt(pergunta, ''); if (valorInformado === null) return;
+        ? 'Será transferido da conta corrente para "' + x.nome + '". Disponível: ' + dinheiro(disponivel)
+        : 'Será devolvido de "' + x.nome + '" para a conta corrente. Disponível: ' + dinheiro(disponivel);
+    const valorInformado = await nrskPrompt(pergunta, { titulo: guardar ? 'Guardar na caixinha' : 'Resgatar da caixinha', label: 'Valor (R$)', tipo: 'number', step: '0.01', min: '0.01', placeholder: '0,00', okTexto: guardar ? 'Guardar' : 'Resgatar' });
+    if (valorInformado === null) return;
     const valor = r2(Number(String(valorInformado).trim().replace(',', '.')));
-    if (!isFinite(valor) || valor <= 0) return alert('Informe um valor maior que zero.');
-    if (valor > disponivel) return alert(guardar ? 'O saldo da conta corrente é insuficiente para esse depósito.' : 'A caixinha não tem saldo suficiente para esse resgate.');
+    if (!isFinite(valor) || valor <= 0) return nrskToast('Informe um valor maior que zero.', 'erro');
+    if (valor > disponivel) return nrskToast(guardar ? 'O saldo da conta corrente é insuficiente para esse depósito.' : 'A caixinha não tem saldo suficiente para esse resgate.', 'erro');
 
     const snapshotAnterior = JSON.stringify(fin);
     try {
@@ -120,17 +178,18 @@ function movimentarCx(id, operacao) {
         salvarFin();
     } catch (err) {
         fin = JSON.parse(snapshotAnterior);
-        return alert('Não foi possível salvar a transferência. Nenhum valor foi alterado. Confira o espaço de armazenamento e tente novamente.');
+        return nrskToast('Não foi possível salvar a transferência. Nenhum valor foi alterado.', 'erro');
     }
     renderTudo();
+    nrskToast((guardar ? 'Guardado ' : 'Resgatado ') + dinheiro(valor) + ' em "' + x.nome + '".', 'sucesso');
 }
-function removerCx(id) {
+async function removerCx(id) {
     const x = fin.caixinhas.find(function(i) { return i.id === id; }); if (!x) return;
     const valor = Number(x.valor) || 0;
     const confirmacao = valor > 0
         ? 'Excluir a caixinha "' + x.nome + '"? O saldo de ' + dinheiro(valor) + ' será devolvido à conta corrente.'
         : 'Excluir esta caixinha?';
-    if (!confirm(confirmacao)) return;
+    if (!(await nrskConfirmar(confirmacao, { titulo: 'Excluir caixinha', okTexto: 'Excluir', perigo: true }))) return;
     const snapshotAnterior = JSON.stringify(fin);
     try {
         if (valor > 0) {
@@ -141,25 +200,28 @@ function removerCx(id) {
         salvarFin();
     } catch (err) {
         fin = JSON.parse(snapshotAnterior);
-        return alert('Não foi possível excluir a reserva. Nenhum valor foi alterado. Confira o espaço de armazenamento e tente novamente.');
+        return nrskToast('Não foi possível excluir a reserva. Nenhum valor foi alterado.', 'erro');
     }
     renderTudo();
+    nrskToast('Caixinha excluída.', 'sucesso');
 }
 
-function removerGasto(id) {
+async function removerGasto(id) {
     const g = fin.gastos.find(function(x) { return x.id === id; }); if (!g) return;
     if (g.origem === 'investimento' && Number.isSafeInteger(g.operacaoId) && typeof removerOperacaoInv === 'function') return removerOperacaoInv(g.operacaoId);
-    if (!confirm('Excluir este gasto? O valor volta para a conta corrente.')) return;
+    if (!(await nrskConfirmar('Excluir este gasto? O valor volta para a conta corrente.', { titulo: 'Excluir gasto', okTexto: 'Excluir', perigo: true }))) return;
     fin.gastos = fin.gastos.filter(function(x) { return x.id !== id; }); fin.saldo = r2(fin.saldo + Number(g.valor));
     removerHist('gasto-' + id);
     salvarFin(); renderTudo();
+    nrskToast('Gasto excluído e valor devolvido ao saldo.', 'sucesso');
 }
 
-function removerEntrada(id) {
+async function removerEntrada(id) {
     const x = fin.entradas.find(function(i) { return i.id === id; }); if (!x) return;
-    if (!confirm('Excluir esta entrada? O valor sai da conta corrente.')) return;
+    if (!(await nrskConfirmar('Excluir esta entrada? O valor sai da conta corrente.', { titulo: 'Excluir entrada', okTexto: 'Excluir', perigo: true }))) return;
     fin.entradas = fin.entradas.filter(function(i) { return i.id !== id; }); fin.saldo = r2(fin.saldo - Number(x.valor));
     removerHist('ent-' + id); salvarFin(); renderTudo();
+    nrskToast('Entrada excluída.', 'sucesso');
 }
 
 function botaoExcluirHist(h) {
@@ -174,7 +236,7 @@ function renderHistorico() {
     const c = $('listaHist'); c.innerHTML = '';
     const filtro = $('histFiltro').value;
     const lista = fin.historico.filter(function(h) { return filtro === 'todos' || h.tipo === filtro; }).sort(function(a, b) { return b.quando - a.quando; });
-    if (!lista.length) { c.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:12px;">Nenhuma movimentação ainda.</p>'; return; }
+    if (!lista.length) { nrskRenderEmptyState(c, { icone: 'wallet', titulo: 'Nenhuma movimentação ainda', texto: 'Entradas, saídas e transferências aparecerão aqui automaticamente.' }); return; }
     lista.slice(0, 40).forEach(function(h) {
         const dt = new Date(h.quando), entrada = h.tipo === 'entrada', transferencia = h.tipo === 'transferencia';
         const data = dt.toLocaleDateString('pt-BR'), hora = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -219,25 +281,27 @@ function renderMoedas() {
 }
 function ajustarMoeda(cod, op) {
     const campo = $('inMoeda-' + cod), v = parseFloat(campo.value), atual = Number(fin.moedas[cod]) || 0;
-    if (!/^[A-Z]{3}$/.test(cod) || !isFinite(v) || v < 0) return alert('Digite um valor válido nesta moeda.');
+    if (!/^[A-Z]{3}$/.test(cod) || !isFinite(v) || v < 0) return nrskToast('Digite um valor válido nesta moeda.', 'erro');
     if (op === 'definir') fin.moedas[cod] = r2(v);
     else {
-        if (!(v > 0)) return alert('Digite um valor maior que zero.');
-        if (op === 'subtrair' && v > atual) return alert('O valor é maior que o saldo desta moeda.');
+        if (!(v > 0)) return nrskToast('Digite um valor maior que zero.', 'erro');
+        if (op === 'subtrair' && v > atual) return nrskToast('O valor é maior que o saldo desta moeda.', 'erro');
         fin.moedas[cod] = r2(atual + (op === 'somar' ? v : -v));
     }
     salvarFin(); renderTudo();
+    nrskToast('Saldo de ' + cod + ' atualizado.', 'sucesso');
 }
-function removerMoeda(cod) { if (cod === 'USD' || cod === 'EUR') return; if (!confirm('Remover ' + (NOMES_MOEDA[cod] || cod) + ' da lista?')) return; delete fin.moedas[cod]; salvarFin(); renderTudo(); }
+async function removerMoeda(cod) { if (cod === 'USD' || cod === 'EUR') return; if (!(await nrskConfirmar('Remover ' + (NOMES_MOEDA[cod] || cod) + ' da lista?', { titulo: 'Remover moeda', okTexto: 'Remover', perigo: true }))) return; delete fin.moedas[cod]; salvarFin(); renderTudo(); nrskToast('Moeda removida.', 'sucesso'); }
 $('formMoeda').addEventListener('submit', function(e) {
     e.preventDefault();
     const cod = $('moedaCod').value;
-    if (Object.prototype.hasOwnProperty.call(fin.moedas, cod)) return alert('Esta moeda já está cadastrada. Altere o valor no cartão correspondente.');
+    if (Object.prototype.hasOwnProperty.call(fin.moedas, cod)) return nrskToast('Esta moeda já está cadastrada. Altere o valor no cartão correspondente.', 'aviso');
     fin.moedas[cod] = r2(parseFloat($('moedaValor').value) || 0);
     e.target.reset(); $('boxOutraMoeda').hidden = true; salvarFin(); renderTudo();
+    nrskToast(cod + ' adicionada.', 'sucesso');
 });
 
-function renderTudo() { renderMoedas(); renderResumo(); renderHistorico(); renderCx(); renderReceb(); renderAss(); renderGrafico(); if (typeof renderInvestimentos === 'function') renderInvestimentos(); }
+function renderTudo() { renderMoedas(); renderResumo(); renderHistorico(); renderCx(); renderReceb(); renderAss(); renderGrafico(); if (typeof renderInvestimentos === 'function') renderInvestimentos(); aplicarPrivacidadeFinancas(); if (typeof nrskAtualizarBadgeBackup === 'function') nrskAtualizarBadgeBackup(); }
 
 function alternarRecebido(id) {
     const r = fin.recebimentos.find(function(x) { return x.id === id; }); if (!r) return;
@@ -245,20 +309,20 @@ function alternarRecebido(id) {
     if (r.recebido) addHist('entrada', r.desc, r.valor, r.forma || 'Outro', 'rec-' + id); else removerHist('rec-' + id);
     salvarFin(); renderTudo();
 }
-function removerReceb(id) { if (!confirm('Excluir este valor a receber?')) return; fin.recebimentos = fin.recebimentos.filter(function(x) { return x.id !== id; }); salvarFin(); renderTudo(); }
+async function removerReceb(id) { if (!(await nrskConfirmar('Excluir este valor a receber?', { titulo: 'Excluir a receber', okTexto: 'Excluir', perigo: true }))) return; fin.recebimentos = fin.recebimentos.filter(function(x) { return x.id !== id; }); salvarFin(); renderTudo(); nrskToast('Registro removido.', 'sucesso'); }
 function alternarAss(id) { const a = fin.assinaturas.find(function(x) { return x.id === id; }); if (a) { a.ativa = a.ativa === false; salvarFin(); renderTudo(); } }
-function removerAss(id) { if (!confirm('Excluir esta assinatura?')) return; fin.assinaturas = fin.assinaturas.filter(function(x) { return x.id !== id; }); salvarFin(); renderTudo(); }
+async function removerAss(id) { if (!(await nrskConfirmar('Excluir esta assinatura?', { titulo: 'Excluir assinatura', okTexto: 'Excluir', perigo: true }))) return; fin.assinaturas = fin.assinaturas.filter(function(x) { return x.id !== id; }); salvarFin(); renderTudo(); nrskToast('Assinatura removida.', 'sucesso'); }
 
 function lerValorAjuste(id, mensagem) {
     const v = parseFloat($(id).value);
-    if (!isFinite(v) || v < 0) { alert(mensagem); return null; }
+    if (!isFinite(v) || v < 0) { nrskToast(mensagem, 'erro'); return null; }
     return v;
 }
 function ajustarSaldo(op) {
     const v = lerValorAjuste('inSaldo', 'Digite um valor válido para o saldo.'); if (v === null) return;
     if (op === 'definir') fin.saldo = r2(v);
     else {
-        if (!(v > 0)) return alert('Digite um valor maior que zero.');
+        if (!(v > 0)) return nrskToast('Digite um valor maior que zero.', 'erro');
         const id = novoId(), data = hojeISO();
         if (op === 'somar') {
             fin.entradas.push({ id: id, desc: 'Depósito / ajuste', valor: r2(v), data: data, forma: 'Ajuste' });
@@ -269,20 +333,23 @@ function ajustarSaldo(op) {
         }
     }
     $('inSaldo').value = ''; fecharEdicao('saldoEdit'); salvarFin(); renderTudo();
+    nrskToast('Saldo atualizado.', 'sucesso');
 }
 $('btnSaldo').addEventListener('click', function() { ajustarSaldo('definir'); });
 $('btnSaldoMais').addEventListener('click', function() { ajustarSaldo('somar'); });
 $('btnSaldoMenos').addEventListener('click', function() { ajustarSaldo('subtrair'); });
 $('formSalario').addEventListener('submit', function(e) {
     e.preventDefault(); fin.salario.valor = r2(parseFloat($('salValor').value)); fin.salario.dia = parseInt($('salDia').value, 10); salvarFin(); renderTudo();
+    nrskToast('Salário salvo.', 'sucesso');
 });
 $('btnReceberSalario').addEventListener('click', function() {
     const chave = chaveMes(new Date());
-    if (!(Number(fin.salario.valor) > 0)) return alert('Cadastre o salário primeiro.');
-    if (fin.salario.ultimoMes === chave) return alert('O salário deste mês já foi marcado como recebido.');
+    if (!(Number(fin.salario.valor) > 0)) return nrskToast('Cadastre o salário primeiro.', 'aviso');
+    if (fin.salario.ultimoMes === chave) return nrskToast('O salário deste mês já foi marcado como recebido.', 'aviso');
     fin.salario.ultimoMes = chave; fin.saldo = r2(fin.saldo + Number(fin.salario.valor));
     addHist('entrada', 'Salário', fin.salario.valor, 'Salário', 'sal-' + chave);
     salvarFin(); renderTudo();
+    nrskToast('Salário creditado na conta corrente.', 'sucesso');
 });
 $('formReceb').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -340,6 +407,8 @@ function abrirAba(nome, atualizarHash) {
     $('aba-investimentos').style.display = investimentos ? '' : 'none';
     $('tabGeral').classList.toggle('active', !investimentos);
     $('tabInvestimentos').classList.toggle('active', investimentos);
+    $('tabGeral').setAttribute('aria-selected', String(!investimentos));
+    $('tabInvestimentos').setAttribute('aria-selected', String(investimentos));
     $('tituloPagina').textContent = investimentos ? 'Investimentos' : 'Visão geral';
     $('btnAjudaContextual').title = investimentos ? 'Como usar investimentos' : 'Como usar a visão geral';
     $('btnAjudaContextual').setAttribute('aria-label', $('btnAjudaContextual').title);
@@ -418,11 +487,12 @@ const tutoriaisFinancas = {
     investimentos: {
         titulo: 'Como usar investimentos',
         secoes: [
+            ['Primeira configuração', 'Para começar do zero sem misturar os módulos: na Visão geral, clique em “＋” → “= Definir” em Conta corrente (e nas moedas) para informar o saldo atual sem criar receita falsa. Depois, em Investimentos, marque “Já tenho” ao cadastrar ativos ou caixinhas existentes, ou “Não movimentar a conta corrente” ao lançar compras/vendas antigas.'],
             ['Resumo e distribuição', 'Valor atual estima a carteira com as cotações informadas. Total aplicado mostra o custo das posições abertas e reservas. Valorização/desvalorização compara o valor atual ao custo das posições abertas; só se realiza quando você vende. Ganhos realizados somam vendas e proventos. A distribuição separa o valor por classe.'],
-            ['Cadastrar ativo', 'Informe nome, código, tipo e moeda. Para renda fixa, também pode informar indexador, taxa anual e vencimento. As cotações e o câmbio são atualizados manualmente nesta versão.'],
-            ['Registrar operação', 'Escolha o ativo, o tipo (compra, venda ou dividendo) e se vai informar quantidade ou valor total. Depois informe quantidade/valor, preço por unidade, câmbio quando a moeda não for real e custos/taxas. Dividendo pede valor, data e destino: conta corrente, outro uso ou reinvestimento; observação é opcional.'],
-            ['Ativos e operações', '“Meus ativos” mostra quantidade, custo, cotação e valor estimado das posições. Atualize a cotação quando quiser. “Operações recentes” lista compras, vendas e proventos; excluir uma operação desfaz os lançamentos ligados a ela.'],
-            ['Caixinhas e reservas', '“Guardar” transfere dinheiro da conta corrente para a reserva; “Resgatar” transfere de volta. O depósito inicial também sai da conta corrente. Essas transferências aparecem no histórico, mas não contam como receita ou despesa. As reservas entram no patrimônio.']
+            ['Cadastrar ativo', 'Informe nome, código, tipo e moeda. Para renda fixa, também pode informar indexador, taxa anual e vencimento. Se você já possuía o ativo antes de usar o app, marque “Já tenho este ativo” para informar quantidade, total aplicado e cotação sem descontar da conta corrente.'],
+            ['Registrar operação', 'Escolha o ativo, o tipo (compra, venda ou dividendo) e se vai informar quantidade ou valor total. Para compras/vendas anteriores ao uso do app, marque “Não movimentar a conta corrente”. Dividendo pede valor, data e destino: conta corrente, outro uso ou reinvestimento.'],
+            ['Ativos e operações', '“Meus ativos” mostra quantidade, custo, cotação e valor estimado das posições. Atualize a cotação quando quiser. “Operações recentes” lista compras, vendas e proventos; excluir uma operação desfaz apenas os lançamentos ligados a ela.'],
+            ['Caixinhas e reservas', '“Guardar” transfere dinheiro da conta corrente para a reserva; “Resgatar” transfere de volta. Ao criar uma reserva que já existia, marque “Já tenho esse valor guardado” para não descontar da conta corrente. As reservas entram no patrimônio.']
         ]
     }
 };
@@ -487,16 +557,16 @@ document.querySelectorAll('.chip').forEach(function(c) { c.addEventListener('cli
 // Limpar dados para recomeçar
 const NOMES_LIMPEZA = { saldo: 'conta corrente', caixinhas: 'caixinhas e reservas', investimentos: 'investimentos e operações', moedas: 'moedas estrangeiras', gastos: 'gastos', entradas: 'entradas registradas', recebimentos: 'valores a receber', assinaturas: 'assinaturas', salario: 'salário', historico: 'histórico', contas: 'contas da casa' };
 $('btnMarcarTudo').addEventListener('click', function() { document.querySelectorAll('#sec-limpar input[type=checkbox]').forEach(function(c) { c.checked = true; }); });
-$('btnLimpar').addEventListener('click', function() {
+$('btnLimpar').addEventListener('click', async function() {
     const marcados = [].map.call(document.querySelectorAll('#sec-limpar input[type=checkbox]:checked'), function(c) { return c.value; });
-    if (!marcados.length) return alert('Marque o que você quer apagar.');
-    if (!confirm('Apagar: ' + marcados.map(function(m) { return NOMES_LIMPEZA[m]; }).join(', ') + '?\n\nIsso não pode ser desfeito.')) return;
+    if (!marcados.length) return nrskToast('Marque o que você quer apagar.', 'aviso');
+    if (!(await nrskConfirmar('Apagar: ' + marcados.map(function(m) { return NOMES_LIMPEZA[m]; }).join(', ') + '?\n\nIsso não pode ser desfeito.', { titulo: 'Limpar dados financeiros', okTexto: 'Apagar', perigo: true }))) return;
     const padrao = finPadrao();
     marcados.forEach(function(m) {
         if (m === 'contas') { listaContas = []; salvarContas(); }
         else if (m === 'investimentos') {
             const operacoesRemovidas = fin.operacoesInvestimento.slice();
-            fin.saldo = r2(fin.saldo - operacoesRemovidas.reduce(function(total, o) { return total + Number(o.valorCaixa || 0); }, 0));
+            fin.saldo = r2(fin.saldo - operacoesRemovidas.reduce(function(total, o) { return total + (o.vinculadoCaixa === false ? 0 : Number(o.valorCaixa || 0)); }, 0));
             const ids = new Set(operacoesRemovidas.map(function(o) { return o.id; }));
             fin.entradas = fin.entradas.filter(function(x) { return !(ids.has(x.operacaoId) || ids.has(x.id) && x.origem === 'investimento'); });
             const gastosDividendo = fin.gastos.filter(function(g) { return g.origem === 'investimento' && ids.has(g.operacaoId); });
@@ -510,6 +580,6 @@ $('btnLimpar').addEventListener('click', function() {
     });
     salvarFin(); renderTudo();
     document.querySelectorAll('#sec-limpar input[type=checkbox]').forEach(function(c) { c.checked = false; });
-    alert('Pronto! Os dados selecionados foram apagados.');
+    nrskToast('Os dados selecionados foram apagados.', 'sucesso');
 });
 renderTudo();

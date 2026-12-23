@@ -91,7 +91,7 @@ function carregarResumoFinancas() {
     let valorAtivos = 0;
     if (f && Array.isArray(f.ativos)) {
         valorAtivos = f.ativos.reduce(function(totalAtivos, ativo) {
-            let quantidade = 0;
+            let quantidade = Number(ativo.posicaoInicial && ativo.posicaoInicial.quantidade) || 0;
             (Array.isArray(f.operacoesInvestimento) ? f.operacoesInvestimento : []).filter(function(o) { return o.ativoId === ativo.id; })
                 .slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; }).forEach(function(o) {
                     if (o.tipo === 'compra') quantidade += Number(o.quantidade) || 0;
@@ -101,12 +101,30 @@ function carregarResumoFinancas() {
         }, 0);
     }
     const total = f ? (Number(f.saldo) || 0) + soma(f.caixinhas) + (Number(f.investimentos) || 0) + valorAtivos : 0;
+    const privado = typeof nrskPrivacidadeAtiva === 'function' && nrskPrivacidadeAtiva();
     b.classList.remove('badge-alert');
     if (pend > 0) { b.textContent = pend + ' conta(s) pendente(s)'; b.classList.add('badge-alert'); }
-    else if (total) b.textContent = 'Patrimônio: R$ ' + total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    else if (total) b.textContent = privado ? 'Patrimônio: R$ •••••' : 'Patrimônio: R$ ' + total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     else b.textContent = 'Nada cadastrado ainda';
 }
 carregarResumoFinancas();
+const btnPrivacidadeHome = document.getElementById('btnPrivacidadeHome');
+function atualizarBotaoPrivacidadeHome() {
+    if (!btnPrivacidadeHome) return;
+    const ativo = typeof nrskPrivacidadeAtiva === 'function' && nrskPrivacidadeAtiva();
+    btnPrivacidadeHome.setAttribute('aria-pressed', String(ativo));
+    btnPrivacidadeHome.title = ativo ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros';
+    const lbl = btnPrivacidadeHome.querySelector('span');
+    if (lbl) lbl.textContent = ativo ? 'Mostrar valores' : 'Ocultar valores';
+}
+if (btnPrivacidadeHome) {
+    atualizarBotaoPrivacidadeHome();
+    btnPrivacidadeHome.addEventListener('click', function() {
+        if (typeof nrskAlternarPrivacidade === 'function') nrskAlternarPrivacidade();
+        atualizarBotaoPrivacidadeHome();
+        carregarResumoFinancas();
+    });
+}
 
 function carregarResumoHorta() {
     const b = document.getElementById('resumoHorta'); if (!b) return;
@@ -174,7 +192,9 @@ function tipoDeChaveValido(chave, valor) {
             if (!Array.isArray(ativos) || !ativos.every(function(x) {
                 return x && Number.isSafeInteger(x.id) && typeof x.nome === 'string' && x.nome.trim() !== '' && formatosAtivos.indexOf(x.tipo) >= 0 &&
                     typeof (x.ticker || '') === 'string' && /^[A-Z]{3}$/.test(x.moeda || 'BRL') && isFinite(Number(x.cotacaoAtual)) && Number(x.cotacaoAtual) >= 0 &&
-                    isFinite(Number(x.cambioAtual)) && Number(x.cambioAtual) > 0 && (x.atualizadoEm === undefined || !x.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(x.atualizadoEm)) &&
+                    isFinite(Number(x.cambioAtual)) && Number(x.cambioAtual) > 0 &&
+                    (x.posicaoInicial === undefined || (!!x.posicaoInicial && isFinite(Number(x.posicaoInicial.quantidade)) && Number(x.posicaoInicial.quantidade) >= 0 && isFinite(Number(x.posicaoInicial.custoTotal)) && Number(x.posicaoInicial.custoTotal) >= 0)) &&
+                    (x.atualizadoEm === undefined || !x.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(x.atualizadoEm)) &&
                     (x.indexador === undefined || (typeof x.indexador === 'string' && x.indexador.length <= 40)) &&
                     (x.taxaAnual === undefined || (isFinite(Number(x.taxaAnual)) && Number(x.taxaAnual) >= 0)) &&
                     (x.vencimento === undefined || !x.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(x.vencimento));
@@ -184,13 +204,14 @@ function tipoDeChaveValido(chave, valor) {
                     !/^\d{4}-\d{2}-\d{2}$/.test(x.data || '') || !isFinite(Number(x.cambio)) || Number(x.cambio) <= 0 ||
                     !isFinite(Number(x.taxas || 0)) || Number(x.taxas || 0) < 0 || !isFinite(Number(x.valorCaixa)) ||
                     (x.observacao !== undefined && (typeof x.observacao !== 'string' || x.observacao.length > 120)) ||
+                    (x.vinculadoCaixa !== undefined && typeof x.vinculadoCaixa !== 'boolean') ||
                     (x.resultado !== undefined && !isFinite(Number(x.resultado)))) return false;
                 if (x.tipo === 'provento') return isFinite(Number(x.valor)) && Number(x.valor) > 0;
                 return isFinite(Number(x.quantidade)) && Number(x.quantidade) > 0 && isFinite(Number(x.preco)) && Number(x.preco) > 0 &&
                     (x.resultado === undefined || isFinite(Number(x.resultado)));
             }) || operacoes.some(function(x) { return !ativos.some(function(a) { return a.id === x.ativoId; }); })) return false;
             for (let i = 0; i < ativos.length; i++) {
-                let quantidade = 0;
+                let quantidade = Number(ativos[i].posicaoInicial && ativos[i].posicaoInicial.quantidade) || 0;
                 const lista = operacoes.filter(function(o) { return o.ativoId === ativos[i].id; }).slice()
                     .sort(function(x, y) { return String(x.data).localeCompare(String(y.data)) || x.id - y.id; });
                 for (let j = 0; j < lista.length; j++) {
@@ -273,20 +294,23 @@ async function compartilharBackupGeral() {
                 files: [salvo.uri],
                 dialogTitle: 'Compartilhar backup'
             });
+            if (typeof nrskRegistrarBackup === 'function') nrskRegistrarBackup();
             return;
         }
         if (backup.arquivo && navigator.share && navigator.canShare && navigator.canShare({ files: [backup.arquivo] })) {
             try {
                 await navigator.share({ files: [backup.arquivo], title: 'Backup do NORSK SV', text: 'Backup geral dos dados do NORSK SV.' });
+                if (typeof nrskRegistrarBackup === 'function') nrskRegistrarBackup();
                 return;
             } catch (erroCompartilhamento) {
                 if (erroCompartilhamento && erroCompartilhamento.name === 'AbortError') return;
             }
         }
         baixarJson(backup.conteudo, backup.nome);
-        alert('Este aparelho não disponibilizou o compartilhamento direto. O backup foi baixado; você pode enviá-lo pelo Quick Share ou por outro aplicativo.');
+        if (typeof nrskRegistrarBackup === 'function') nrskRegistrarBackup();
+        nrskToast('Backup baixado! Compartilhamento direto indisponível neste aparelho.', 'aviso');
     } catch (err) {
-        alert(err.message || 'Não foi possível preparar o backup para compartilhamento.');
+        nrskToast(err.message || 'Não foi possível preparar o backup para compartilhamento.', 'erro');
     }
 }
 
@@ -344,7 +368,7 @@ function importarBackupGeral(event) {
     const arquivo = event.target.files && event.target.files.item(0);
     if (!arquivo) return;
     if (arquivo.size > 100 * 1024 * 1024) {
-        alert('O arquivo excede 100 MB. Escolha um backup menor.');
+        nrskToast('O arquivo excede 100 MB. Escolha um backup menor.', 'erro');
         event.target.value = '';
         return;
     }
@@ -352,18 +376,18 @@ function importarBackupGeral(event) {
     leitor.onload = async function(e) {
         try {
             const pacote = normalizarBackupGeral(JSON.parse(e.target.result));
-            if (!confirm('O backup será validado e uma cópia de segurança atual será criada antes da restauração. Deseja continuar?')) return;
+            if (!(await nrskConfirmar('O backup será validado e uma cópia de segurança atual será criada antes da restauração. Deseja continuar?', { titulo: 'Restaurar backup geral', okTexto: 'Restaurar', perigo: true }))) return;
             if (!window.nrskArmazenamento) throw new Error('O armazenamento local do app não está disponível.');
             await window.nrskArmazenamento.restaurarPacote(pacote.dados, pacote.fotos, pacote.substituirFotos, pacote.substituirDados);
-            alert('Backup restaurado com sucesso. O app será atualizado agora.');
-            location.reload();
+            nrskToast('Backup restaurado com sucesso. Atualizando…', 'sucesso');
+            setTimeout(function() { location.reload(); }, 600);
         } catch (err) {
-            alert(err.message || 'Não foi possível restaurar o backup. Seus dados atuais foram preservados.');
+            nrskToast(err.message || 'Não foi possível restaurar o backup. Seus dados atuais foram preservados.', 'erro');
         } finally {
             event.target.value = '';
         }
     };
-    leitor.onerror = function() { alert('Não foi possível ler o arquivo selecionado.'); event.target.value = ''; };
+    leitor.onerror = function() { nrskToast('Não foi possível ler o arquivo selecionado.', 'erro'); event.target.value = ''; };
     leitor.readAsText(arquivo);
 }
 

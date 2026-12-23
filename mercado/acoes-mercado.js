@@ -85,6 +85,12 @@ function atualizarCampo(id, campo, valor) {
     const item = listaCompras.find(function(i) { return i.id === id; });
     if (item) {
         if (campo === 'marca') item.marca = valor;
+        if (campo === 'corredor') {
+            item.corredor = CORREDORES_MERCADO.indexOf(valor) >= 0 ? valor : 'Outros';
+            salvarDadosMercado();
+            if (typeof agruparPorCorredorAtivo === 'function' && agruparPorCorredorAtivo()) renderizarCorredor();
+            return;
+        }
         if (campo === 'unidade') {
             item.unidade = valor;
             item.tipoPreco = obterTipoPreco(item);
@@ -120,8 +126,38 @@ function atualizarCampo(id, campo, valor) {
     }
 }
 
+function atualizarPrevioCampo(id, campo, valor) {
+    const item = listaCompras.find(function(i) { return i.id === id; });
+    if (!item) return;
+    const parsed = parseFloat(valor);
+    if (campo === 'qtd') {
+        if (!isFinite(parsed) || parsed <= 0) return;
+        item.qtd = parsed;
+    } else if (campo === 'preco') {
+        item.preco = (isFinite(parsed) && parsed >= 0) ? parsed : 0;
+    } else {
+        return;
+    }
+    salvarDadosMercado();
+    atualizarSubtotalCard(item);
+    atualizarBarraResumo();
+}
+
 function removerItem(id) {
-    listaCompras = listaCompras.filter(function(i) { return i.id !== id; });
+    const idx = listaCompras.findIndex(function(i) { return i.id === id; });
+    if (idx < 0) return;
+    const removido = listaCompras[idx];
+    listaCompras.splice(idx, 1);
     salvarDadosMercado();
     renderizarTudo();
+    nrskToast('"' + removido.nome + '" removido da lista.', 'info', {
+        acaoTexto: 'Desfazer',
+        onAcao: function() {
+            if (!listaCompras.some(function(i) { return i.id === removido.id; })) {
+                listaCompras.splice(Math.min(idx, listaCompras.length), 0, removido);
+                salvarDadosMercado();
+                renderizarTudo();
+            }
+        }
+    });
 }

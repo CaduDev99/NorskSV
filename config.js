@@ -36,188 +36,142 @@
 
     var css = document.createElement('style');
     css.textContent =
-        ':root[data-tema="claro"]{--bg-color:#f2f5f3;--card-bg:#ffffff;--input-bg:#e8eeea;--text-main:#1b2420;--text-muted:#55625b;--border:#cdd7d1;color-scheme:light}\n' +
-        ':root[data-tema="escuro"]{color-scheme:dark}\n' +
-        'FIXBTN { color:#fff }\n' +
-        ':root[data-tema="claro"] .module-card:hover{background-color:#e1eae4}\n' +
-        
         '#btnConfigHome{font-size:1.45rem;line-height:1;padding:5px 14px}\n' +
         '#nrsk-cfg-btn{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:9998;width:46px;height:46px;border-radius:50%;border:2px solid var(--text-main);background:var(--accent);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45)}\n' +
-        '#nrsk-cfg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;width:290px;max-width:calc(100% - 24px);background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:12px;padding:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:inherit}\n' +
+        '#nrsk-cfg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;width:min(390px,calc(100% - 24px));max-height:88vh;overflow:auto;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:12px;padding:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:inherit}\n' +
         '#nrsk-cfg label{display:block;font-size:13px;color:var(--text-muted);margin:10px 0 4px}\n' +
         '#nrsk-cfg button,#nrsk-cfg input,#nrsk-cfg select{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text-main);font-size:14px;cursor:pointer}\n' +
         '#nrsk-avisos{position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top,0px));z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto;pointer-events:none}\n' +
         '#nrsk-avisos a{pointer-events:auto;display:block;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-left:5px solid var(--warning);border-radius:10px;padding:10px 12px;font-size:14px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}\n' +
-        '#nrsk-avisos a.urgente{border-left-color:#c0392b}';
-    css.textContent = css.textContent.replace('FIXBTN', ":root[data-tema=\"claro\"] .backup-actions button:hover,\n:root[data-tema=\"claro\"] .badge-alta,\n:root[data-tema=\"claro\"] .badge-baixa,\n:root[data-tema=\"claro\"] .badge-extra,\n:root[data-tema=\"claro\"] .badge-late,\n:root[data-tema=\"claro\"] .badge-low,\n:root[data-tema=\"claro\"] .badge-media,\n:root[data-tema=\"claro\"] .badge-ok,\n:root[data-tema=\"claro\"] .badge-out,\n:root[data-tema=\"claro\"] .badge-warn,\n:root[data-tema=\"claro\"] .btn-add,\n:root[data-tema=\"claro\"] .btn-add:hover,\n:root[data-tema=\"claro\"] .btn-back:hover,\n:root[data-tema=\"claro\"] .btn-clear-history:hover,\n:root[data-tema=\"claro\"] .btn-finish,\n:root[data-tema=\"claro\"] .btn-finish:hover,\n:root[data-tema=\"claro\"] .btn-status.active-faltou,\n:root[data-tema=\"claro\"] .edit-banner,\n:root[data-tema=\"claro\"] .mode-btn.active,\n:root[data-tema=\"claro\"] .module-badge,\n:root[data-tema=\"claro\"] .module-badge.badge-alert,\n:root[data-tema=\"claro\"] .qty-btn:hover,\n:root[data-tema=\"claro\"] .tab-btn.active,\n:root[data-tema=\"claro\"] button.btn-add,\n:root[data-tema=\"claro\"] button.btn-add:hover");
-    css.textContent += ".nrsk-footer{margin:36px auto 0;padding:16px 12px 28px;border-top:1px solid var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.55;max-width:900px}.nrsk-footer p{margin:2px 0}\n";
-    css.textContent += "\n.nrsk-add-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;border:2px dashed var(--accent);border-radius:8px;background:transparent;color:var(--text-main);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}\n.nrsk-add-btn .mais{font-size:1.5rem;line-height:1;color:var(--accent)}\n.nrsk-add-btn:hover{background:var(--primary);color:#fff}\n.nrsk-add-btn:hover .mais{color:#fff}\n:root[data-tema=\"claro\"] .mode-btn.active, :root[data-tema=\"claro\"] .mode-btn.active strong, :root[data-tema=\"claro\"] .mode-btn.active small,\n:root[data-tema=\"claro\"] .tab-btn.active, :root[data-tema=\"claro\"] .tab-btn.active span, :root[data-tema=\"claro\"] .mode-btn.active .mode-icon { color:#fff }\n:root[data-tema=\"claro\"] .mode-btn:not(.active):hover { background-color:#e1eae4 }\n@media (max-width:640px){\n  .summary-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}\n  .summary-grid>.summary-card:last-child:nth-child(odd){grid-column:1/-1}\n  .summary-card{padding:10px 12px!important;min-width:0}\n  .summary-card strong{font-size:1.02rem!important;overflow-wrap:anywhere}\n  .summary-card span{font-size:.72rem!important}\n  .saldo-edit{gap:6px}\n  .saldo-edit input{width:100%;min-width:0;flex:1 1 100%;padding:8px;font-size:14px}\n  .saldo-edit button{padding:8px 10px;font-size:13px}\n}\n";
-    css.textContent += ":root[data-tema=\"claro\"] .total-highlight,\n:root[data-tema=\"claro\"] .shop-card.status-pego,\n:root[data-tema=\"claro\"] .shop-card.status-pego .shop-title,\n:root[data-tema=\"claro\"] .diff-box.diff-ok,\n:root[data-tema=\"claro\"] .summary-card.card-paid strong,\n:root[data-tema=\"claro\"] .summary-card.card-paid,\n:root[data-tema=\"claro\"] .bill-card.status-paga,\n:root[data-tema=\"claro\"] .positivo { color:#1b6b43 }\n:root[data-tema=\"claro\"] .negativo { color:#b02a24 }\n:root[data-tema=\"claro\"] .diff-box.diff-alert { color:#8a5a00 }\n:root[data-tema=\"claro\"] .shop-card.status-pego { background-color:#e3f1e9 }\n";
-    css.textContent += ":root[data-tema=\"claro\"] .btn-status.active-pego, :root[data-tema=\"claro\"] .btn-pay.paid { color:#fff }\n";
-    css.textContent += "\n.backup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:background .15s,border-color .15s,transform .15s}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{background:var(--primary);border-color:var(--accent);color:#fff;transform:translateY(-1px)}\n.backup-actions a.btn-back{border-color:var(--accent)}\n.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}\n.ajuda-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10000;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}\n.ajuda-box{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:640px;width:100%}\n.ajuda-box h2{margin:10px 0 4px;font-size:1.2rem}.ajuda-box h4{margin:16px 0 6px;font-size:.95rem}.ajuda-box ul{padding-left:20px}.ajuda-box li{font-size:.92rem;line-height:1.5;margin-bottom:6px}\n.ajuda-box .ajuda-fechar{padding:9px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--primary);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}\n";
-    css.textContent += "@media (max-width:480px){.backup-actions{gap:6px}.backup-actions button,.backup-actions a.btn-back{padding:8px 12px;font-size:12.5px}.backup-actions #btnConfigHome,.backup-actions #btnAjuda{width:38px;height:38px;font-size:17px}}\n";
-    css.textContent += "\n/* Barra de ferramentas no mesmo padrão visual do painel de Finanças. */\n.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid rgba(108,196,151,.2);border-radius:10px;background:linear-gradient(145deg,#2b3530,#222a26);color:#dce5df;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;text-decoration:none;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .16s ease,border-color .16s ease,background .16s ease}\n.backup-actions button:hover,.backup-actions a.btn-back:hover{transform:translateY(-1px);border-color:rgba(108,196,151,.58);background:linear-gradient(145deg,#30463a,#26342c);color:#fff}\n.backup-actions .finance-tool-icon{width:16px;height:16px;flex:none;fill:none;stroke:#9fceb2;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px}\n.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;min-height:38px;padding:5px 11px 5px 6px;border:1px solid var(--border);border-radius:999px;background:rgba(74,120,98,.12);color:#dce5df;font:inherit;font-size:11px;font-weight:650;box-shadow:none}\n.backup-actions #btnAjuda.finance-help-button:hover{transform:none;border-color:#6cc497;background:rgba(74,120,98,.25)}\n.backup-actions #btnAjuda.finance-help-button span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(108,196,151,.45);border-radius:50%;background:#2d4c3e;color:#bfe5cd;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:1}\n.backup-actions #btnAjuda.finance-help-button b{font-size:11px;white-space:nowrap}\n@media(max-width:480px){.backup-actions{gap:7px}.backup-actions button,.backup-actions a.btn-back{min-height:39px;padding:8px 9px;font-size:10px}.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;padding:8px 9px;font-size:10px}.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;padding:5px 9px 5px 5px;font-size:10px}}\n";
-    css.textContent += "#nrsk-cfg{width:min(390px,calc(100% - 24px));max-height:88vh;overflow:auto}\n@media(max-width:700px){.backup-actions{gap:5px}.backup-actions .finance-tool-button{width:40px;height:40px;min-height:40px;flex:none;padding:0;gap:0;border-radius:11px}.backup-actions .finance-tool-button .tool-label,.backup-actions #btnConfigHome .tool-label,.backup-actions #btnAjuda.finance-help-button b{display:none}.backup-actions .finance-tool-button .finance-tool-icon{width:20px;height:20px}.backup-actions #btnConfigHome.finance-config-button{width:40px;height:40px;min-height:40px;padding:0;border-radius:11px}.backup-actions #btnAjuda.finance-help-button{width:40px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:50%}.backup-actions #btnAjuda.finance-help-button span{width:27px;height:27px}.fin-topbar .finance-help-button{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}.fin-topbar .finance-help-button b{display:none}}\n";
-    css.textContent += `
-:root[data-tema="claro"] {
-  --bg-color:#f2f5f3; --card-bg:#fff; --input-bg:#fff; --text-main:#18231d; --text-muted:#526258;
-  --primary:#315b46; --primary-hover:#3d6c53; --accent:#3d785c; --warning:#80570d; --border:#c5d1ca;
-  --surface-raised:#fff; --surface-soft:#e8efea; --outline-soft:rgba(39,76,55,.15); --green-glow:rgba(61,120,92,.18);
-}
-:root[data-tema="claro"] body { color:var(--text-main); }
-:root[data-tema="claro"] .module-card,
-:root[data-tema="claro"] .summary-card,
-:root[data-tema="claro"] .form-card,
-:root[data-tema="claro"] .extra-card,
-:root[data-tema="claro"] .item-card,
-:root[data-tema="claro"] .cult-card,
-:root[data-tema="claro"] .guia-card,
-:root[data-tema="claro"] .nota-card,
-:root[data-tema="claro"] .task-card,
-:root[data-tema="claro"] .shop-card,
-:root[data-tema="claro"] .plan-item,
-:root[data-tema="claro"] .bill-card,
-:root[data-tema="claro"] .chart-box,
-:root[data-tema="claro"] .lotes-box { color:var(--text-main); background:linear-gradient(145deg,#fff,#f5f8f6); border-color:var(--border); }
-:root[data-tema="claro"] .module-card:hover,
-:root[data-tema="claro"] .item-card:hover,
-:root[data-tema="claro"] .cult-card:hover,
-:root[data-tema="claro"] .guia-card:hover,
-:root[data-tema="claro"] .nota-card:hover { background:#eaf2ed; }
-:root[data-tema="claro"] input:not([type="checkbox"]):not([type="radio"]),
-:root[data-tema="claro"] select,
-:root[data-tema="claro"] textarea { color:#18231d; background:#fff; border-color:#b8c9be; }
-:root[data-tema="claro"] .modal-box,
-:root[data-tema="claro"] .planta-box,
-:root[data-tema="claro"] .nota-box,
-:root[data-tema="claro"] .ajuda-box,
-:root[data-tema="claro"] #nrsk-cfg { color:#18231d; background:#fff; border-color:#c5d1ca; }
-:root[data-tema="claro"] .finance-tool-button,
-:root[data-tema="claro"] .weather-refresh,
-:root[data-tema="claro"] .weather-settings-link,
-:root[data-tema="claro"] .nrsk-weather-settings button { color:#20372a; background:linear-gradient(145deg,#fff,#edf3ef); border-color:#c2d3c8; }
-:root[data-tema="claro"] .finance-tool-button:hover,
-:root[data-tema="claro"] .weather-refresh:hover,
-:root[data-tema="claro"] .weather-settings-link:hover { color:#fff; background:#315b46; }
-:root[data-tema="claro"] .finance-tool-icon { stroke:#315b46; }
-:root[data-tema="claro"] .weather-eyebrow,
-:root[data-tema="claro"] .weather-now-label { color:#426d53; }
-:root[data-tema="claro"] .weather-location-name,
-:root[data-tema="claro"] .weather-day-name,
-:root[data-tema="claro"] .weather-day-condition,
-:root[data-tema="claro"] .weather-forecast-heading > p,
-:root[data-tema="claro"] .weather-footer { color:#526258; }
-:root[data-tema="claro"] .weather-day-card { color:#18231d; background:#fff; border-color:#d4ded8; }
-:root[data-tema="claro"] .weather-day-card:first-child { background:#e8f1eb; }
-:root[data-tema="claro"] .weather-day-temps { color:#18231d; }
-:root[data-tema="claro"] .weather-day-rain { color:#22647a; }
-:root[data-tema="claro"] .weather-footer a { color:#315b46; }
-:root[data-tema="claro"] .weather-chevron { color:#315b46; background:#e8f1eb; border-color:#b8cdbf; }
-:root[data-tema="claro"] .nrsk-weather-settings { background:#edf4ef; }
-:root[data-tema="claro"] .nrsk-weather-settings .nrsk-weather-config-status { color:#315b46; }
-:root[data-tema="claro"] .fin-sidebar { color:#e5eee8; }
-`;
-    css.textContent += `
-:root[data-tema="claro"] .finance-help-button,
-:root[data-tema="claro"] .header-help-button,
-:root[data-tema="claro"] .fin-sidebar .fin-nav-link,
-:root[data-tema="claro"] .fin-sidebar .fin-brand { color:#f4f8f5 !important; }
-:root[data-tema="claro"] .fin-sidebar .fin-brand strong { color:#a4d7b7 !important; }
-:root[data-tema="claro"] .fin-sidebar .fin-nav-link.active,
-:root[data-tema="claro"] .fin-sidebar .fin-nav-link:hover { color:#fff !important; }
-:root[data-tema="claro"] .fin-sidebar .fin-nav button { color:#f1f6f2 !important; }
-:root[data-tema="claro"] .fin-sidebar .fin-nav button.active,
-:root[data-tema="claro"] .fin-sidebar .fin-nav button:hover { color:#fff !important; }
-:root[data-tema="claro"] .fin-sidebar .fin-nav-label,
-:root[data-tema="claro"] .fin-sidebar .fin-sidebar-bottom { color:#bdcfc3 !important; }
-:root[data-tema="claro"] .finance-help-button,
-:root[data-tema="claro"] .header-help-button,
-:root[data-tema="claro"] #btnAjuda.finance-help-button { background:#e7f0ea !important; color:#20372a !important; border-color:#acc5b5 !important; }
-:root[data-tema="claro"] .finance-help-button span,
-:root[data-tema="claro"] #btnAjuda.finance-help-button span { background:#d4e7da !important; color:#214c33 !important; border-color:#8eaf9a !important; }
-:root[data-tema="claro"] .finance-help-button b,
-:root[data-tema="claro"] #btnAjuda.finance-help-button b { color:#20372a !important; }
-:root[data-tema="claro"] .finance-tools .finance-tool-button,
-:root[data-tema="claro"] .backup-actions .finance-tool-button { background:#f7faf8 !important; color:#20372a !important; border-color:#b9cfc1 !important; }
-:root[data-tema="claro"] .finance-tools .finance-tool-button:hover,
-:root[data-tema="claro"] .backup-actions .finance-tool-button:hover { background:#e5f0e9 !important; color:#173b27 !important; border-color:#6d9e7f !important; }
-:root[data-tema="claro"] .finance-tools .finance-tool-icon,
-:root[data-tema="claro"] .backup-actions .finance-tool-icon { stroke:#285b3b !important; }
-:root[data-tema="claro"] #nrsk-cfg-btn { background:#e6f0e9 !important; color:#214b32 !important; border-color:#91b59d !important; }
-:root[data-tema="claro"] .backup-actions button.finance-config-button,
-:root[data-tema="claro"] .backup-actions #btnConfigHome.finance-config-button { background:#f7faf8 !important; color:#20372a !important; border:1px solid #b9cfc1 !important; border-radius:10px !important; box-shadow:0 5px 15px rgba(30,70,45,.10) !important; }
-:root[data-tema="claro"] .backup-actions button.finance-config-button:hover,
-:root[data-tema="claro"] .backup-actions #btnConfigHome.finance-config-button:hover { background:#e5f0e9 !important; color:#173b27 !important; border-color:#6d9e7f !important; }
-:root[data-tema="claro"] .backup-actions button.finance-config-button .finance-tool-icon,
-:root[data-tema="claro"] #nrsk-cfg-btn .finance-tool-icon { width:20px; height:20px; stroke:#285b3b !important; }
-:root[data-tema="claro"] #nrsk-cfg-btn { display:grid; place-items:center; width:42px; height:42px; border-width:1px; border-radius:11px; background:#f7faf8 !important; color:#214b32 !important; border-color:#b9cfc1 !important; box-shadow:0 5px 15px rgba(30,70,45,.14) !important; }
-:root[data-tema="claro"] #btnLancar.btn-lancar { color:#20372a !important; background:linear-gradient(145deg,#f7faf8,#e5f0e9) !important; border:1px solid #a9c3b2 !important; }
-:root[data-tema="claro"] #btnLancar.btn-lancar:hover { color:#fff !important; background:#315b46 !important; border-color:#315b46 !important; }
-:root[data-tema="claro"] .fin-main .field-label { color:#20372a !important; }
-:root[data-tema="claro"] .fin-main .field-wrap small { color:#526258 !important; }
-:root[data-tema="claro"] .fin-main .btn-lancar { color:#20372a !important; background:linear-gradient(145deg,#f7faf8,#e5f0e9) !important; border:1px solid #a9c3b2 !important; box-shadow:0 6px 18px rgba(30,70,45,.08) !important; }
-:root[data-tema="claro"] .fin-main .btn-lancar:hover { color:#fff !important; background:#315b46 !important; border-color:#315b46 !important; }
-:root[data-tema="claro"] input[type="checkbox"] { appearance:none; -webkit-appearance:none; display:inline-grid; place-content:center; flex:none; border:1px solid #8fa99a; border-radius:5px; background:#fff; accent-color:#315b46; }
-:root[data-tema="claro"] input[type="checkbox"]::after { content:""; width:10px; height:6px; border:solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); transform-origin:center; transition:transform .12s ease; }
-:root[data-tema="claro"] input[type="checkbox"]:checked { border-color:#315b46; background:#315b46; }
-:root[data-tema="claro"] input[type="checkbox"]:checked::after { transform:rotate(-45deg) scale(1); }
-:root[data-tema="claro"] #aba-investimentos .panel-card,
-:root[data-tema="claro"] #aba-investimentos .summary-card,
-:root[data-tema="claro"] #aba-investimentos .asset-card,
-:root[data-tema="claro"] #aba-investimentos .initial-position-grid { color:#18231d !important; background:#fff !important; border-color:#c5d5cb !important; }
-:root[data-tema="claro"] #aba-investimentos .invest-summary-grid .featured-card { background:linear-gradient(145deg,#e8f2eb,#f8fbf9) !important; border-left-color:#3d785c !important; }
-:root[data-tema="claro"] #aba-investimentos .panel-card h2,
-:root[data-tema="claro"] #aba-investimentos .summary-card span,
-:root[data-tema="claro"] #aba-investimentos .summary-card strong,
-:root[data-tema="claro"] #aba-investimentos .summary-card small,
-:root[data-tema="claro"] #aba-investimentos .asset-card h3,
-:root[data-tema="claro"] #aba-investimentos .asset-metrics strong,
-:root[data-tema="claro"] #aba-investimentos .operation-description strong { color:#18231d !important; }
-:root[data-tema="claro"] #aba-investimentos .section-subtitle,
-:root[data-tema="claro"] #aba-investimentos .asset-metrics small,
-:root[data-tema="claro"] #aba-investimentos .field-wrap small,
-:root[data-tema="claro"] #aba-investimentos .asset-footer,
-:root[data-tema="claro"] #aba-investimentos .operation-description small,
-:root[data-tema="claro"] #aba-investimentos .allocation-row small { color:#526258 !important; }
-:root[data-tema="claro"] #aba-investimentos .asset-ticker { color:#285b3b !important; }
-:root[data-tema="claro"] #aba-investimentos .field-label { color:#20372a !important; }
-:root[data-tema="claro"] #aba-investimentos .asset-type { color:#34483c !important; background:#edf3ef !important; }
-:root[data-tema="claro"] #aba-investimentos .asset-terms span { color:#634812 !important; background:#f7efd9 !important; }
-:root[data-tema="claro"] #aba-investimentos .asset-footer,
-:root[data-tema="claro"] #aba-investimentos .operation-row { border-color:#d6e0da !important; }
-:root[data-tema="claro"] #aba-investimentos .allocation-track { background:#e7eee9 !important; }
-:root[data-tema="claro"] #aba-investimentos .finance-form-toggle,
-:root[data-tema="claro"] #aba-investimentos .btn-small { color:#20372a !important; background:#f7faf8 !important; border-color:#aec5b6 !important; }
-:root[data-tema="claro"] #aba-investimentos .finance-form-toggle:hover,
-:root[data-tema="claro"] #aba-investimentos .btn-small:hover { color:#173b27 !important; background:#e5f0e9 !important; border-color:#6d9e7f !important; }
-:root[data-tema="claro"] #aba-investimentos .market-status,
-:root[data-tema="claro"] #aba-investimentos .count-pill { color:#234d35 !important; background:#e7f0ea !important; border-color:#b7cdbf !important; }
-:root[data-tema="claro"] #aba-investimentos .finance-form-status { color:#244c35 !important; background:#edf5ef !important; border-color:#c0d8c7 !important; }
-:root[data-tema="claro"] #aba-investimentos .operation-result.positivo,
-:root[data-tema="claro"] #aba-investimentos .asset-metrics .positivo { color:#1b6b43 !important; }
-:root[data-tema="claro"] #aba-investimentos .operation-result.negativo,
-:root[data-tema="claro"] #aba-investimentos .asset-metrics .negativo { color:#b02a24 !important; }
-:root[data-tema="claro"] #aba-investimentos .operation-icon { color:#285b3b !important; background:#e7f0ea !important; }
-:root[data-tema="claro"] #aba-investimentos .operation-icon.venda { color:#704f13 !important; background:#f7efd9 !important; }
-:root[data-tema="claro"] .add-currency-card { color:#20372a !important; background:linear-gradient(145deg,#fff,#edf3ef) !important; border-color:#9bb9a5 !important; }
-:root[data-tema="claro"] .add-currency-card strong,
-:root[data-tema="claro"] .add-currency-card small { color:#20372a !important; }
-:root[data-tema="claro"] .add-currency-card .add-currency-icon { color:#1c613c !important; background:#e4f1e8 !important; border-color:#75a688 !important; box-shadow:0 2px 8px rgba(31,84,52,.12); }
-:root[data-tema="claro"] .btn-mais { color:#1c613c !important; background:#f8fbf9 !important; border-color:#83a991 !important; box-shadow:0 2px 7px rgba(31,84,52,.12); font-weight:800; }
-:root[data-tema="claro"] .btn-mais:hover { color:#fff !important; background:#315b46 !important; border-color:#315b46 !important; }
-:root[data-tema="claro"] .weather-current-card { color:#18231d !important; background:#fff !important; border-color:#cbd8d0 !important; box-shadow:0 8px 25px rgba(30,70,45,.08) !important; }
-:root[data-tema="claro"] .weather-current-temp strong { color:#163b28 !important; }
-:root[data-tema="claro"] .weather-current-temp span { color:#42664f !important; }
-:root[data-tema="claro"] .weather-condition,
-:root[data-tema="claro"] .weather-feels { color:#46574d !important; }
-:root[data-tema="claro"] .weather-metric { color:#24382b !important; background:#eef4f0 !important; border-color:#d1ddd5 !important; }
-:root[data-tema="claro"] .weather-metric > span,
-:root[data-tema="claro"] .weather-metric small { color:#526258 !important; }
-:root[data-tema="claro"] .weather-metric strong { color:#173f2b !important; }
-:root[data-tema="claro"] .weather-icon-large { filter:drop-shadow(0 4px 5px rgba(32,70,42,.12)); }
-:root[data-tema="claro"] .fin-topbar .finance-help-button { background:#e7f0ea !important; color:#20372a !important; }
-`;
+        '#nrsk-avisos a.urgente{border-left-color:#c0392b}\n' +
+        '.nrsk-footer{margin:36px auto 0;padding:16px 12px 28px;border-top:1px solid var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.55;max-width:900px}.nrsk-footer p{margin:2px 0}\n' +
+        '.nrsk-add-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;border:2px dashed var(--accent);border-radius:8px;background:transparent;color:var(--text-main);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}\n' +
+        '.nrsk-add-btn .mais{font-size:1.5rem;line-height:1;color:var(--accent)}\n' +
+        '.nrsk-add-btn:hover{background:var(--primary);color:#fff}\n' +
+        '.nrsk-add-btn:hover .mais{color:#fff}\n' +
+        '@media (max-width:640px){.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.summary-grid>.summary-card:last-child:nth-child(odd){grid-column:1/-1}.summary-card{padding:10px 12px;min-width:0}.summary-card strong{font-size:1.02rem;overflow-wrap:anywhere}.summary-card span{font-size:.72rem}.saldo-edit{gap:6px}.saldo-edit input{width:100%;min-width:0;flex:1 1 100%;padding:8px;font-size:14px}.saldo-edit button{padding:8px 10px;font-size:13px}}\n' +
+        '.backup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n' +
+        '.backup-actions button,.backup-actions a.btn-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid rgba(108,196,151,.2);border-radius:10px;background:linear-gradient(145deg,#2b3530,#222a26);color:#dce5df;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .16s ease,border-color .16s ease,background .16s ease}\n' +
+        '.backup-actions button:hover,.backup-actions a.btn-back:hover{transform:translateY(-1px);border-color:rgba(108,196,151,.58);background:linear-gradient(145deg,#30463a,#26342c);color:#fff}\n' +
+        '.backup-actions a.btn-back{border-color:var(--accent)}\n' +
+        '.backup-actions .finance-tool-icon{width:16px;height:16px;flex:none;fill:none;stroke:#9fceb2;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n' +
+        '.backup-actions #btnConfigHome.finance-config-button{width:auto;height:auto;min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px}\n' +
+        '.backup-actions #btnAjuda.finance-help-button{width:auto;height:auto;min-height:38px;padding:5px 11px 5px 6px;border:1px solid var(--border);border-radius:999px;background:rgba(74,120,98,.12);color:#dce5df;font:inherit;font-size:11px;font-weight:650;box-shadow:none}\n' +
+        '.backup-actions #btnAjuda.finance-help-button:hover{transform:none;border-color:#6cc497;background:rgba(74,120,98,.25)}\n' +
+        '.backup-actions #btnAjuda.finance-help-button span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(108,196,151,.45);border-radius:50%;background:#2d4c3e;color:#bfe5cd;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:1}\n' +
+        '.backup-actions #btnAjuda.finance-help-button b{font-size:11px;white-space:nowrap}\n' +
+        '.ajuda-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10000;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}\n' +
+        '.ajuda-box{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:640px;width:100%}\n' +
+        '.ajuda-box h2{margin:10px 0 4px;font-size:1.2rem}.ajuda-box h4{margin:16px 0 6px;font-size:.95rem}.ajuda-box ul{padding-left:20px}.ajuda-box li{font-size:.92rem;line-height:1.5;margin-bottom:6px}\n' +
+        '.ajuda-box .ajuda-fechar{padding:9px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--primary);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}\n' +
+        '@media(max-width:700px){.backup-actions{gap:5px}.backup-actions .finance-tool-button{width:40px;height:40px;min-height:40px;flex:none;padding:0;gap:0;border-radius:11px}.backup-actions .finance-tool-button .tool-label,.backup-actions #btnConfigHome .tool-label,.backup-actions #btnAjuda.finance-help-button b{display:none}.backup-actions .finance-tool-button .finance-tool-icon{width:20px;height:20px}.backup-actions #btnConfigHome.finance-config-button{width:40px;height:40px;min-height:40px;padding:0;border-radius:11px}.backup-actions #btnAjuda.finance-help-button{width:40px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:50%}.backup-actions #btnAjuda.finance-help-button span{width:27px;height:27px}.fin-topbar .finance-help-button{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}.fin-topbar .finance-help-button b{display:none}}\n';
     document.head.appendChild(css);
+
+    // ---------- Bloqueio opcional por PIN local ----------
+    var CHAVE_PIN = 'nrskPin';
+    var CHAVE_DESBLOQUEADO = 'nrskDesbloqueado';
+    function lerPin() {
+        try {
+            var d = JSON.parse(localStorage.getItem(CHAVE_PIN) || 'null');
+            return d && d.ativo && typeof d.hash === 'string' && typeof d.salt === 'string' ? d : null;
+        } catch (e) { return null; }
+    }
+    function gerarSalt() {
+        var arr = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (var i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.prototype.map.call(arr, function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    async function hashPin(pin, salt) {
+        var texto = salt + ':' + String(pin);
+        if (window.crypto && crypto.subtle && typeof TextEncoder === 'function') {
+            var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+            return Array.prototype.map.call(new Uint8Array(buf), function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+        // Fallback determinístico (DJB2x2) apenas se crypto.subtle estiver indisponível
+        var h1 = 5381, h2 = 52711;
+        for (var i = 0; i < texto.length; i++) {
+            var c = texto.charCodeAt(i);
+            h1 = ((h1 << 5) + h1) ^ c;
+            h2 = ((h2 << 5) + h2) ^ c;
+        }
+        return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+    function mostrarTelaPin() {
+        var salvo = lerPin();
+        if (!salvo || document.getElementById('nrsk-pin-lock')) return;
+        var overlay = document.createElement('div');
+        overlay.id = 'nrsk-pin-lock';
+        overlay.className = 'nrsk-pin-lock';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Desbloquear NORSK SV');
+        var card = document.createElement('div');
+        card.className = 'nrsk-pin-card';
+        var img = document.createElement('img');
+        img.src = raiz + 'assets/logo.png';
+        img.alt = 'NORSK SV';
+        var h2 = document.createElement('h2');
+        h2.textContent = 'NORSK SV bloqueado';
+        var p = document.createElement('p');
+        p.textContent = 'Digite seu PIN para continuar.';
+        var inp = document.createElement('input');
+        inp.type = 'password';
+        inp.inputMode = 'numeric';
+        inp.maxLength = 8;
+        inp.autocomplete = 'off';
+        inp.className = 'nrsk-pin-input';
+        inp.setAttribute('aria-label', 'PIN');
+        var err = document.createElement('div');
+        err.className = 'nrsk-pin-err';
+        err.setAttribute('role', 'alert');
+        var pad = document.createElement('div');
+        pad.className = 'nrsk-pin-pad';
+        async function tentar() {
+            var digitado = inp.value.trim();
+            if (!digitado) return;
+            var h = await hashPin(digitado, salvo.salt);
+            if (h === salvo.hash) {
+                try { sessionStorage.setItem(CHAVE_DESBLOQUEADO, '1'); } catch (e) {}
+                overlay.remove();
+            } else {
+                inp.value = '';
+                err.textContent = 'PIN incorreto. Tente novamente.';
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+                inp.focus();
+            }
+        }
+        ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(function(k) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'nrsk-pin-key' + (k === 'OK' ? ' ok' : '');
+            b.textContent = k;
+            b.onclick = function() {
+                err.textContent = '';
+                if (k === '⌫') inp.value = inp.value.slice(0, -1);
+                else if (k === 'OK') tentar();
+                else if (inp.value.length < 8) inp.value += k;
+                inp.focus();
+            };
+            pad.appendChild(b);
+        });
+        inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); tentar(); }
+        });
+        card.appendChild(img); card.appendChild(h2); card.appendChild(p);
+        card.appendChild(inp); card.appendChild(err); card.appendChild(pad);
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+        setTimeout(function() { inp.focus(); }, 30);
+    }
+    try {
+        if (lerPin() && sessionStorage.getItem(CHAVE_DESBLOQUEADO) !== '1') {
+            if (document.body) mostrarTelaPin();
+            else document.addEventListener('DOMContentLoaded', mostrarTelaPin);
+        }
+    } catch (e) {}
 
     // ---------- Avisos ----------
     function isoDia(offset) {
@@ -421,15 +375,92 @@
             });
             window.nrskArmazenamento.persistido().then(function(ok) { st.textContent = ok ? '💾 Armazenamento protegido pelo navegador.' : '💾 Os dados também são espelhados em um segundo local do navegador.'; });
         }
-        br.onclick = function() {
-            if (!sel.value || !confirm('Substituir os dados atuais pela cópia de ' + sel.options[sel.selectedIndex].text + '?')) return;
+        br.onclick = async function() {
+            if (!sel.value) return;
+            var ok = await nrskConfirmar('Substituir os dados atuais pela cópia de ' + sel.options[sel.selectedIndex].text + '?', { titulo: 'Restaurar cópia automática', okTexto: 'Restaurar', perigo: true });
+            if (!ok) return;
             window.nrskArmazenamento.restaurarCopia(sel.value).then(function(resultado) {
-                if (!resultado || !resultado.ok) return alert('Não foi possível restaurar esta cópia. Os dados atuais foram mantidos.');
-                if (resultado.fotosFaltando) alert('Os dados foram restaurados, mas ' + resultado.fotosFaltando + ' foto(s) não estão nesta cópia antiga.');
-                location.reload();
-            }).catch(function() { alert('Falha ao restaurar a cópia. Os dados atuais foram mantidos.'); });
+                if (!resultado || !resultado.ok) return nrskToast('Não foi possível restaurar esta cópia. Os dados atuais foram mantidos.', 'erro');
+                if (resultado.fotosFaltando) nrskToast('Os dados foram restaurados, mas ' + resultado.fotosFaltando + ' foto(s) não estão nesta cópia antiga.', 'aviso');
+                setTimeout(function() { location.reload(); }, resultado.fotosFaltando ? 900 : 100);
+            }).catch(function() { nrskToast('Falha ao restaurar a cópia. Os dados atuais foram mantidos.', 'erro'); });
         };
-        [bt, bn, lb, hr, lc, sel, br, st].forEach(function(e) { p.appendChild(e); });
+        var pinBox = document.createElement('div');
+        pinBox.style.marginTop = '10px';
+        var pinLabel = document.createElement('label');
+        pinLabel.textContent = 'Bloqueio local por PIN:';
+        var pinAcao = document.createElement('button');
+        pinAcao.type = 'button';
+        var pinBloquear = document.createElement('button');
+        pinBloquear.type = 'button';
+        pinBloquear.style.marginTop = '6px';
+        pinBloquear.textContent = '🔒 Bloquear agora';
+        function atualizarUiPin() {
+            var ativo = !!lerPin();
+            pinAcao.textContent = ativo ? '🔓 Desativar / trocar PIN' : '🔒 Ativar PIN de acesso';
+            pinBloquear.style.display = ativo ? '' : 'none';
+        }
+        atualizarUiPin();
+        pinBloquear.onclick = function() {
+            try { sessionStorage.removeItem(CHAVE_DESBLOQUEADO); } catch (e) {}
+            p.style.display = 'none';
+            mostrarTelaPin();
+        };
+        pinAcao.onclick = async function() {
+            var salvo = lerPin();
+            if (!salvo) {
+                var res = await nrskDialogCampos({
+                    titulo: 'Ativar PIN local',
+                    mensagem: 'Escolha um PIN numérico de 4 a 8 dígitos. Ele fica salvo com hash neste aparelho.',
+                    okTexto: 'Ativar PIN',
+                    campos: [
+                        { nome: 'pin', label: 'Novo PIN (4 a 8 dígitos)', tipo: 'password', placeholder: '••••' },
+                        { nome: 'conf', label: 'Confirmar PIN', tipo: 'password', placeholder: '••••' }
+                    ]
+                });
+                if (!res) return;
+                var novo = String(res.pin || '').trim();
+                if (!/^\d{4,8}$/.test(novo)) return nrskToast('O PIN deve ter de 4 a 8 números.', 'erro');
+                if (novo !== String(res.conf || '').trim()) return nrskToast('Os dois PINs não coincidem.', 'erro');
+                var salt = gerarSalt();
+                var hash = await hashPin(novo, salt);
+                localStorage.setItem(CHAVE_PIN, JSON.stringify({ ativo: true, hash: hash, salt: salt }));
+                try { sessionStorage.setItem(CHAVE_DESBLOQUEADO, '1'); } catch (e) {}
+                atualizarUiPin();
+                nrskToast('Bloqueio por PIN ativado.', 'sucesso');
+                return;
+            }
+            var atual = await nrskPrompt('Digite o PIN atual para desativar ou trocar.', { titulo: 'Confirmar PIN atual', label: 'PIN atual', tipo: 'password', okTexto: 'Continuar' });
+            if (atual === null) return;
+            var hAtual = await hashPin(String(atual).trim(), salvo.salt);
+            if (hAtual !== salvo.hash) return nrskToast('PIN atual incorreto.', 'erro');
+            var desativar = await nrskConfirmar('PIN confirmado! Deseja desativar o bloqueio por PIN? (Cancele para apenas trocar.)', { titulo: 'Gerenciar PIN', okTexto: 'Desativar PIN', cancelarTexto: 'Trocar PIN', perigo: true });
+            if (desativar) {
+                localStorage.removeItem(CHAVE_PIN);
+                try { sessionStorage.removeItem(CHAVE_DESBLOQUEADO); } catch (e) {}
+                atualizarUiPin();
+                nrskToast('Bloqueio por PIN desativado.', 'sucesso');
+                return;
+            }
+            var troca = await nrskDialogCampos({
+                titulo: 'Trocar PIN',
+                mensagem: 'Digite o novo PIN numérico (4 a 8 dígitos).',
+                okTexto: 'Salvar novo PIN',
+                campos: [
+                    { nome: 'pin', label: 'Novo PIN', tipo: 'password', placeholder: '••••' },
+                    { nome: 'conf', label: 'Confirmar novo PIN', tipo: 'password', placeholder: '••••' }
+                ]
+            });
+            if (!troca) return;
+            var np = String(troca.pin || '').trim();
+            if (!/^\d{4,8}$/.test(np)) return nrskToast('O PIN deve ter de 4 a 8 números.', 'erro');
+            if (np !== String(troca.conf || '').trim()) return nrskToast('Os dois PINs não coincidem.', 'erro');
+            var ns = gerarSalt();
+            localStorage.setItem(CHAVE_PIN, JSON.stringify({ ativo: true, hash: await hashPin(np, ns), salt: ns }));
+            nrskToast('PIN atualizado.', 'sucesso');
+        };
+        pinBox.appendChild(pinLabel); pinBox.appendChild(pinAcao); pinBox.appendChild(pinBloquear);
+        [bt, bn, lb, hr, pinBox, lc, sel, br, st].forEach(function(e) { p.appendChild(e); });
         var alternar = function() { p.style.display = p.style.display === 'block' ? 'none' : 'block'; if (p.style.display === 'block') atualizarCopias(); };
         btn.onclick = alternar;
         document.addEventListener('pointerdown', function(evento) {

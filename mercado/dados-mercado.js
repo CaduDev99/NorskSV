@@ -30,7 +30,7 @@ function puxarFaltantesDoEstoque() {
     const faltantes = estoqueAtual.filter(function(i) { return i.quantidade <= i.minimo; });
 
     if (faltantes.length === 0) {
-        alert('Nenhum item com estoque baixo ou zerado no momento!');
+        nrskToast('Nenhum item com estoque baixo ou zerado no momento.', 'aviso');
         return false;
     }
 
@@ -58,15 +58,84 @@ function puxarFaltantesDoEstoque() {
 
     if (adicionados > 0) {
         salvarDadosMercado();
-        alert(adicionados + ' item(ns) trazido(s) do estoque para a lista!');
+        nrskToast(adicionados + ' item(ns) trazido(s) do estoque para a lista!', 'sucesso');
         return true;
     } else {
-        alert('Todos os itens em falta já estão na sua lista.');
+        nrskToast('Todos os itens em falta já estão na sua lista.', 'info');
         return false;
     }
 }
 
 const TIPOS_PRECO_VALIDOS = ['unidade', 'kg', '100g', 'L', '100ml', 'total'];
+const CORREDORES_MERCADO = ['Hortifrúti', 'Carnes', 'Laticínios', 'Padaria', 'Mercearia', 'Bebidas', 'Limpeza', 'Higiene', 'Outros'];
+const CHAVE_PRECOS_MERCADO = 'nrskHistoricoPrecos';
+
+function inferirCorredor(nome) {
+    const n = normalizarNome(nome);
+    if (!n) return 'Outros';
+    if (/(banana|maca|laranja|limao|tomate|cebola|alho|batata|cenoura|alface|rucula|brocolis|couve|abobrinha|morango|uva|mamao|melancia|melao|abacate|abacaxi|manga|pimentao|pepino|cheiro|coentro|salsa|cebolinha|fruta|verdura|legume|horti)/.test(n)) return 'Hortifrúti';
+    if (/(carne|frango|peixe|bife|patinho|acem|picanha|alcatra|file|moida|porco|suino|bisteca|costela|linguica|salsicha|bacon|calabresa|salmao|tilapia|sardinha|camarao|peito|coxa|sobrecoxa|ovo)/.test(n)) return 'Carnes';
+    if (/(leite|queijo|mussarela|prato|parmesao|requeijao|manteiga|margarina|iogurte|creme de leite|leite condensado|nata|ricota|cottage|danone|yakult)/.test(n)) return 'Laticínios';
+    if (/(pao|bolo|biscoito|bolacha|torrada|croissant|bisnaguinha|brioche|sonho|rosca|farinha de rosca|fermento)/.test(n)) return 'Padaria';
+    if (/(arroz|feijao|macarrao|massa|espaguete|penne|molho|extrato|oleo|azeite|vinagre|sal|acucar|cafe|cha|achocolatado|toddy|nescau|farinha|fuba|aveia|granola|cereal|milho|ervilha|atum|maionese|ketchup|mostarda|tempero|pimenta|oregano|pipoca|chocolate|bala|gelatina|mel|geleia|pipoca|lentilha|grao)/.test(n)) return 'Mercearia';
+    if (/(agua|refrigerante|coca|guarana|suco|cerveja|vinho|energetico|isotoni|cha gelado|sprite|fanta|pepsi|vodka|whisky|gin|refriger)/.test(n)) return 'Bebidas';
+    if (/(detergente|sabao|amaciante|desinfetante|agua sanitaria|cloro|esponja|bombril|saco de lixo|alvejante|multiuso|limpa|alcool|pano|vassoura|rodo|lava)/.test(n)) return 'Limpeza';
+    if (/(shampoo|condicionador|sabonete|pasta de dente|creme dental|escova|fio dental|desodorante|papel higienico|absorvente|algodao|cotonete|barbear|gillette|protetor|hidratante|enxaguante|fralda|lenco)/.test(n)) return 'Higiene';
+    return 'Outros';
+}
+
+function obterCorredor(item) {
+    if (item && item.corredor && CORREDORES_MERCADO.indexOf(item.corredor) >= 0) return item.corredor;
+    return inferirCorredor(item ? item.nome : '');
+}
+
+function lerHistoricoPrecos() {
+    try {
+        const raw = localStorage.getItem(CHAVE_PRECOS_MERCADO);
+        if (!raw) return {};
+        const d = JSON.parse(raw);
+        return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    } catch (e) { return {}; }
+}
+
+function registrarPrecosHistorico(itens) {
+    const hist = lerHistoricoPrecos();
+    const data = hojeISO();
+    let mudou = false;
+    (itens || []).forEach(function(item) {
+        const preco = Number(item.preco) || 0;
+        if (preco <= 0) return;
+        const chave = normalizarNome(item.nome);
+        if (!chave) return;
+        hist[chave] = { preco: Math.round(preco * 100) / 100, tipoPreco: obterTipoPreco(item), data: data };
+        mudou = true;
+    });
+    if (mudou) {
+        try { localStorage.setItem(CHAVE_PRECOS_MERCADO, JSON.stringify(hist)); } catch (e) {}
+    }
+}
+
+function formatarComparacaoPreco(item) {
+    const chave = normalizarNome(item.nome);
+    if (!chave) return '';
+    const reg = lerHistoricoPrecos()[chave];
+    if (!reg || !(Number(reg.preco) > 0)) return '';
+    const tipoAtual = obterTipoPreco(item);
+    if (reg.tipoPreco !== tipoAtual) return '';
+    const ultimo = Number(reg.preco);
+    const atual = Number(item.preco) || 0;
+    const unidadeRotulo = tipoAtual === 'total' ? '' : (tipoAtual === 'unidade' ? '/' + (item.unidade || 'un') : '/' + tipoAtual);
+    if (atual <= 0) {
+        return '<span class="price-hist">Últ.: ' + formatarMoeda(ultimo) + esc(unidadeRotulo) + '</span>';
+    }
+    const difPct = ((atual - ultimo) / ultimo) * 100;
+    if (Math.abs(difPct) < 0.5) {
+        return '<span class="price-hist same">Últ.: ' + formatarMoeda(ultimo) + ' (=)</span>';
+    }
+    const subiu = difPct > 0;
+    const pctTxt = (subiu ? '+' : '−') + Math.abs(difPct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+    return '<span class="price-hist ' + (subiu ? 'up' : 'down') + '">Últ.: ' + formatarMoeda(ultimo) + ' (' + pctTxt + (subiu ? ' ↑' : ' ↓') + ')</span>';
+}
 
 function tipoPrecoPadrao(unidade) {
     if (unidade === 'kg' || unidade === 'g') return 'kg';
@@ -189,11 +258,13 @@ function calcularResumoCarrinho() {
 
 function exportarBackupMercado() {
     nrskBaixarJson(listaCompras, 'lista_mercado_nrsk_sv_' + hojeISO() + '.json');
+    if (typeof nrskRegistrarBackup === 'function') nrskRegistrarBackup();
+    nrskToast('Backup da lista salvo.', 'sucesso');
 }
 
 function validarBackupMercado(dados) {
     const lista = nrskValidarListaBackup(dados);
-    if (!lista.every(function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim().length > 0 && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && Number(i.preco || 0) >= 0 && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0 && (i.tipoPreco === undefined || TIPOS_PRECO_VALIDOS.indexOf(i.tipoPreco) >= 0); })) {
+    if (!lista.every(function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim().length > 0 && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && Number(i.preco || 0) >= 0 && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0 && (i.tipoPreco === undefined || TIPOS_PRECO_VALIDOS.indexOf(i.tipoPreco) >= 0) && (i.corredor === undefined || CORREDORES_MERCADO.indexOf(i.corredor) >= 0); })) {
         throw new Error('O arquivo não contém uma lista de mercado válida.');
     }
     return lista;
@@ -205,20 +276,20 @@ async function importarBackupMercado(event, callbackSucesso) {
     const anterior = listaCompras;
     try {
         const dados = validarBackupMercado(await nrskLerJsonArquivo(arquivo, 50 * 1024 * 1024));
-        if (!confirm('Substituir a lista atual pelos ' + dados.length + ' item(ns) deste backup?')) return;
+        if (!(await nrskConfirmar('Substituir a lista atual pelos ' + dados.length + ' item(ns) deste backup?', { titulo: 'Restaurar lista', okTexto: 'Substituir', perigo: true }))) return;
         await nrskPrepararRestauracao(['nrskListaMercado']);
         listaCompras = dados;
         try { salvarDadosMercado(); } catch (e) { listaCompras = anterior; throw new Error('Não foi possível salvar a restauração. Os dados atuais foram mantidos.'); }
         callbackSucesso();
-        alert('Lista restaurada com sucesso!');
-    } catch (err) { alert(err.message || 'Não foi possível restaurar a lista.'); }
+        nrskToast('Lista restaurada com sucesso!', 'sucesso');
+    } catch (err) { nrskToast(err.message || 'Não foi possível restaurar a lista.', 'erro'); }
     finally { event.target.value = ''; }
 }
 
 function enviarComprasParaEstoque(valorPago) {
     const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego' && !i.enviado; });
     if (itensPegos.length === 0) {
-        alert('Nenhum item novo marcado como "✅ Peguei" para enviar (itens já enviados não são somados de novo).');
+        nrskToast('Nenhum item novo marcado como Peguei para enviar (itens já enviados não são somados de novo).', 'aviso');
         return false;
     }
 
@@ -264,6 +335,7 @@ function enviarComprasParaEstoque(valorPago) {
         itemMercado.enviado = true;
     });
 
+    registrarPrecosHistorico(itensPegos);
     localStorage.setItem('meuEstoqueCasa', JSON.stringify(estoqueAtual));
     salvarDadosMercado();
 
@@ -272,8 +344,8 @@ function enviarComprasParaEstoque(valorPago) {
     const pago = parseFloat(valorPago) > 0 ? parseFloat(valorPago) : totalLista;
     const gasto = registrarGasto({ desc: 'Compra no mercado (' + itensPegos.length + ' item(ns))', valor: pago, categoria: 'Mercado', origem: 'mercado' });
 
-    alert('Estoque atualizado com sucesso!\n• ' + atualizados + ' item(ns) somado(s)\n• ' + criados + ' novo(s) cadastrado(s)' +
-        (gasto ? '\n• ' + gasto.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' lançado(s) como gasto e descontado(s) da conta corrente' : ''));
+    nrskToast('Estoque atualizado: ' + atualizados + ' somado(s), ' + criados + ' novo(s)' +
+        (gasto ? ' · ' + gasto.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' lançado(s) em Finanças' : '') + '.', 'sucesso', { duracao: 5000 });
     return true;
 }
 
@@ -283,13 +355,13 @@ function gerarPdfMercado(apenasComprados, valorPagoCaixa) {
         : listaCompras;
 
     if (itensFiltrados.length === 0) {
-        alert(apenasComprados ? 'Nenhum item marcado como pego para gerar PDF.' : 'A lista está vazia.');
+        nrskToast(apenasComprados ? 'Nenhum item marcado como pego para gerar PDF.' : 'A lista está vazia.', 'aviso');
         return;
     }
 
     const dataEmissao = new Date().toLocaleDateString('pt-BR');
     const janelaPrint = window.open('', '_blank');
-    if (!janelaPrint) { alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.'); return; }
+    if (!janelaPrint) { nrskToast('O navegador bloqueou a janela do PDF. Permita pop-ups para este app e tente de novo.', 'erro'); return; }
     const resumo = calcularResumoCarrinho();
 
     const linhas = itensFiltrados.map(function(item) {

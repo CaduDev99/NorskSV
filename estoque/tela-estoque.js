@@ -81,7 +81,30 @@ function renderizar() {
     lista.innerHTML = '';
 
     if (itensFiltrados.length === 0) {
-        lista.innerHTML = '<p style="text-align:center;color:var(--text-muted);margin-top:20px;">Nenhum item encontrado.</p>';
+        if (estoque.length === 0) {
+            nrskRenderEmptyState(lista, {
+                icone: 'box',
+                titulo: 'Seu estoque está vazio',
+                texto: 'Cadastre alimentos, itens de limpeza ou ferramentas para controlar quantidades e validades.',
+                acaoTexto: '＋ Adicionar primeiro item',
+                onAcao: function() {
+                    if (window.nrskFormularios && window.nrskFormularios.itemForm) window.nrskFormularios.itemForm.abrir();
+                }
+            });
+        } else {
+            nrskRenderEmptyState(lista, {
+                icone: 'search',
+                titulo: 'Nenhum item encontrado',
+                texto: 'Tente limpar a busca ou mudar os filtros de categoria e status.',
+                acaoTexto: 'Limpar filtros',
+                onAcao: function() {
+                    inputBusca.value = '';
+                    selectCategoria.value = 'Todas';
+                    selectStatus.value = 'Todos';
+                    renderizar();
+                }
+            });
+        }
         return;
     }
 

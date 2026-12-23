@@ -32,7 +32,30 @@ function renderLista() {
         if (!busca) return true;
         return normalizarNome([n.titulo, n.texto, (n.itens || []).map(function(i) { return i.txt; }).join(' ')].join(' ')).indexOf(busca) !== -1;
     }).sort(function(a, b) { return (b.fixada ? 1 : 0) - (a.fixada ? 1 : 0) || b.atualizada - a.atualizada; });
-    if (!itens.length) { const p = document.createElement('p'); p.className = 'painel-vazio'; p.style.gridColumn = '1 / -1'; p.style.textAlign = 'center'; p.textContent = notas.length ? 'Nada encontrado.' : 'Nenhuma nota ainda. Toque em “＋ Nova nota” ou “＋ Nova lista”.'; box.appendChild(p); return; }
+    if (!itens.length) {
+        if (notas.length) {
+            nrskRenderEmptyState(box, {
+                icone: 'search',
+                titulo: 'Nenhuma nota encontrada',
+                texto: 'Nenhuma anotação corresponde à busca ou filtro atual.',
+                acaoTexto: 'Limpar busca',
+                onAcao: function() {
+                    $('notasBusca').value = '';
+                    $('notasFiltro').value = 'todas';
+                    renderLista();
+                }
+            });
+        } else {
+            nrskRenderEmptyState(box, {
+                icone: 'note',
+                titulo: 'Nenhuma nota ainda',
+                texto: 'Guarde ideias rápidas, lembretes ou listas com itens para marcar.',
+                acaoTexto: '＋ Nova nota',
+                onAcao: function() { novaNota('nota'); }
+            });
+        }
+        return;
+    }
     itens.forEach(function(n) {
         const c = document.createElement('div'); c.className = 'nota-card' + (n.cor ? ' cor-' + n.cor : '');
         c.tabIndex = 0; c.setAttribute('role', 'button');
@@ -112,10 +135,11 @@ $('btnNovaLista').addEventListener('click', function() { novaNota('lista'); });
 $('nTitulo').addEventListener('input', agendarSalvar);
 $('nTexto').addEventListener('input', agendarSalvar);
 $('nFixar').addEventListener('click', function() { if (!atual) return; atual.fixada = !atual.fixada; $('nFixar').classList.toggle('ativo', atual.fixada); gravarAtual(); });
-$('nExcluir').addEventListener('click', function() {
+$('nExcluir').addEventListener('click', async function() {
     if (!atual) return;
-    if (!vazia(atual) && !confirm('Excluir esta nota?')) return;
+    if (!vazia(atual) && !(await nrskConfirmar('Excluir esta nota?', { titulo: 'Excluir nota', okTexto: 'Excluir', perigo: true }))) return;
     const id = atual.id; clearTimeout(timer); notas = notas.filter(function(n) { return n.id !== id; }); atual = null; salvarNotas(); $('editorNota').style.display = 'none'; renderLista();
+    nrskToast('Nota excluída.', 'sucesso');
 });
 $('nFechar').addEventListener('click', fecharEditor);
 $('editorNota').addEventListener('click', function(e) { if (e.target === $('editorNota')) fecharEditor(); });
