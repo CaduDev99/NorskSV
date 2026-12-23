@@ -609,6 +609,13 @@ button:focus-visible, a:focus-visible {
 :root[data-tema="claro"] .nota-box,
 :root[data-tema="claro"] .ajuda-box,
 :root[data-tema="claro"] #nrsk-cfg { color: #18231d; background: #fff; border-color: #c5d1ca; }
+:root[data-tema="claro"] .ajuda-eyebrow { color: #426d53; }
+:root[data-tema="claro"] .ajuda-secao { background: #f4f8f5; border-color: #d6e2da; border-left-color: #3d785c; }
+:root[data-tema="claro"] .ajuda-secao h4 { color: #1e4d34; }
+:root[data-tema="claro"] .ajuda-secao li { color: #3c4f43; }
+:root[data-tema="claro"] .ajuda-box .ajuda-fechar { background: #eef3f0; color: #18231d; border-color: #c2d4c8; }
+:root[data-tema="claro"] .ajuda-link-manual { background: #e7f0ea; color: #1f4d35; border-color: #a9c4b3; }
+:root[data-tema="claro"] .ajuda-link-manual:hover { background: #315b46; color: #fff; border-color: #315b46; }
 
 /* Sidebar mantém contraste escuro em ambos os temas */
 :root[data-tema="claro"] .fin-sidebar { color: #e5eee8; }

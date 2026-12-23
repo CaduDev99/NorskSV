@@ -1,85 +1,317 @@
 (function() {
     'use strict';
+
+    var ICONES = {
+        inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M9.5 20v-5.5h5V20"></path></svg>',
+        estoque: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>',
+        mercado: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.8l2.2 11a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.95-1.56l1.35-6.54H6.1"></path></svg>',
+        tarefas: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><path d="m8.2 12.3 2.6 2.6 5.2-5.4"></path></svg>',
+        financas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path><circle cx="17.2" cy="13" r=".7"></circle></svg>',
+        horta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg>',
+        notas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg>',
+        config: '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="11" cy="18" r="2"></circle></svg>'
+    };
+
     var modulos = [
-        { id:'inicio', icon:'🏠', nome:'Página inicial', resumo:'Navegação, clima, cópias de segurança e avisos.', intro:'A página inicial reúne os atalhos para todos os módulos e mostra um resumo do que precisa de atenção.', secoes:[
-            ['Navegar pelo aplicativo',['Selecione um cartão na página inicial ou use o menu lateral. No celular, toque no botão de três linhas para abrir o menu e toque fora dele para fechar.']],
-            ['Previsão do tempo',['Configure a cidade ou permita a localização nas Configurações. A previsão atual mostra temperatura, umidade e chuva. Toque em “Previsão para 15 dias” para expandir ou recolher os próximos dias. A previsão precisa de internet; os dados recentes podem permanecer salvos no aparelho.']],
-            ['Backup e restauração',['“Compartilhar backup” cria uma cópia geral e abre as opções de compartilhamento do aparelho. “Carregar backup” escolhe um arquivo JSON e restaura os dados depois de validar o conteúdo e criar uma cópia de segurança local. Guarde o arquivo em um local seguro.']],
-            ['Avisos',['Os avisos podem indicar itens vencendo ou abaixo do mínimo, contas próximas do vencimento e tarefas. Ative as notificações nas Configurações para autorizar os avisos do aparelho.']]
-        ]},
-        { id:'estoque', icon:'📦', nome:'Estoque', resumo:'Itens, quantidades, lotes, validades e reposição.', intro:'Use o Estoque para acompanhar produtos guardados, onde estão, quanto resta e quando vencem.', secoes:[
-            ['Cadastrar um item',['Preencha nome e categoria. Local de armazenamento é opcional. Informe quantidade atual, unidade e quantidade mínima. As datas de armazenamento e validade ajudam no controle. Toque em “Adicionar item ao estoque”.']],
-            ['Atualizar quantidades',['Use os controles de mais e menos no cartão do item. O botão de edição permite corrigir nome, categoria, unidade, local e demais campos; o botão de exclusão remove o registro.']],
-            ['Lotes e validade',['Abra “Lotes” para registrar compras ou porções com quantidades e validades diferentes. Ao consumir, o aplicativo usa primeiro o lote com vencimento mais próximo. Itens enviados pelo Mercado entram como novos lotes; revise e informe a validade.']],
-            ['Alertas e filtros',['Os cartões do topo resumem volume, itens abaixo do mínimo e itens vencidos ou vencendo. Use busca e filtros para localizar itens por categoria, situação ou validade.']],
-            ['Relatório e cópia',['“Salvar PDF” gera um relatório do estoque. “Backup” salva os dados do módulo em JSON; “Carregar backup” substitui o estoque após confirmação.']]
-        ]},
-        { id:'mercado', icon:'🛒', nome:'Mercado', resumo:'Planeje a lista, registre a compra e envie itens ao estoque.', intro:'O Mercado tem dois modos. Deslize para os lados no celular ou toque nas abas para alternar entre o planejamento e a compra.', secoes:[
-            ['1. Montar lista',['Adicione nome, quantidade, unidade e, se desejar, marca preferida. Edite ou remova itens antes de ir às compras. “Puxar faltantes” importa do Estoque os itens que chegaram ao mínimo.']],
-            ['Guardar a lista',['Use “Salvar / Backup da Lista” para baixar uma cópia. “Carregar backup” restaura uma lista salva. “Limpar” remove os itens planejados depois de uma confirmação.']],
-            ['2. Modo Mercado',['Ao encontrar um produto, marque “Peguei” e informe marca, quantidade e preço. Para um item não planejado, use “Pegou algo fora da lista?” e adicione-o ao carrinho. O total acompanha os itens marcados.']],
-            ['Finalizar e conferir',['Toque em “Finalizar Compra”, informe o total cobrado no caixa e confira a diferença. Gere PDF ou backup do comprovante quando precisar.']],
-            ['Enviar para o Estoque',['Depois de finalizar, “Enviar Itens Pegos para o Estoque” cria lotes novos para os produtos comprados e registra o gasto em Finanças. Cada compra só pode ser enviada uma vez. Confirme as unidades e complete as validades no Estoque.']]
-        ]},
-        { id:'tarefas', icon:'✅', nome:'Tarefas', resumo:'Organize compromissos e acompanhe o que foi concluído.', intro:'As tarefas podem ter categoria, prioridade, data e hora. Use as abas Pendentes e Histórico para separar o que falta do que já foi feito.', secoes:[
-            ['Criar uma tarefa',['Toque em “Nova tarefa”, informe título, categoria, prioridade e, se necessário, data e hora. Confirme em “Adicionar Tarefa”.']],
-            ['Acompanhar e concluir',['Use os filtros por categoria para reduzir a lista. Marque uma tarefa como feita para movê-la ao Histórico Concluídas. Reabra-a se precisar. O histórico pode ser limpo pelo botão correspondente.']],
-            ['Alternar as abas',['No celular, deslize para a esquerda ou direita sobre a área da lista para alternar entre Pendentes e Histórico. Também é possível tocar diretamente nas abas.']],
-            ['Lembretes e relatórios',['Escolha em Configurações o horário do lembrete para as tarefas de amanhã. “Salvar PDF”, “Backup” e “Carregar backup” cuidam dos dados de tarefas.']]
-        ]},
-        { id:'financas', icon:'💰', nome:'Finanças', resumo:'Conta corrente, lançamentos, contas, investimentos e reservas.', intro:'Finanças tem duas visões: Visão geral e Investimentos. No celular, deslize para os lados para alternar. A carteira aparece somada na Visão geral.', secoes:[
-            ['Conta corrente e carteira',['Na Visão geral, use os cartões e formulários para cadastrar saldos e lançamentos. A carteira soma os ativos detalhados e as reservas; esse total aparece automaticamente na Visão geral. Moedas estrangeiras ficam separadas e não são convertidas automaticamente para reais.']],
-            ['Visão geral: caixa e moedas',['O cartão Conta corrente tem controles para somar, tirar ou definir o saldo. Moedas estrangeiras ficam em cartões separados e não são convertidas automaticamente para reais.']],
-            ['Lançamentos do mês',['Gasto desconta do caixa. Entrada soma ao caixa. “A receber” agenda um valor e, quando recebido, entra no caixa. Assinaturas e salário ajudam a projetar o mês. Use o histórico para revisar lançamentos.']],
-            ['Contas da casa',['Cadastre nome, categoria, valor, vencimento e se a conta se repete mensalmente. Ao marcar como paga, o valor sai do caixa; desmarcar devolve o valor. A lista e o histórico ficam recolhidos até tocar em “Ver contas e histórico”.']],
-            ['Investimentos: ativos e operações',['Cadastre cada ativo com classe, moeda e cotação atual. Registre compras, vendas e proventos com data, quantidade, preço, câmbio e taxas quando aplicável. Compras, vendas e proventos movimentam a conta corrente e aparecem no histórico geral. Atualize cotações manualmente.']],
-            ['Reservas e caixinhas',['“Adicionar nova caixinha” abre o cadastro. Guardar transfere do caixa para a reserva; resgatar faz o caminho inverso. Essas transferências não entram como receitas ou despesas.']],
-            ['PDF, backup e histórico',['O PDF reúne o panorama, contas e investimentos. O backup salva Finanças e contas; restaurar cria uma cópia segura antes de substituir os dados. O histórico mostra entradas, saídas e transferências.']]
-        ]},
-        { id:'horta', icon:'🌱', nome:'Horta', resumo:'Culturas, registros de manejo, fotos e guia de plantio.', intro:'A Horta reúne o acompanhamento das culturas e o guia de plantio. Deslize para os lados no celular ou toque nas abas.', secoes:[
-            ['Cadastrar e acompanhar culturas',['Em “Minhas culturas”, adicione planta, local, quantidade, data de plantio e mês previsto da colheita. O ciclo pode sugerir a colheita. Use o filtro para ver culturas ativas, colhidas ou todas. Marque Colhi quando terminar.']],
-            ['Registros da cultura',['Abra uma cultura para registrar ações de manejo, como rega, adubação, poda, transplante, pragas ou observações. Os registros ficam ligados à cultura correspondente.']],
-            ['Fotos de evolução',['Adicione imagens da câmera ou galeria para acompanhar o crescimento ao longo do tempo. A ficha do Guia de plantio mostra uma imagem de referência quando disponível e informa quando não consegue carregá-la sem internet.']],
-            ['Guia de plantio',['Escolha Hortaliças, Temperos ou Ervas medicinais. Selecione região, pesquise pelo nome e use “Só o que dá para plantar este mês”. Toque numa planta para abrir a ficha com informações de cultivo e identificação.']]
-        ]},
-        { id:'notas', icon:'📝', nome:'Bloco de Notas', resumo:'Escreva notas ou crie listas de itens marcáveis.', intro:'O Bloco de Notas organiza textos livres e listas. Use a busca e o filtro para encontrar os registros.', secoes:[
-            ['Criar notas ou listas',['“Nova nota” abre um texto livre. “Nova lista” cria itens que podem ser marcados, como uma lista de compras ou checklist.']],
-            ['Editar e organizar',['Toque em um cartão para editar. Notas são salvas automaticamente. Em listas, digite um item e pressione Enter ou o botão de mais; marque o que concluiu e use “Remover itens marcados” para limpar.']],
-            ['Buscar e filtrar',['Pesquise pelo título ou conteúdo. O filtro oferece Tudo, Só notas e Só listas. No celular, deslize para os lados para percorrer esses filtros.']],
-            ['Fixar, colorir e excluir',['Use o alfinete para manter uma nota no topo, escolha uma cor pelos círculos e toque na lixeira para excluir. Notas vazias são descartadas.']]
-        ]},
-        { id:'config', icon:'⚙️', nome:'Configurações e dados', resumo:'Temas, notificações, cópias e restauração.', intro:'O botão de engrenagem abre as opções gerais em qualquer módulo. Toque fora do painel ou pressione Esc para fechá-lo.', secoes:[
-            ['Tema claro e escuro',['Escolha o tema nas Configurações. A preferência é mantida neste aparelho.']],
-            ['Notificações',['Ative a permissão para receber alertas. No Android, o aparelho agenda avisos de tarefas, validade de estoque e contas. O aplicativo usa o toque Norsk SV incluído no pacote. No Windows, o som toca enquanto o aplicativo está aberto quando um aviso aparece.']],
-            ['Cópias automáticas e backup',['O aplicativo conserva cópias locais recentes. Além delas, use Compartilhar backup periodicamente para manter um arquivo fora do aparelho. A restauração substitui os dados correspondentes; confira o conteúdo e mantenha uma cópia antes de restaurar.']],
-            ['Uso sem internet',['Estoque, listas, tarefas, notas e finanças ficam no aparelho e podem ser usados offline. A previsão do tempo e as imagens da internet precisam de conexão.']]
-        ]}
+        {
+            id: 'inicio',
+            nome: 'Página inicial e navegação',
+            resumo: 'Barra inferior mobile, clima local, modo privacidade, backups e avisos.',
+            intro: 'A página inicial reúne os atalhos para todos os módulos e resume o que precisa de atenção no seu dia a dia.',
+            nota: 'O rodapé do menu lateral exibe há quanto tempo o último backup foi realizado. Tudo funciona 100% offline — incluindo a fonte Inter embutida no app.',
+            secoes: [
+                ['Navegar pelo aplicativo', [
+                    'No computador, use o menu lateral unificado (presente em todos os módulos, inclusive em Finanças) ou os cartões da página inicial.',
+                    'No celular, a barra inferior dá acesso direto a Início, Estoque, Mercado, Tarefas e Finanças. O botão de três linhas no topo abre o menu completo (com Horta, Notas e Manual).'
+                ]],
+                ['Modo privacidade', [
+                    'Toque em “Ocultar valores” no topo da Home (ou “Ocultar” em Finanças) para mascarar saldos, contas, investimentos e detalhes do gráfico como R$ •••••.',
+                    'A preferência fica salva e é compartilhada entre a Home e Finanças.'
+                ]],
+                ['Previsão do tempo', [
+                    'Escolha sua cidade em ⚙️ Configurações ou permita usar a localização do aparelho. Toque em “Previsão para 15 dias” para expandir ou recolher os próximos dias.',
+                    'No celular, caso a localização falhe, o app informa o motivo (permissão negada, GPS indisponível ou tempo esgotado). A previsão requer internet; os dados recentes ficam exibidos localmente.'
+                ]],
+                ['Backup, restauração e avisos', [
+                    '“Compartilhar backup” gera uma cópia geral em JSON e abre as opções de compartilhamento ou download.',
+                    '“Carregar backup” valida o conteúdo e cria automaticamente uma cópia segura antes de substituir seus dados.',
+                    'Todos os avisos, confirmações e alertas de ação usam janelas e toasts próprios do NORSK SV (compatíveis com tema escuro e claro).'
+                ]]
+            ]
+        },
+        {
+            id: 'estoque',
+            nome: 'Estoque',
+            resumo: 'Itens, quantidades, lotes com validade FIFO, alertas e relatórios.',
+            intro: 'Use o Estoque para controlar produtos de curto e longo prazo, onde estão guardados, quanto resta e quando vencem.',
+            nota: 'Ao consumir um item com mais de um lote, o aplicativo sempre baixa primeiro o lote com validade mais próxima (método PEPS/FIFO).',
+            secoes: [
+                ['Cadastrar e editar itens', [
+                    'Toque em “＋ Adicionar item ao estoque” e informe nome, categoria, local (opcional), quantidade atual, unidade, estoque mínimo e datas.',
+                    'O botão ✏️ abre o formulário já preenchido para edição; 🗑️ exclui após confirmação no modal do app.'
+                ]],
+                ['Atualizar quantidades e lotes', [
+                    'Use − e + para consumir ou repor rapidamente.',
+                    'Abra “📦 Lotes” no cartão para ver cada compra separada, adicionar novos lotes, ajustar datas de validade ou remover lotes.',
+                    'Itens enviados a partir do Mercado entram automaticamente como lotes novos — complete a validade depois.'
+                ]],
+                ['Alertas, busca e filtros', [
+                    'Os cartões do topo mostram o volume total (kg/L), os itens abaixo do mínimo e os vencidos ou vencendo nos próximos 60 dias.',
+                    'Filtre por categoria e status, pesquise por nome ou local e ordene por validade mais próxima, mais antigo ou A–Z.'
+                ]],
+                ['Relatório e backup', [
+                    '“Salvar PDF” gera um relatório da lista atual filtrada. “Backup” e “Carregar backup” salvam ou restauram apenas o Estoque.'
+                ]]
+            ]
+        },
+        {
+            id: 'mercado',
+            nome: 'Mercado',
+            resumo: 'Cálculo por unidade/kg/100g/L, corredores, histórico de preços e desfazer.',
+            intro: 'O Mercado possui duas abas: Montar Lista e Modo Mercado. No celular, deslize o dedo para os lados para alternar com animação fluida.',
+            nota: 'O subtotal é recalculado em tempo real enquanto você digita a quantidade ou o preço, mostrando a fórmula aplicada no rodapé de cada cartão.',
+            secoes: [
+                ['1. Montar lista', [
+                    'Adicione nome, marca preferida (opcional), quantidade e unidade. “Puxar faltantes” traz do Estoque tudo que está abaixo do mínimo.',
+                    'Se remover um item por engano, toque em “Desfazer” no aviso rápido (toast) que aparece no canto da tela.'
+                ]],
+                ['2. Modo Mercado e base de preço', [
+                    'Marque “Peguei” ou “Não tinha” e preencha marca, quantidade e preço. Seletor de base de preço aceita R$/un (ou pct/cx), R$/kg, R$/100g, R$/L, R$/100ml ou valor Total.',
+                    'Pegou algo fora da lista? Use “＋ Pegou algo fora da lista?” para adicionar direto ao carrinho.'
+                ]],
+                ['Agrupamento por corredor', [
+                    'Toque em “Agrupar por corredor” no Modo Mercado para organizar a compra em seções: Hortifrúti, Carnes, Laticínios, Padaria, Mercearia, Bebidas, Limpeza, Higiene e Outros.',
+                    'O app sugere o corredor automaticamente pelo nome do item e você pode trocá-lo no seletor de cada cartão.'
+                ]],
+                ['Histórico do último preço pago', [
+                    'Ao finalizar e enviar a compra, o último preço pago de cada item fica registrado no aparelho.',
+                    'Nas próximas idas ao mercado, o cartão mostra o valor anterior e indica se o preço atual subiu (↑), baixou (↓) ou manteve (=) em percentual.'
+                ]],
+                ['Finalizar e enviar ao Estoque', [
+                    'Toque em “✅ Finalizar Compra”, informe quanto deu no caixa para conferir a diferença e gere PDF ou backup (.json).',
+                    '“📦 Enviar Itens Pegos para o Estoque” cria lotes novos (convertendo kg↔g e L↔ml quando compatíveis) e lança o gasto em Finanças automaticamente. Itens já enviados não são somados de novo.'
+                ]]
+            ]
+        },
+        {
+            id: 'tarefas',
+            nome: 'Tarefas & Agenda',
+            resumo: 'Compromissos, prioridades, histórico concluído e lembretes diários.',
+            intro: 'Organize afazeres da casa, trabalho e manutenções com prioridade, data e hora. No celular, deslize entre Pendentes e Histórico Concluídas.',
+            secoes: [
+                ['Criar tarefas', [
+                    'Toque em “＋ Nova tarefa”, informe título, categoria, prioridade (alta, média ou baixa) e, se desejar, data e horário.'
+                ]],
+                ['Concluir e gerenciar histórico', [
+                    'Marque a caixa de seleção para mover a tarefa ao Histórico Concluídas (com registro de data e hora). Você pode reabri-la quando quiser.',
+                    'Use o filtro por categoria e o botão “🧹 Limpar Histórico” para remover apenas as concluídas.'
+                ]],
+                ['Lembretes, PDF e backup', [
+                    'Defina em ⚙️ Configurações a partir de que horário deseja receber o lembrete das tarefas de amanhã.',
+                    '“Salvar PDF”, “Backup” e “Carregar backup” cuidam exclusivamente do módulo de Tarefas.'
+                ]]
+            ]
+        },
+        {
+            id: 'financas',
+            nome: 'Finanças & Investimentos',
+            resumo: 'Saldo, primeira configuração sem caixa, gráfico interativo, contas e carteira.',
+            intro: 'Finanças agora usa o menu lateral unificado do app e divide o conteúdo em duas abas: Visão geral e Investimentos. No celular, deslize para os lados para trocar de aba.',
+            nota: 'Vai começar a usar o app com investimentos ou reservas já existentes? Use “= Definir” na Conta corrente e o card “Primeira configuração” em Investimentos para não descontar do saldo nem criar receitas falsas.',
+            secoes: [
+                ['Visão geral: saldo, moedas e privacidade', [
+                    'O cartão Conta corrente permite somar, tirar ou definir o valor real. Moedas estrangeiras ficam em cartões separados, sem conversão automática.',
+                    'O botão “Ocultar” mascara todos os valores financeiros (incluindo o detalhe do gráfico) como R$ •••••.'
+                ]],
+                ['Gráfico interativo dos últimos 6 meses', [
+                    'Toque em qualquer barra/mês do gráfico (ou use Tab + Enter) para exibir logo abaixo o total exato de entradas, saídas e o saldo daquele mês.'
+                ]],
+                ['Lançamentos e contas da casa', [
+                    'Gastos descontam da conta corrente; entradas somam; “A receber” agenda valores futuros; assinaturas e salário ajudam a projetar o fim do mês.',
+                    'Contas fixas ou avulsas ficam na mesma visão. Ao marcar como paga, o valor sai da conta corrente; ao desmarcar, volta. Abra “Ver contas e histórico” para filtrar e gerenciar.'
+                ]],
+                ['Investimentos e primeira configuração', [
+                    'O card “Primeira configuração” traz atalhos para cadastrar ativo que já possui (posição inicial), compra/venda antiga (sem mexer no caixa) ou caixinha existente.',
+                    'Para atualizar preço de ativos, use o modal único de cotação (que já pede o câmbio quando o ativo está em moeda estrangeira).',
+                    'Compras, vendas e dividendos ficam vinculados corretamente; excluir uma operação reverte apenas os lançamentos dela.'
+                ]],
+                ['Caixinhas, PDF e backup', [
+                    '“Guardar” transfere da conta corrente para a reserva; “Resgatar” devolve à conta — sem distorcer receitas nem despesas.',
+                    'O PDF gera o panorama completo. O backup salva Finanças e contas da casa juntos, atualiza o lembrete de último backup e cria cópia segura antes de restaurar.'
+                ]]
+            ]
+        },
+        {
+            id: 'horta',
+            nome: 'Horta',
+            resumo: 'Culturas, registros de manejo, evolução em fotos e guia por região.',
+            intro: 'Acompanhe tudo o que você planta e consulte épocas de plantio. No celular, deslize entre Minhas culturas e Guia de plantio.',
+            nota: 'O guia de plantio é uma referência geral. As informações sobre ervas medicinais são de uso tradicional e não substituem orientação de um profissional de saúde.',
+            secoes: [
+                ['Minhas culturas', [
+                    'Toque em “＋ Nova cultura” para informar planta, local, quantidade, data de plantio e mês previsto de colheita (sugerido pelo ciclo da planta).',
+                    'Marque “✅ Colhi” ao concluir; é possível reabrir quando quiser.'
+                ]],
+                ['Registros de manejo', [
+                    'Em cada cultura, abra “📋 Registros” para anotar regas, adubações, podas, aplicações, transplantes, controle de pragas e observações.'
+                ]],
+                ['Evolução em fotos', [
+                    'Em “📷 Evolução”, adicione fotos pela câmera ou galeria com data e legenda. Toque na miniatura para ampliar em tela cheia.'
+                ]],
+                ['Guia de plantio e fichas', [
+                    'Escolha Hortaliças, Temperos ou Ervas medicinais, selecione sua região, busque por nome e ative “Só o que dá para plantar este mês”.',
+                    'Toque no nome da planta para abrir a ficha completa. A imagem de referência da internet exige conexão.'
+                ]]
+            ]
+        },
+        {
+            id: 'notas',
+            nome: 'Bloco de Notas',
+            resumo: 'Notas livres, listas marcáveis, busca, cores e salvamento automático.',
+            intro: 'Guarde anotações rápidas e checklists do dia a dia. No celular, deslize para os lados para percorrer Tudo, Só notas e Só listas.',
+            secoes: [
+                ['Criar notas ou listas', [
+                    '“＋ Nova nota” abre um texto livre. “＋ Nova lista” cria itens marcáveis (digite e aperte Enter para adicionar rápido).'
+                ]],
+                ['Edição automática e organização', [
+                    'Tudo é salvo automaticamente enquanto você escreve. Use 📌 para fixar no topo, as bolinhas para escolher a cor e “Remover itens marcados” para limpar listas.',
+                    'Notas completamente vazias são descartadas ao fechar.'
+                ]],
+                ['Buscar, filtrar e excluir', [
+                    'A busca procura no título e no conteúdo (inclusive nos itens das listas). Excluir pede confirmação dentro do app.'
+                ]]
+            ]
+        },
+        {
+            id: 'config',
+            nome: 'Configurações, PIN e offline',
+            resumo: 'Tema claro/escuro, PIN local, notificações, cópias automáticas e fonte offline.',
+            intro: 'O botão ⚙️ Configurações está disponível em todas as páginas. Toque fora do painel ou pressione Esc para fechar.',
+            nota: 'O PIN local protege o acesso rápido no aparelho usando hash SHA-256 com salt, mas não criptografa arquivos de backup exportados. Guarde seus backups em local seguro.',
+            secoes: [
+                ['Bloqueio opcional por PIN local', [
+                    'Em ⚙️ Configurações, toque em “🔒 Ativar PIN de acesso” e defina um código numérico de 4 a 8 dígitos.',
+                    'Quando ativo, o app pede o PIN ao abrir (com teclado numérico na tela) e permanece desbloqueado durante a sessão.',
+                    'Você pode tocar em “Bloquear agora” ou em “Desativar / trocar PIN” a qualquer momento confirmando o PIN atual.'
+                ]],
+                ['Tema claro e escuro', [
+                    'Os tokens e estilos do tema claro ficam centralizados e aplicados de forma consistente em todos os módulos e modais.'
+                ]],
+                ['Notificações e lembretes', [
+                    'Autorize as notificações para receber alertas de validades, itens abaixo do mínimo, contas próximas do vencimento e tarefas.',
+                    'No Android, os avisos são agendados localmente com o som do NORSK SV; no Windows, o som toca quando um aviso aparece com o app aberto.'
+                ]],
+                ['Cópias automáticas e uso offline', [
+                    'O app mantém cópias automáticas dos últimos 7 dias e permite restaurar qualquer uma delas pelo painel ⚙️.',
+                    'Além das cópias automáticas, gere backups manuais periodicamente (o menu lateral mostra a data do último backup).',
+                    'A fonte Inter é embutida localmente em assets/fonts/ para manter o visual 100% consistente mesmo sem internet.'
+                ]]
+            ]
+        }
     ];
+
     var lista = document.getElementById('manualLista');
     var detalhe = document.getElementById('manualDetalhe');
     var conteudo = document.getElementById('manualConteudo');
     var grade = document.getElementById('manualModulos');
+    var busca = document.getElementById('manualBusca');
+
+    function normalizar(t) {
+        return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
     function abrir(modulo) {
         conteudo.textContent = '';
-        var titulo = document.createElement('h2'); titulo.textContent = modulo.icon + ' ' + modulo.nome; conteudo.appendChild(titulo);
-        var intro = document.createElement('p'); intro.textContent = modulo.intro; conteudo.appendChild(intro);
+        var titulo = document.createElement('h2');
+        var icWrap = document.createElement('span');
+        icWrap.className = 'manual-detail-icon';
+        icWrap.innerHTML = ICONES[modulo.id] || '';
+        titulo.appendChild(icWrap);
+        titulo.appendChild(document.createTextNode(modulo.nome));
+        conteudo.appendChild(titulo);
+
+        var intro = document.createElement('p');
+        intro.textContent = modulo.intro;
+        conteudo.appendChild(intro);
+
+        if (modulo.nota) {
+            var nota = document.createElement('section');
+            nota.className = 'manual-note';
+            var pNota = document.createElement('p');
+            pNota.textContent = modulo.nota;
+            nota.appendChild(pNota);
+            conteudo.appendChild(nota);
+        }
+
         modulo.secoes.forEach(function(secao) {
             var area = document.createElement('section');
-            var h = document.createElement('h3'); h.textContent = secao[0]; area.appendChild(h);
+            var h = document.createElement('h3');
+            h.textContent = secao[0];
+            area.appendChild(h);
             var ul = document.createElement('ul');
-            secao[1].forEach(function(item) { var li = document.createElement('li'); li.textContent = item; ul.appendChild(li); });
-            area.appendChild(ul); conteudo.appendChild(area);
+            secao[1].forEach(function(item) {
+                var li = document.createElement('li');
+                li.textContent = item;
+                ul.appendChild(li);
+            });
+            area.appendChild(ul);
+            conteudo.appendChild(area);
         });
-        lista.hidden = true; detalhe.hidden = false; detalhe.scrollIntoView({ behavior:'smooth', block:'start' });
+
+        lista.hidden = true;
+        detalhe.hidden = false;
+        detalhe.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    modulos.forEach(function(modulo) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'manual-module';
-        var icon = document.createElement('span'); icon.className = 'manual-icon'; icon.textContent = modulo.icon;
-        var nome = document.createElement('strong'); nome.textContent = modulo.nome;
-        var resumo = document.createElement('small'); resumo.textContent = modulo.resumo;
-        b.appendChild(icon); b.appendChild(nome); b.appendChild(resumo); b.addEventListener('click', function() { abrir(modulo); }); grade.appendChild(b);
-    });
+
+    function renderizarGrade(termo) {
+        var q = normalizar(termo);
+        grade.textContent = '';
+        var filtrados = modulos.filter(function(m) {
+            if (!q) return true;
+            var texto = [m.nome, m.resumo, m.intro, m.nota || ''].concat(
+                m.secoes.map(function(s) { return s[0] + ' ' + s[1].join(' '); })
+            ).join(' ');
+            return normalizar(texto).indexOf(q) !== -1;
+        });
+
+        if (!filtrados.length) {
+            if (typeof nrskRenderEmptyState === 'function') {
+                nrskRenderEmptyState(grade, {
+                    icone: 'search',
+                    titulo: 'Nenhum tópico encontrado',
+                    texto: 'Tente buscar por palavras como “PIN”, “corredor”, “backup”, “lote” ou “privacidade”.',
+                    acaoTexto: 'Limpar busca',
+                    onAcao: function() { if (busca) { busca.value = ''; renderizarGrade(''); busca.focus(); } }
+                });
+            }
+            return;
+        }
+
+        filtrados.forEach(function(modulo) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'manual-module';
+            var icon = document.createElement('span');
+            icon.className = 'manual-icon';
+            icon.innerHTML = ICONES[modulo.id] || '';
+            var nome = document.createElement('strong');
+            nome.textContent = modulo.nome;
+            var resumo = document.createElement('small');
+            resumo.textContent = modulo.resumo;
+            b.appendChild(icon);
+            b.appendChild(nome);
+            b.appendChild(resumo);
+            b.addEventListener('click', function() { abrir(modulo); });
+            grade.appendChild(b);
+        });
+    }
+
+    renderizarGrade('');
+    if (busca) busca.addEventListener('input', function() { renderizarGrade(busca.value); });
+
     document.getElementById('manualVoltar').addEventListener('click', function() {
-        detalhe.hidden = true; lista.hidden = false; lista.scrollIntoView({ behavior:'smooth', block:'start' });
+        detalhe.hidden = true;
+        lista.hidden = false;
+        lista.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 })();

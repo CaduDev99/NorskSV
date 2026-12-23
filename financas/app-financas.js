@@ -456,22 +456,21 @@ const tutoriaisFinancas = {
     geral: {
         titulo: 'Como usar a visão geral',
         secoes: [
-            ['Resumo e saldos', 'Conta corrente mostra o dinheiro disponível; moedas mostram valores separados, sem conversão automática. Carteira mostra seus investimentos e Contas da casa, as pendências. Entradas e saídas resumem o mês, Previsto estima o saldo no fim do mês, Ganhos realizados soma lucros e dividendos, e Patrimônio reúne os valores em reais.'],
-            ['Contas da casa', 'Total previsto soma as contas cadastradas; Total pago e Falta pagar separam o que já foi quitado. Use “Nova conta” para informar nome, categoria, valor, vencimento e se ela se repete todo mês.'],
-            ['Contas cadastradas', 'Abra “Ver contas e histórico” para filtrar por mês ou situação, marcar uma conta como paga ou excluí-la. Ao marcar como paga, o valor sai da conta corrente.'],
-            ['Lançamentos e gráfico', 'Em Gasto, preencha descrição, valor, data e categoria; em Entrada, origem, valor, data e forma de recebimento. “A receber” agenda pessoa/serviço, valor, data e forma; Assinatura usa nome, valor mensal e dia da cobrança; Salário usa valor e dia do mês. Em Limpar dados, marque somente o que deseja apagar. O gráfico compara entradas e saídas dos últimos seis meses, e o histórico lista cada movimentação. Transferências entre conta corrente, reservas e investimentos não contam como receita ou gasto.'],
-            ['Ferramentas e segurança', 'O PDF reúne o panorama, as contas e os investimentos. O backup de Finanças salva e restaura saldos, movimentações, investimentos e contas da casa; antes de restaurar, o app cria uma cópia segura do estado atual. ⚙️ abre tema, avisos e cópias automáticas.']
+            ['Navegação e privacidade', 'Alterne entre Visão geral e Investimentos pelas abas no topo — ou deslizando o dedo para os lados no celular. O botão “Ocultar” no cabeçalho mascara valores financeiros e o detalhe do gráfico como R$ •••••.'],
+            ['Resumo e saldos', 'Conta corrente mostra o dinheiro disponível (use “＋” → “= Definir” para ajustar o saldo inicial sem criar entrada falsa); moedas estrangeiras ficam separadas sem conversão automática. Carteira soma ativos e reservas, e Patrimônio reúne os valores em reais.'],
+            ['Contas da casa', 'Total previsto, Total pago e Falta pagar resumem o mês. Cadastre contas fixas (mensais) ou avulsas; ao marcar como paga, o valor sai da conta corrente e volta se desmarcada. Abra “Ver contas e histórico” para filtrar, pagar ou excluir.'],
+            ['Lançamentos e gráfico interativo', 'Em Gasto, Entrada, A receber, Assinatura e Salário você registra a rotina financeira. No gráfico dos últimos 6 meses, toque em qualquer mês/barra para ver o resumo exato de entradas, saídas e saldo logo abaixo. Transferências entre conta corrente, reservas e investimentos não contam como receita ou gasto.'],
+            ['Limpar dados e segurança', 'Em “Limpar dados”, marque apenas o que deseja apagar (os lançamentos vinculados são tratados de forma consistente). O PDF reúne panorama, contas e investimentos; o backup salva Finanças e contas, atualiza o indicador “Último backup” no menu e cria uma cópia segura antes de restaurar.']
         ]
     },
     investimentos: {
         titulo: 'Como usar investimentos',
         secoes: [
-            ['Primeira configuração', 'Para começar do zero sem misturar os módulos: na Visão geral, clique em “＋” → “= Definir” em Conta corrente (e nas moedas) para informar o saldo atual sem criar receita falsa. Depois, em Investimentos, marque “Já tenho” ao cadastrar ativos ou caixinhas existentes, ou “Não movimentar a conta corrente” ao lançar compras/vendas antigas.'],
-            ['Resumo e distribuição', 'Valor atual estima a carteira com as cotações informadas. Total aplicado mostra o custo das posições abertas e reservas. Valorização/desvalorização compara o valor atual ao custo das posições abertas; só se realiza quando você vende. Ganhos realizados somam vendas e proventos. A distribuição separa o valor por classe.'],
-            ['Cadastrar ativo', 'Informe nome, código, tipo e moeda. Para renda fixa, também pode informar indexador, taxa anual e vencimento. Se você já possuía o ativo antes de usar o app, marque “Já tenho este ativo” para informar quantidade, total aplicado e cotação sem descontar da conta corrente.'],
-            ['Registrar operação', 'Escolha o ativo, o tipo (compra, venda ou dividendo) e se vai informar quantidade ou valor total. Para compras/vendas anteriores ao uso do app, marque “Não movimentar a conta corrente”. Dividendo pede valor, data e destino: conta corrente, outro uso ou reinvestimento.'],
-            ['Ativos e operações', '“Meus ativos” mostra quantidade, custo, cotação e valor estimado das posições. Atualize a cotação quando quiser. “Operações recentes” lista compras, vendas e proventos; excluir uma operação desfaz apenas os lançamentos ligados a ela.'],
-            ['Caixinhas e reservas', '“Guardar” transfere dinheiro da conta corrente para a reserva; “Resgatar” transfere de volta. Ao criar uma reserva que já existia, marque “Já tenho esse valor guardado” para não descontar da conta corrente. As reservas entram no patrimônio.']
+            ['Primeira configuração', 'Use o card “Primeira configuração” para cadastrar o que você já possuía antes do app sem descontar da conta corrente: “Ativo que já tenho” (posição inicial completa), “Compra antiga (sem caixa)” ou “Caixinha existente”.'],
+            ['Resumo e distribuição', 'Valor atual estima a carteira com as cotações informadas. Total aplicado mostra o custo das posições abertas e reservas. Valorização/desvalorização compara valor atual ao custo; ganhos realizados somam vendas e proventos. A distribuição separa a carteira por classe.'],
+            ['Cadastrar ativo e atualizar cotação', 'Informe nome, código, tipo e moeda (em renda fixa, também indexador, taxa anual e vencimento). Nos cartões de “Meus ativos”, clique em atualizar cotação: um único modal permite informar preço e câmbio (quando o ativo é em moeda estrangeira).'],
+            ['Registrar operação', 'Escolha o ativo, o tipo (compra, venda ou dividendo) e se vai informar quantidade ou valor total. Para compras/vendas anteriores ao uso do app, marque “Não movimentar a conta corrente”. Dividendos podem ir para o caixa, outro uso ou reinvestimento.'],
+            ['Operações, caixinhas e backup', 'Excluir uma operação desfaz apenas os lançamentos ligados a ela. Em Caixinhas e reservas, “Guardar” e “Resgatar” fazem transferências internas sem afetar receitas/despesas. Para segurança extra, ative o bloqueio por PIN e confira as cópias automáticas em ⚙️ Configurações.']
         ]
     }
 };
@@ -490,6 +489,14 @@ function abrirTutorialFinancas(tipo, botao) {
         texto.textContent = secao[1];
         bloco.appendChild(titulo); bloco.appendChild(texto); conteudo.appendChild(bloco);
     });
+    const rodape = document.createElement('div');
+    rodape.className = 'ajuda-rodape';
+    const linkManual = document.createElement('a');
+    linkManual.className = 'ajuda-link-manual';
+    linkManual.href = '../manual/index.html';
+    linkManual.textContent = 'Abrir manual completo →';
+    rodape.appendChild(linkManual);
+    conteudo.appendChild(rodape);
     ultimoBotaoAjuda = botao;
     modalAjudaFinancas.style.display = 'flex';
     modalAjudaFinancas.setAttribute('aria-hidden', 'false');
