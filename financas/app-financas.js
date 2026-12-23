@@ -409,14 +409,10 @@ function abrirAba(nome, atualizarHash) {
     $('tabInvestimentos').classList.toggle('active', investimentos);
     $('tabGeral').setAttribute('aria-selected', String(!investimentos));
     $('tabInvestimentos').setAttribute('aria-selected', String(investimentos));
+    if (typeof window.nrskSyncTabPill === 'function') window.nrskSyncTabPill();
     $('tituloPagina').textContent = investimentos ? 'Investimentos' : 'Visão geral';
     $('btnAjudaContextual').title = investimentos ? 'Como usar investimentos' : 'Como usar a visão geral';
     $('btnAjudaContextual').setAttribute('aria-label', $('btnAjudaContextual').title);
-    const painelAnimado = investimentos ? $('aba-investimentos') : $('aba-geral');
-    painelAnimado.classList.remove('nrsk-swipe-esquerda', 'nrsk-swipe-direita');
-    void painelAnimado.offsetWidth;
-    painelAnimado.classList.add(investimentos ? 'nrsk-swipe-esquerda' : 'nrsk-swipe-direita');
-    setTimeout(function() { painelAnimado.classList.remove('nrsk-swipe-esquerda', 'nrsk-swipe-direita'); }, 300);
     if (atualizarHash !== false) history.replaceState(history.state, '', investimentos ? '#investimentos' : location.pathname + location.search);
     if (investimentos && typeof renderInvestimentos === 'function') renderInvestimentos();
     if (!investimentos && location.hash === '#contas') setTimeout(function() {
@@ -427,23 +423,6 @@ function abrirAba(nome, atualizarHash) {
 $('tabGeral').addEventListener('click', function() { abrirAba('geral'); });
 $('tabInvestimentos').addEventListener('click', function() { abrirAba('investimentos'); });
 $('btnAbrirInvestimentos').addEventListener('click', function() { abrirAba('investimentos'); });
-let inicioDeslizeFinancas = null;
-$('financas-main').addEventListener('touchstart', function(e) {
-    if (!window.matchMedia('(max-width: 700px)').matches || e.touches.length !== 1) return;
-    if (e.target.closest('button, a, input, select, textarea, .finance-help-overlay')) { inicioDeslizeFinancas = null; return; }
-    inicioDeslizeFinancas = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-}, { passive: true });
-$('financas-main').addEventListener('touchend', function(e) {
-    if (!inicioDeslizeFinancas || !window.matchMedia('(max-width: 700px)').matches || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - inicioDeslizeFinancas.x;
-    const dy = e.changedTouches[0].clientY - inicioDeslizeFinancas.y;
-    inicioDeslizeFinancas = null;
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-    const estaEmInvestimentos = $('aba-investimentos').style.display !== 'none';
-    if (dx < 0 && !estaEmInvestimentos) abrirAba('investimentos');
-    else if (dx > 0 && estaEmInvestimentos) abrirAba('geral');
-}, { passive: true });
-$('financas-main').addEventListener('touchcancel', function() { inicioDeslizeFinancas = null; }, { passive: true });
 $('btnIrContas').addEventListener('click', function() {
     history.replaceState(history.state, '', '#contas');
     abrirAba('geral', false);
