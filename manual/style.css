@@ -24,5 +24,11 @@
 .manual-detail .manual-note { border-left:3px solid #6cc497; background:rgba(45,76,62,.18); }
 .manual-detail .manual-note p { color:var(--text-main); font-size:13.5px; }
 :root[data-tema="claro"] .manual-detail .manual-note { background:#e7f1eb; border-left-color:#315b46; }
+.manual-dl { display:grid; gap:10px; margin:0; }
+.manual-dl dt { font-size:13.5px; font-weight:700; color:#b8dfc6; }
+.manual-dl dd { margin:2px 0 0; padding:0 0 10px; border-bottom:1px solid rgba(176,186,181,.12); font-size:13px; color:var(--text-muted); line-height:1.6; }
+.manual-dl dd:last-child { padding-bottom:0; border-bottom:0; }
+:root[data-tema="claro"] .manual-dl dt { color:#1f4f36; }
+:root[data-tema="claro"] .manual-dl dd { border-bottom-color:#d6e2da; }
 @keyframes manual-aparecer { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
 @media(prefers-reduced-motion:reduce) { .manual-detail,.manual-module { animation:none; transition:none; } }
