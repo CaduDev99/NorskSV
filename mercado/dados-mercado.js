@@ -66,12 +66,118 @@ function puxarFaltantesDoEstoque() {
     }
 }
 
+const TIPOS_PRECO_VALIDOS = ['unidade', 'kg', '100g', 'L', '100ml', 'total'];
+
+function tipoPrecoPadrao(unidade) {
+    if (unidade === 'kg' || unidade === 'g') return 'kg';
+    if (unidade === 'L' || unidade === 'ml') return 'L';
+    return 'unidade';
+}
+
+function opcoesTipoPreco(unidade) {
+    const u = unidade || 'un';
+    if (u === 'kg' || u === 'g') {
+        return [
+            { value: 'kg', label: 'R$/kg' },
+            { value: '100g', label: 'R$/100g' },
+            { value: 'total', label: 'Total' }
+        ];
+    }
+    if (u === 'L' || u === 'ml') {
+        return [
+            { value: 'L', label: 'R$/L' },
+            { value: '100ml', label: 'R$/100ml' },
+            { value: 'total', label: 'Total' }
+        ];
+    }
+    return [
+        { value: 'unidade', label: 'R$/' + u },
+        { value: 'total', label: 'Total' }
+    ];
+}
+
+function obterTipoPreco(item) {
+    const unidade = item.unidade || 'un';
+    const opcoes = opcoesTipoPreco(unidade);
+    if (item.tipoPreco && opcoes.some(function(o) { return o.value === item.tipoPreco; })) {
+        return item.tipoPreco;
+    }
+    return tipoPrecoPadrao(unidade);
+}
+
+function rotuloTipoPreco(item) {
+    const unidade = item.unidade || 'un';
+    const tipo = obterTipoPreco(item);
+    if (tipo === 'total') return 'Total';
+    if (tipo === 'unidade') return 'R$/' + unidade;
+    return 'R$/' + tipo;
+}
+
+function calcularSubtotalItem(item) {
+    const qtd = Number(item.qtd) || 0;
+    const preco = Number(item.preco) || 0;
+    if (qtd <= 0 || preco <= 0) return 0;
+
+    const unidade = item.unidade || 'un';
+    const tipo = obterTipoPreco(item);
+
+    let subtotal = 0;
+    if (tipo === 'total') {
+        subtotal = preco;
+    } else if (tipo === 'kg') {
+        const qtdKg = (unidade === 'g') ? converterQtd(qtd, 'g', 'kg') : qtd;
+        subtotal = qtdKg * preco;
+    } else if (tipo === '100g') {
+        const qtdG = (unidade === 'kg') ? converterQtd(qtd, 'kg', 'g') : qtd;
+        subtotal = (qtdG / 100) * preco;
+    } else if (tipo === 'L') {
+        const qtdL = (unidade === 'ml') ? converterQtd(qtd, 'ml', 'L') : qtd;
+        subtotal = qtdL * preco;
+    } else if (tipo === '100ml') {
+        const qtdMl = (unidade === 'L') ? converterQtd(qtd, 'L', 'ml') : qtd;
+        subtotal = (qtdMl / 100) * preco;
+    } else {
+        subtotal = qtd * preco;
+    }
+
+    return Math.round(subtotal * 100) / 100;
+}
+
+function formatarDetalheCalculo(item) {
+    const qtd = Number(item.qtd) || 0;
+    const preco = Number(item.preco) || 0;
+    if (qtd <= 0 || preco <= 0) return 'Subtotal';
+    const unidade = item.unidade || 'un';
+    const tipo = obterTipoPreco(item);
+    const qtdFmt = function(n) {
+        return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+    };
+    if (tipo === 'total') {
+        return 'Valor total (' + qtdFmt(qtd) + ' ' + unidade + ')';
+    }
+    if (tipo === 'kg' && unidade === 'g') {
+        return qtdFmt(converterQtd(qtd, 'g', 'kg')) + ' kg × ' + formatarMoeda(preco) + '/kg';
+    }
+    if (tipo === '100g') {
+        const qtdG = (unidade === 'kg') ? converterQtd(qtd, 'kg', 'g') : qtd;
+        return qtdFmt(qtdG / 100) + ' × 100g (' + formatarMoeda(preco) + ')';
+    }
+    if (tipo === 'L' && unidade === 'ml') {
+        return qtdFmt(converterQtd(qtd, 'ml', 'L')) + ' L × ' + formatarMoeda(preco) + '/L';
+    }
+    if (tipo === '100ml') {
+        const qtdMl = (unidade === 'L') ? converterQtd(qtd, 'L', 'ml') : qtd;
+        return qtdFmt(qtdMl / 100) + ' × 100ml (' + formatarMoeda(preco) + ')';
+    }
+    return qtdFmt(qtd) + ' ' + unidade + ' × ' + formatarMoeda(preco);
+}
+
 function calcularResumoCarrinho() {
     const totalItens = listaCompras.length;
     const itensPegos = listaCompras.filter(function(i) { return i.status === 'pego'; });
     
     const valorTotal = itensPegos.reduce(function(soma, item) {
-        return soma + (item.qtd * item.preco);
+        return soma + calcularSubtotalItem(item);
     }, 0);
 
     return {
@@ -87,7 +193,7 @@ function exportarBackupMercado() {
 
 function validarBackupMercado(dados) {
     const lista = nrskValidarListaBackup(dados);
-    if (!lista.every(function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim().length > 0 && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && Number(i.preco || 0) >= 0 && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0; })) {
+    if (!lista.every(function(i) { return Number.isSafeInteger(i.id) && typeof i.nome === 'string' && i.nome.trim().length > 0 && isFinite(Number(i.qtd)) && Number(i.qtd) > 0 && isFinite(Number(i.preco || 0)) && Number(i.preco || 0) >= 0 && ['pendente', 'pego', 'faltou'].indexOf(i.status) >= 0 && (i.tipoPreco === undefined || TIPOS_PRECO_VALIDOS.indexOf(i.tipoPreco) >= 0); })) {
         throw new Error('O arquivo não contém uma lista de mercado válida.');
     }
     return lista;
@@ -162,7 +268,7 @@ function enviarComprasParaEstoque(valorPago) {
     salvarDadosMercado();
 
     // Gasto nas Finanças: usa o valor pago no caixa; se não foi informado, o total da lista
-    const totalLista = itensPegos.reduce(function(s, i) { return s + Number(i.qtd) * Number(i.preco || 0); }, 0);
+    const totalLista = Math.round(itensPegos.reduce(function(s, i) { return s + calcularSubtotalItem(i); }, 0) * 100) / 100;
     const pago = parseFloat(valorPago) > 0 ? parseFloat(valorPago) : totalLista;
     const gasto = registrarGasto({ desc: 'Compra no mercado (' + itensPegos.length + ' item(ns))', valor: pago, categoria: 'Mercado', origem: 'mercado' });
 
@@ -187,13 +293,14 @@ function gerarPdfMercado(apenasComprados, valorPagoCaixa) {
     const resumo = calcularResumoCarrinho();
 
     const linhas = itensFiltrados.map(function(item) {
-        const subtotal = item.qtd * (item.preco || 0);
+        const subtotal = calcularSubtotalItem(item);
+        const precoTexto = formatarMoeda(item.preco) + ' (' + esc(rotuloTipoPreco(item)) + ')';
         const statusLabel = item.status === 'pego' ? 'Comprado' : (item.status === 'faltou' ? 'Não tinha' : 'Pendente');
         return '<tr>' +
             '<td>' + esc(item.nome) + (item.extra ? ' <em>(Extra)</em>' : '') + '</td>' +
             '<td>' + esc(item.marca || '-') + '</td>' +
             '<td>' + item.qtd + ' ' + esc(item.unidade || 'un') + '</td>' +
-            '<td>' + formatarMoeda(item.preco) + '</td>' +
+            '<td>' + precoTexto + '</td>' +
             '<td><strong>' + formatarMoeda(subtotal) + '</strong></td>' +
             '<td>' + statusLabel + '</td>' +
         '</tr>';
@@ -231,7 +338,7 @@ function gerarPdfMercado(apenasComprados, valorPagoCaixa) {
         '.resumo-box { background: #f4f6f5; border-left: 4px solid #2d4c3e; padding: 12px; font-size: 14px; }' +
         '</style></head><body>' +
         '<div class="header"><h1>' + tituloDoc + '</h1><span>Data: ' + dataEmissao + '</span></div>' +
-        '<table><thead><tr><th>Item</th><th>Marca</th><th>Qtd</th><th>Preço Unit.</th><th>Subtotal</th><th>Status</th></tr></thead>' +
+        '<table><thead><tr><th>Item</th><th>Marca</th><th>Qtd</th><th>Preço</th><th>Subtotal</th><th>Status</th></tr></thead>' +
         '<tbody>' + linhas + '</tbody></table>' +
         rodapeFinanceiro +
         '</body></html>'

@@ -35,6 +35,15 @@ function renderizarPlanejamento() {
     });
 }
 
+function atualizarSubtotalCard(item) {
+    const subtotalEl = document.getElementById('subtotalItem-' + item.id);
+    const detalheEl = document.getElementById('detalheItem-' + item.id);
+    const labelEl = document.getElementById('labelTipoPreco-' + item.id);
+    if (subtotalEl) subtotalEl.textContent = formatarMoeda(calcularSubtotalItem(item));
+    if (detalheEl) detalheEl.textContent = formatarDetalheCalculo(item);
+    if (labelEl) labelEl.textContent = rotuloTipoPreco(item);
+}
+
 function renderizarCorredor() {
     const container = document.getElementById('listaCorredor');
     container.innerHTML = '';
@@ -51,12 +60,20 @@ function renderizarCorredor() {
 
     ordenada.forEach(function(item) {
         const unidadeAtual = item.unidade || 'un';
+        const tipoPrecoAtual = obterTipoPreco(item);
         const classeStatus = item.status === 'pego' ? 'status-pego' : (item.status === 'faltou' ? 'status-faltou' : '');
         const badgeExtra = item.extra ? '<span class="badge-extra">Extra</span>' : '';
 
         const unidadesOpcoes = ['un', 'kg', 'g', 'L', 'ml', 'pct', 'cx'].map(function(u) {
             return '<option value="' + u + '" ' + (unidadeAtual === u ? 'selected' : '') + '>' + u + '</option>';
         }).join('');
+
+        const tiposPrecoOpcoes = opcoesTipoPreco(unidadeAtual).map(function(o) {
+            return '<option value="' + o.value + '" ' + (tipoPrecoAtual === o.value ? 'selected' : '') + '>' + o.label + '</option>';
+        }).join('');
+
+        const subtotal = calcularSubtotalItem(item);
+        const detalhe = formatarDetalheCalculo(item);
 
         const card = document.createElement('div');
         card.className = 'shop-card ' + classeStatus;
@@ -69,21 +86,28 @@ function renderizarCorredor() {
                 '</div>' +
             '</div>' +
             '<div class="shop-inputs">' +
-                '<div class="field">' +
+                '<div class="field field-marca">' +
                     '<label>Marca</label>' +
                     '<input type="text" value="' + esc(item.marca || '') + '" placeholder="Ex: Tio João" onchange="atualizarCampo(' + item.id + ', \'marca\', this.value)">' +
                 '</div>' +
-                '<div class="field">' +
+                '<div class="field field-qtd">' +
                     '<label>Qtd / Unid.</label>' +
                     '<div class="qtd-unidade-group">' +
-                        '<input type="number" value="' + item.qtd + '" min="0.1" step="any" onchange="atualizarCampo(' + item.id + ', \'qtd\', this.value)">' +
+                        '<input type="number" value="' + item.qtd + '" min="0.001" step="any" onchange="atualizarCampo(' + item.id + ', \'qtd\', this.value)">' +
                         '<select onchange="atualizarCampo(' + item.id + ', \'unidade\', this.value)">' + unidadesOpcoes + '</select>' +
                     '</div>' +
                 '</div>' +
-                '<div class="field">' +
-                    '<label>Preço Unit. (R$)</label>' +
-                    '<input type="number" value="' + (item.preco || '') + '" placeholder="0,00" min="0" step="0.01" onchange="atualizarCampo(' + item.id + ', \'preco\', this.value)">' +
+                '<div class="field field-preco">' +
+                    '<label>Preço (<span id="labelTipoPreco-' + item.id + '">' + esc(rotuloTipoPreco(item)) + '</span>)</label>' +
+                    '<div class="preco-tipo-group">' +
+                        '<input type="number" value="' + (item.preco || '') + '" placeholder="0,00" min="0" step="0.01" onchange="atualizarCampo(' + item.id + ', \'preco\', this.value)">' +
+                        '<select title="Como o preço está sendo cobrado" onchange="atualizarCampo(' + item.id + ', \'tipoPreco\', this.value)">' + tiposPrecoOpcoes + '</select>' +
+                    '</div>' +
                 '</div>' +
+            '</div>' +
+            '<div class="shop-subtotal">' +
+                '<span id="detalheItem-' + item.id + '">' + esc(detalhe) + '</span>' +
+                '<strong id="subtotalItem-' + item.id + '">' + formatarMoeda(subtotal) + '</strong>' +
             '</div>';
         container.appendChild(card);
     });

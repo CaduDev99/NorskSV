@@ -48,7 +48,7 @@
             <form id="formPlanejar" class="plan-grid">
                 <input type="text" id="planNome" placeholder="Item (ex: Arroz, Café, Leite)" required>
                 <input type="text" id="planMarca" placeholder="Marca preferida (opcional)">
-                <input type="number" id="planQtd" placeholder="Qtd" value="1" min="0.1" step="any" required>
+                <input type="number" id="planQtd" placeholder="Qtd" value="1" min="0.001" step="any" required>
                 <select id="planUnidade" title="Unidade de medida">
                     <option value="un">Unidade (un)</option>
                     <option value="kg">Quilos (kg)</option>
@@ -91,7 +91,7 @@
             <form id="formExtra" class="extra-grid">
                 <input type="text" id="extraNome" placeholder="Nome do item extra" required>
                 <input type="text" id="extraMarca" placeholder="Marca">
-                <input type="number" id="extraQtd" placeholder="Qtd" value="1" min="0.1" step="any" required>
+                <input type="number" id="extraQtd" placeholder="Qtd" value="1" min="0.001" step="any" required>
                 <select id="extraUnidade" title="Unidade de medida">
                     <option value="un">un</option>
                     <option value="kg">kg</option>
@@ -101,7 +101,11 @@
                     <option value="pct">pct</option>
                     <option value="cx">cx</option>
                 </select>
-                <input type="number" id="extraPreco" placeholder="R$ Unit." min="0" step="0.01" required>
+                <input type="number" id="extraPreco" placeholder="R$ Preço" min="0" step="0.01" required>
+                <select id="extraTipoPreco" title="Base de cálculo do preço">
+                    <option value="unidade">R$/un</option>
+                    <option value="total">Total</option>
+                </select>
                 <button type="submit" class="btn-add">Adicionar ao Carrinho</button>
             </form>
         </div>
