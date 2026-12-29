@@ -1,6 +1,6 @@
 const CHAVE_FIN = 'nrskFinancas';
 
-function finPadrao() { return { saldo: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [] }; }
+function finPadrao() { return { saldo: 0, especieBRL: 0, moedas: { USD: 0, EUR: 0 }, caixinhas: [], investimentos: 0, ativos: [], operacoesInvestimento: [], salario: { valor: 0, dia: 5, ultimoMes: '' }, recebimentos: [], assinaturas: [], gastos: [], entradas: [], historico: [], cartoes: [], comprasCartao: [], pagamentosFatura: [] }; }
 
 const TIPOS_ATIVO = ['acao', 'fii', 'etf', 'fundo', 'renda-fixa', 'cripto', 'internacional', 'outro'];
 const TIPOS_OPERACAO_INV = ['compra', 'venda', 'provento'];
@@ -54,6 +54,25 @@ function estruturaFinValida(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
     try { nrskValidarObjetoBackup(d); } catch (e) { return false; }
     if (!['saldo', 'investimentos'].every(function(k) { return d[k] === undefined || isFinite(Number(d[k])); })) return false;
+    if (d.especieBRL !== undefined && (!isFinite(Number(d.especieBRL)) || Number(d.especieBRL) < 0)) return false;
+    if (d.cartoes !== undefined && (!Array.isArray(d.cartoes) || !d.cartoes.every(function(c) {
+        return c && Number.isSafeInteger(c.id) && typeof c.nome === 'string' && c.nome.trim() !== '' &&
+            isFinite(Number(c.limite)) && Number(c.limite) >= 0 &&
+            Number.isInteger(Number(c.diaFechamento)) && Number(c.diaFechamento) >= 1 && Number(c.diaFechamento) <= 31 &&
+            Number.isInteger(Number(c.diaVencimento)) && Number(c.diaVencimento) >= 1 && Number(c.diaVencimento) <= 31 &&
+            (c.final4 === undefined || typeof c.final4 === 'string');
+    }))) return false;
+    if (d.comprasCartao !== undefined && (!Array.isArray(d.comprasCartao) || !d.comprasCartao.every(function(c) {
+        return c && Number.isSafeInteger(c.id) && Number.isSafeInteger(c.cartaoId) && typeof c.desc === 'string' &&
+            isFinite(Number(c.valorTotal)) && Number(c.valorTotal) > 0 &&
+            Number.isInteger(Number(c.parcelas)) && Number(c.parcelas) >= 1 && Number(c.parcelas) <= 60 &&
+            /^\d{4}-\d{2}-\d{2}$/.test(c.data || '') && typeof (c.categoria || '') === 'string';
+    }))) return false;
+    if (d.pagamentosFatura !== undefined && (!Array.isArray(d.pagamentosFatura) || !d.pagamentosFatura.every(function(c) {
+        return c && Number.isSafeInteger(c.id) && Number.isSafeInteger(c.cartaoId) &&
+            /^\d{4}-\d{2}$/.test(c.mesReferencia || '') && isFinite(Number(c.valor)) && Number(c.valor) > 0 &&
+            /^\d{4}-\d{2}-\d{2}$/.test(c.data || '');
+    }))) return false;
     if (d.moedas !== undefined && (!d.moedas || typeof d.moedas !== 'object' || Array.isArray(d.moedas) || !Object.keys(d.moedas).every(function(k) { return /^[A-Z]{3}$/.test(k) && isFinite(Number(d.moedas[k])) && Number(d.moedas[k]) >= 0; }))) return false;
     if (d.salario !== undefined && (!d.salario || typeof d.salario !== 'object' || Array.isArray(d.salario) ||
         (d.salario.valor !== undefined && (!isFinite(Number(d.salario.valor)) || Number(d.salario.valor) < 0)) ||
@@ -98,6 +117,7 @@ function lerFin() {
             const p = finPadrao();
             return {
                 saldo: Number(d.saldo) || 0,
+                especieBRL: Number(d.especieBRL) || 0,
                 moedas: Object.assign({ USD: 0, EUR: 0 }, d.moedas && typeof d.moedas === 'object' ? d.moedas : {}),
                 caixinhas: Array.isArray(d.caixinhas) ? d.caixinhas : [],
                 investimentos: Number(d.investimentos) || 0,
@@ -108,7 +128,10 @@ function lerFin() {
                 assinaturas: Array.isArray(d.assinaturas) ? d.assinaturas : [],
                 gastos: Array.isArray(d.gastos) ? d.gastos : [],
                 entradas: Array.isArray(d.entradas) ? d.entradas : [],
-                historico: Array.isArray(d.historico) ? d.historico : []
+                historico: Array.isArray(d.historico) ? d.historico : [],
+                cartoes: Array.isArray(d.cartoes) ? d.cartoes : [],
+                comprasCartao: Array.isArray(d.comprasCartao) ? d.comprasCartao : [],
+                pagamentosFatura: Array.isArray(d.pagamentosFatura) ? d.pagamentosFatura : []
             };
         }
     } catch (e) {}
@@ -172,7 +195,7 @@ function resultadoInvestimentos(chave) {
         return total + (o.tipo === 'venda' ? calcularResultadoVenda(o) : Number(o.valorLiquido === undefined ? o.valorCaixa : o.valorLiquido));
     }, 0));
 }
-function patrimonio() { return r2(fin.saldo + totalCarteiraInvestimentos()); }
+function patrimonio() { return r2(fin.saldo + (Number(fin.especieBRL) || 0) + totalCarteiraInvestimentos()); }
 function assinaturasAtivas() { return fin.assinaturas.filter(function(a) { return a.ativa !== false; }); }
 
 function totaisMes(chave) {
@@ -183,7 +206,7 @@ function totaisMes(chave) {
     return {
         contas: contas, rec: rec, gastos: gastos,
         entradas: r2((Number(fin.salario.valor) || 0) + soma(rec, function(r) { return r.valor; }) + soma(ent, function(x) { return x.valor; })),
-        saidas: r2(soma(contas, function(c) { return c.valor; }) + soma(assinaturasAtivas(), function(a) { return a.valor; }) + soma(gastos, function(g) { return g.valor; }))
+        saidas: r2(soma(contas, function(c) { return c.valor; }) + soma(assinaturasAtivas(), function(a) { return a.valor; }) + soma(gastos, function(g) { return g.valor; }) + soma((fin.comprasCartao || []).filter(function(c) { return String(c.data || '').slice(0, 7) === chave; }), function(c) { return c.valorTotal; }))
     };
 }
 
@@ -193,7 +216,11 @@ function previsaoAtual() {
     const recPend = soma(t.rec.filter(function(r) { return !r.recebido; }), function(r) { return r.valor; });
     const contasPend = soma(t.contas.filter(function(c) { return !c.paga; }), function(c) { return c.valor; });
     const assPend = soma(assinaturasAtivas().filter(function(a) { return Number(a.dia) >= hoje.getDate(); }), function(a) { return a.valor; });
-    return { saldo: fin.saldo, entradas: t.entradas, saidas: t.saidas, previsto: r2(fin.saldo + salPend + recPend - contasPend - assPend) };
+    const faturasPend = (fin.cartoes || []).reduce(function(total, cartao) {
+        const f = faturaDoMes(cartao, chave);
+        return total + Math.max(0, r2(f.total - f.pago));
+    }, 0);
+    return { saldo: fin.saldo, entradas: t.entradas, saidas: t.saidas, previsto: r2(fin.saldo + salPend + recPend - contasPend - assPend - faturasPend) };
 }
 
 function serieMeses(qtd) {
@@ -205,6 +232,68 @@ function serieMeses(qtd) {
         out.push({ rotulo: nomes[d.getMonth()], entradas: t.entradas, saidas: t.saidas });
     }
     return out;
+}
+
+// ---- Cartão de crédito: faturas, parcelas e limite ----
+// A fatura é identificada pelo mês do vencimento (YYYY-MM). Compras feitas
+// até o dia de fechamento entram na fatura que vence em seguida; depois do
+// fechamento, vão para a fatura do mês seguinte.
+function mesSomado(chave, meses) {
+    const p = String(chave).split('-'), d = new Date(+p[0], +p[1] - 1 + meses, 1);
+    return chaveMes(d);
+}
+function mesDaPrimeiraFatura(cartao, dataCompra) {
+    const p = String(dataCompra).split('-');
+    const fechamento = Math.min(31, Math.max(1, Number(cartao.diaFechamento) || 1));
+    const vencimento = Math.min(31, Math.max(1, Number(cartao.diaVencimento) || 10));
+    let mes = p[0] + '-' + p[1];
+    if (+p[2] > fechamento) mes = mesSomado(mes, 1);
+    // Se o vencimento é antes do fechamento no calendário, a fatura vence no mês seguinte ao fechamento.
+    if (vencimento <= fechamento) mes = mesSomado(mes, 1);
+    return mes;
+}
+function valorParcela(compra, indice) {
+    const parcelas = Math.max(1, Number(compra.parcelas) || 1);
+    const base = Math.floor(Number(compra.valorTotal) * 100 / parcelas) / 100;
+    return indice === parcelas - 1 ? r2(Number(compra.valorTotal) - base * (parcelas - 1)) : base;
+}
+function parcelasDaCompra(cartao, compra) {
+    const primeira = mesDaPrimeiraFatura(cartao, compra.data), lista = [];
+    for (let i = 0; i < Math.max(1, Number(compra.parcelas) || 1); i++) {
+        lista.push({ compraId: compra.id, indice: i, totalParcelas: Number(compra.parcelas) || 1, mesReferencia: mesSomado(primeira, i), valor: valorParcela(compra, i) });
+    }
+    return lista;
+}
+function faturaDoMes(cartao, mesReferencia) {
+    const itens = [];
+    (fin.comprasCartao || []).filter(function(c) { return c.cartaoId === cartao.id; }).forEach(function(compra) {
+        parcelasDaCompra(cartao, compra).forEach(function(parcela) {
+            if (parcela.mesReferencia === mesReferencia) itens.push(Object.assign({}, parcela, { compra: compra }));
+        });
+    });
+    const total = r2(soma(itens, function(i) { return i.valor; }));
+    const pago = r2(soma((fin.pagamentosFatura || []).filter(function(p) { return p.cartaoId === cartao.id && p.mesReferencia === mesReferencia; }), function(p) { return p.valor; }));
+    return { cartao: cartao, mesReferencia: mesReferencia, itens: itens, total: total, pago: pago, restante: r2(total - pago) };
+}
+function faturasDoCartao(cartao) {
+    const meses = new Set();
+    (fin.comprasCartao || []).filter(function(c) { return c.cartaoId === cartao.id; }).forEach(function(compra) {
+        parcelasDaCompra(cartao, compra).forEach(function(p) { meses.add(p.mesReferencia); });
+    });
+    (fin.pagamentosFatura || []).filter(function(p) { return p.cartaoId === cartao.id; }).forEach(function(p) { meses.add(p.mesReferencia); });
+    return Array.from(meses).sort().map(function(mes) { return faturaDoMes(cartao, mes); });
+}
+function faturaAtualDoCartao(cartao, hoje) {
+    const chaveHoje = chaveMes(hoje || new Date());
+    const faturas = faturasDoCartao(cartao);
+    const abertas = faturas.filter(function(f) { return f.restante > 0.004; });
+    const vencendo = abertas.filter(function(f) { return f.mesReferencia >= chaveHoje; });
+    if (vencendo.length) return vencendo[0];
+    if (abertas.length) return abertas[abertas.length - 1];
+    return faturaDoMes(cartao, mesSomado(chaveHoje, Number(cartao.diaVencimento) >= (hoje || new Date()).getDate() ? 0 : 1));
+}
+function limiteUsadoCartao(cartao) {
+    return r2(faturasDoCartao(cartao).reduce(function(total, f) { return total + Math.max(0, f.restante); }, 0));
 }
 
 // ---- Histórico de movimentações ----
@@ -319,7 +408,7 @@ function gerarPdfFinancas() {
         const contasPagas = soma(contas.filter(function(c) { return c.paga; }), function(c) { return c.valor; });
         const contasPendentes = totalContas - contasPagas;
         const resumo = [
-            ['Conta corrente', dinheiro(fin.saldo)], ['Previsto no fim do mês', dinheiro(previsao.previsto)],
+            ['Conta corrente', dinheiro(fin.saldo)], ['Dinheiro em espécie (R$)', dinheiro(fin.especieBRL || 0)], ['Previsto no fim do mês', dinheiro(previsao.previsto)],
             ['Entradas previstas no mês', dinheiro(totais.entradas)], ['Saídas previstas no mês', dinheiro(totais.saidas)],
             ['Carteira de investimentos e reservas', dinheiro(totalCarteiraInvestimentos())],
             ['Lucros realizados + proventos no mês', dinheiro(resultadoInvestimentos(chave))],
@@ -351,22 +440,32 @@ function gerarPdfFinancas() {
         const linhasAssinaturas = assinaturasAtivas().map(function(a) { return [a.nome, dinheiro(a.valor), 'Dia ' + a.dia]; });
         const linhasReservas = fin.caixinhas.map(function(c) { return [c.nome, dinheiro(c.valor)]; });
         const linhasSalario = Number(fin.salario.valor) > 0 ? [[dinheiro(fin.salario.valor), 'Dia ' + fin.salario.dia, fin.salario.ultimoMes === chave ? 'Recebido neste mês' : 'Ainda não recebido neste mês']] : [];
-        const linhasMoedas = Object.keys(fin.moedas).sort().map(function(c) { return [c, formatarMoedaInv(fin.moedas[c], c)]; });
+        const linhasMoedas = [['BRL (espécie)', dinheiro(fin.especieBRL || 0)]].concat(Object.keys(fin.moedas).sort().map(function(c) { return [c + ' (espécie)', formatarMoedaInv(fin.moedas[c], c)]; }));
+        const linhasCartoes = (fin.cartoes || []).map(function(cartao) {
+            const atual = faturaAtualDoCartao(cartao), usado = limiteUsadoCartao(cartao);
+            return [cartao.nome + (cartao.final4 ? ' •••• ' + cartao.final4 : ''), dinheiro(cartao.limite), dinheiro(usado), dinheiro(Math.max(0, r2(Number(cartao.limite) - usado))), 'Fatura ' + atual.mesReferencia.split('-').reverse().join('/') + ': ' + dinheiro(atual.total) + (atual.pago > 0 ? ' (pago ' + dinheiro(atual.pago) + ')' : ''), 'Fecha dia ' + cartao.diaFechamento + ' · vence dia ' + cartao.diaVencimento];
+        });
+        const linhasComprasCartao = (fin.comprasCartao || []).slice().sort(function(a, b) { return String(b.data).localeCompare(String(a.data)); }).map(function(c) {
+            const cartao = (fin.cartoes || []).find(function(x) { return x.id === c.cartaoId; });
+            return [formatarDataBR(c.data), cartao ? cartao.nome : 'Cartão removido', c.desc, c.categoria || '-', dinheiro(c.valorTotal), (Number(c.parcelas) || 1) + 'x de ' + dinheiro(valorParcela(c, 0))];
+        });
         const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
         const secaoResumo = tabelaPdfFinancas('Resumo financeiro — ' + mesNome, ['Indicador', 'Valor'], linhasResumo);
         const secaoContas = tabelaPdfFinancas('Contas da casa', ['Conta', 'Categoria', 'Vencimento', 'Valor', 'Situação', 'Repetição'], linhasContas);
         const secaoMovimentos = tabelaPdfFinancas('Histórico de movimentações', ['Data', 'Tipo', 'Descrição', 'Forma/categoria', 'Valor'], movimentos);
         const secaoAtivos = tabelaPdfFinancas('Posições de investimentos', ['Ativo', 'Classe', 'Unidades', 'Cotação na moeda do ativo', 'Custo', 'Valor atual (R$)', 'Resultado não realizado'], linhasAtivos);
         const secaoOperacoes = tabelaPdfFinancas('Operações de investimentos', ['Data', 'Ativo', 'Operação', 'Unidades', 'Preço', 'Câmbio', 'Custos/taxas (R$)', 'Impacto no caixa (R$)', 'Resultado/provento (R$)', 'Observação'], linhasOperacoes) + (operacoesOrdenadas.length > maxOperacoesPdf ? '<p class="note">O relatório mostra as ' + maxOperacoesPdf + ' operações mais recentes de ' + operacoesOrdenadas.length + '.</p>' : '');
+        const secaoCartoes = tabelaPdfFinancas('Cartões de crédito', ['Cartão', 'Limite', 'Usado', 'Disponível', 'Fatura atual', 'Fechamento/vencimento'], linhasCartoes) +
+            tabelaPdfFinancas('Compras no cartão', ['Data', 'Cartão', 'Descrição', 'Categoria', 'Valor total', 'Parcelas'], linhasComprasCartao);
         const secaoPlanejados = tabelaPdfFinancas('Salário configurado', ['Valor mensal', 'Dia do pagamento', 'Situação neste mês'], linhasSalario) +
             tabelaPdfFinancas('Valores a receber', ['Origem/serviço', 'Data prevista', 'Valor', 'Situação', 'Forma'], linhasAReceber) +
             tabelaPdfFinancas('Assinaturas ativas', ['Assinatura', 'Valor mensal', 'Cobrança'], linhasAssinaturas) +
             tabelaPdfFinancas('Caixinhas e reservas', ['Reserva', 'Valor guardado'], linhasReservas) +
-            tabelaPdfFinancas('Saldos em outras moedas', ['Moeda', 'Saldo informado'], linhasMoedas);
+            tabelaPdfFinancas('Dinheiro em espécie', ['Moeda', 'Saldo informado'], linhasMoedas);
         janela.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Financeiro — NORSK SV</title>' +
             '<style>@page{margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#202823;padding:16px;max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4a7862;padding-bottom:12px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:20px 0 8px;color:#2d4c3e}p,small{font-size:10px;color:#59665f}.report{font-size:10px}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:9px}th,td{border:1px solid #cbd3ce;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#2d4c3e;color:white}tr:nth-child(even){background:#f1f5f2}.empty{text-align:center;color:#68756e}.note{margin-top:-10px;margin-bottom:18px}@media print{body{padding:0}section{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;break-after:auto}}</style></head><body>' +
             '<header><div><h1>NORSK SV — Relatório Financeiro</h1><p>Visão geral, contas da casa, movimentações e investimentos.</p></div><p>Gerado em ' + esc(hoje.toLocaleString('pt-BR')) + '</p></header><main class="report">' +
-            secaoResumo + secaoContas + secaoMovimentos + secaoAtivos + secaoOperacoes + secaoPlanejados + '</main></body></html>');
+            secaoResumo + secaoContas + secaoCartoes + secaoMovimentos + secaoAtivos + secaoOperacoes + secaoPlanejados + '</main></body></html>');
         janela.document.close(); janela.focus(); setTimeout(function() { janela.print(); }, 300);
     } catch (err) { janela.close(); nrskToast(err.message || 'Não foi possível gerar o relatório financeiro.', 'erro'); }
 }

@@ -12,7 +12,7 @@ function aplicarPrivacidadeFinancas() {
         const b = btn.querySelector('b');
         if (b) b.textContent = privado ? 'Mostrar' : 'Ocultar';
     }
-    const seletores = '#resSaldo,#resInvest,#resPatrimonio,#resEntradas,#resSaidas,#resPrevisto,#resResultadoInv,#totalGeral,#totalPago,#totalPendente,#invValorAtual,#invCusto,#invNaoRealizado,#invRealizado,#invResultadoMes,#moedasBox .summary-card strong,.bill-value,.asset-metrics strong,.allocation-meta strong';
+    const seletores = '#resSaldo,#resFaturaAtual,#resInvest,#resPatrimonio,#resEntradas,#resSaidas,#resPrevisto,#resResultadoInv,#totalGeral,#totalPago,#totalPendente,#invValorAtual,#invCusto,#invNaoRealizado,#invRealizado,#invResultadoMes,#moedasBox .summary-card strong,.bill-value,.asset-metrics strong,.allocation-meta strong';
     document.querySelectorAll(seletores).forEach(function(el) {
         if (privado) {
             if (el.textContent !== 'R$ •••••') el.dataset.valorReal = el.textContent;
@@ -64,6 +64,11 @@ function renderResumo() {
     const pendentesCasa = lerContasCasa().filter(function(c) { return !c.paga; }).length;
     $('resContasPendentes').textContent = pendentesCasa + (pendentesCasa === 1 ? ' pendente' : ' pendentes');
     $('btnIrContas').classList.toggle('card-pending', pendentesCasa > 0);
+    if (!(fin.cartoes || []).length) $('resFaturaAtual').textContent = 'Sem cartão';
+    else {
+        const totalFaturas = (fin.cartoes || []).reduce(function(total, cartao) { return total + Math.max(0, faturaAtualDoCartao(cartao).restante); }, 0);
+        $('resFaturaAtual').textContent = 'Fatura: ' + dinheiro(totalFaturas);
+    }
     $('resPrevisto').className = p.previsto >= 0 ? 'positivo' : 'negativo';
     const s = fin.salario, chave = chaveMes(new Date());
     $('salInfo').textContent = Number(s.valor) > 0
@@ -225,6 +230,8 @@ async function removerEntrada(id) {
 }
 
 function botaoExcluirHist(h) {
+    const mc = String(h.ref || '').match(/^cartao-(\d+)$/);
+    if (mc) return '<button type="button" class="btn-delete" onclick="removerCompraCartao(' + mc[1] + ')" title="Excluir compra do cartão">🗑️</button>';
     const m = String(h.ref || '').match(/^(gasto|ent)-(\d+)$/);
     if (!m) return '';
     const gastoInvestimento = m[1] === 'gasto' && fin.gastos.some(function(g) { return String(g.id) === m[2] && g.origem === 'investimento'; });
@@ -254,10 +261,18 @@ function dinheiroMoeda(v, cod) {
 }
 function renderMoedas() {
     const box = $('moedasBox'); box.innerHTML = '';
+    const brl = document.createElement('div'); brl.className = 'summary-card';
+    brl.innerHTML = '<span>Real em espécie (BRL)</span><button type="button" class="btn-mais" data-alvo="especieEdit" title="Alterar valor" aria-label="Alterar valor">＋</button>' +
+        '<strong>' + esc(dinheiro(fin.especieBRL || 0)) + '</strong>' +
+        '<div class="saldo-edit" id="especieEdit" style="display:none"><input type="number" id="inEspecie" step="0.01" min="0" placeholder="Valor em reais">' +
+        '<div class="edit-ops"><button type="button" class="btn-add" onclick="ajustarEspecie(\'somar\')">＋ Somar</button>' +
+        '<button type="button" class="btn-add" onclick="ajustarEspecie(\'subtrair\')">− Tirar</button>' +
+        '<button type="button" class="btn-add" onclick="ajustarEspecie(\'definir\')">= Definir</button></div></div>';
+    box.appendChild(brl);
     Object.keys(fin.moedas).filter(function(cod) { return /^[A-Z]{3}$/.test(cod); }).forEach(function(cod) {
         const fixa = cod === 'USD' || cod === 'EUR';
         const d = document.createElement('div'); d.className = 'summary-card';
-        d.innerHTML = '<span>' + esc(NOMES_MOEDA[cod] || cod) + ' (' + esc(cod) + ')</span><button type="button" class="btn-mais" data-alvo="moedaEdit-' + esc(cod) + '" title="Alterar valor" aria-label="Alterar valor">＋</button>' +
+        d.innerHTML = '<span>' + esc(NOMES_MOEDA[cod] || cod) + ' em espécie (' + esc(cod) + ')</span><button type="button" class="btn-mais" data-alvo="moedaEdit-' + esc(cod) + '" title="Alterar valor" aria-label="Alterar valor">＋</button>' +
             '<strong>' + esc(dinheiroMoeda(fin.moedas[cod], cod)) + '</strong>' +
             '<div class="saldo-edit" id="moedaEdit-' + esc(cod) + '" style="display:none"><input type="number" id="inMoeda-' + esc(cod) + '" step="0.01" min="0" placeholder="Valor nesta moeda">' +
             '<div class="edit-ops"><button type="button" class="btn-add" onclick="ajustarMoeda(\'' + cod + '\', \'somar\')">＋ Somar</button>' +
@@ -270,7 +285,7 @@ function renderMoedas() {
     adicionar.type = 'button'; adicionar.className = 'summary-card add-currency-card';
     adicionar.setAttribute('aria-label', 'Adicionar moeda estrangeira');
     adicionar.setAttribute('aria-expanded', String(!$('boxOutraMoeda').hidden));
-    adicionar.innerHTML = '<span class="add-currency-icon" aria-hidden="true"></span><strong>Adicionar moeda</strong><small>Moeda estrangeira</small>';
+    adicionar.innerHTML = '<span class="add-currency-icon" aria-hidden="true"></span><strong>Adicionar moeda</strong><small>Outra moeda em espécie</small>';
     adicionar.addEventListener('click', function() {
         const formulario = $('boxOutraMoeda');
         formulario.hidden = !formulario.hidden;
@@ -278,6 +293,18 @@ function renderMoedas() {
         if (!formulario.hidden) $('moedaCod').focus();
     });
     box.appendChild(adicionar);
+}
+function ajustarEspecie(op) {
+    const campo = $('inEspecie'), v = parseFloat(campo.value), atual = Number(fin.especieBRL) || 0;
+    if (!isFinite(v) || v < 0) return nrskToast('Digite um valor válido em reais.', 'erro');
+    if (op === 'definir') fin.especieBRL = r2(v);
+    else {
+        if (!(v > 0)) return nrskToast('Digite um valor maior que zero.', 'erro');
+        if (op === 'subtrair' && v > atual) return nrskToast('O valor é maior que o espécie em reais.', 'erro');
+        fin.especieBRL = r2(atual + (op === 'somar' ? v : -v));
+    }
+    salvarFin(); renderTudo();
+    nrskToast('Dinheiro em espécie atualizado.', 'sucesso');
 }
 function ajustarMoeda(cod, op) {
     const campo = $('inMoeda-' + cod), v = parseFloat(campo.value), atual = Number(fin.moedas[cod]) || 0;
@@ -301,7 +328,138 @@ $('formMoeda').addEventListener('submit', function(e) {
     nrskToast(cod + ' adicionada.', 'sucesso');
 });
 
-function renderTudo() { renderMoedas(); renderResumo(); renderHistorico(); renderCx(); renderReceb(); renderAss(); renderGrafico(); if (typeof renderInvestimentos === 'function') renderInvestimentos(); aplicarPrivacidadeFinancas(); if (typeof nrskAtualizarBadgeBackup === 'function') nrskAtualizarBadgeBackup(); }
+
+// ---- Cartão de crédito ----
+function nomeMesReferencia(mes) {
+    const nomes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const p = String(mes).split('-');
+    return nomes[+p[1] - 1] + '/' + p[0];
+}
+function renderCartoes() {
+    const c = $('listaCartoes'); if (!c) return;
+    c.innerHTML = '';
+    const seletor = $('compraCartaoId');
+    if (seletor) {
+        const atual = seletor.value;
+        seletor.innerHTML = (fin.cartoes || []).map(function(cartao) {
+            return '<option value="' + cartao.id + '">' + esc(cartao.nome) + '</option>';
+        }).join('');
+        if (atual) seletor.value = atual;
+    }
+    if ($('boxCompraCartao')) $('boxCompraCartao').hidden = !(fin.cartoes || []).length;
+    if (!(fin.cartoes || []).length) {
+        nrskRenderEmptyState(c, { icone: 'wallet', titulo: 'Nenhum cartão cadastrado', texto: 'Cadastre seu cartão abaixo com limite, dia de fechamento e dia de vencimento para acompanhar a fatura.' });
+        return;
+    }
+    fin.cartoes.forEach(function(cartao) {
+        const atual = faturaAtualDoCartao(cartao);
+        const proxima = faturaDoMes(cartao, mesSomado(atual.mesReferencia, 1));
+        const usado = limiteUsadoCartao(cartao);
+        const limite = Number(cartao.limite) || 0;
+        const disponivel = Math.max(0, r2(limite - usado));
+        const pct = limite > 0 ? Math.min(100, Math.round(usado / limite * 100)) : 0;
+        const compras = (fin.comprasCartao || []).filter(function(x) { return x.cartaoId === cartao.id; })
+            .slice().sort(function(a, b) { return String(b.data).localeCompare(String(a.data)) || b.id - a.id; });
+        const d = document.createElement('div'); d.className = 'bill-card cartao-card';
+        let html = '<div class="bill-info"><h3>💳 ' + esc(cartao.nome) + (cartao.final4 ? ' <small>•••• ' + esc(cartao.final4) + '</small>' : '') + '</h3>' +
+            '<div class="bill-meta"><span>Fecha dia ' + esc(cartao.diaFechamento) + '</span><span>Vence dia ' + esc(cartao.diaVencimento) + '</span></div>' +
+            '<div class="cartao-resumo">' +
+            '<div><span>Fatura atual (' + esc(nomeMesReferencia(atual.mesReferencia)) + ')</span><strong>' + dinheiro(atual.total) + '</strong>' +
+            (atual.pago > 0 ? '<small>Pago: ' + dinheiro(atual.pago) + ' · Restante: ' + dinheiro(atual.restante) + '</small>' : '') + '</div>' +
+            '<div><span>Próxima fatura (' + esc(nomeMesReferencia(proxima.mesReferencia)) + ')</span><strong>' + dinheiro(proxima.total) + '</strong></div>' +
+            '<div><span>Limite disponível</span><strong>' + dinheiro(disponivel) + '</strong><small>de ' + dinheiro(limite) + ' · usado ' + dinheiro(usado) + '</small></div>' +
+            '</div>' +
+            '<div class="cartao-barra" role="img" aria-label="Limite usado: ' + pct + '%"><i style="width:' + pct + '%"></i></div>';
+        if (atual.itens.length) {
+            html += '<div class="cartao-itens"><h4>Compras da fatura atual</h4>' + atual.itens.map(function(item) {
+                return '<div class="cartao-item"><span>' + esc(item.compra.desc) + (item.totalParcelas > 1 ? ' <small>(' + (item.indice + 1) + '/' + item.totalParcelas + ')</small>' : '') + '</span><strong>' + dinheiro(item.valor) + '</strong></div>';
+            }).join('') + '</div>';
+        }
+        if (compras.length) {
+            html += '<div class="cartao-itens"><h4>Compras lançadas</h4>' + compras.slice(0, 10).map(function(compra) {
+                return '<div class="cartao-item"><span>' + esc(compra.desc) + ' <small>' + esc(String(compra.data).split('-').reverse().join('/')) +
+                    ((Number(compra.parcelas) || 1) > 1 ? ' · ' + compra.parcelas + 'x de ' + dinheiro(valorParcela(compra, 0)) : '') + '</small></span>' +
+                    '<strong>' + dinheiro(compra.valorTotal) + '</strong>' +
+                    '<button type="button" class="btn-delete" onclick="removerCompraCartao(' + compra.id + ')" title="Excluir compra">🗑️</button></div>';
+            }).join('') + '</div>';
+        }
+        html += '</div><div class="bill-actions cartao-acoes">' +
+            (atual.restante > 0.004 ? '<button type="button" class="btn-pay" onclick="pagarFatura(' + cartao.id + ')">Pagar fatura</button>' : '<span class="btn-pay paid">✅ Fatura em dia</span>') +
+            '<button type="button" class="btn-delete" onclick="removerCartao(' + cartao.id + ')" title="Excluir cartão">🗑️</button></div>';
+        d.innerHTML = html;
+        c.appendChild(d);
+    });
+}
+async function pagarFatura(cartaoId) {
+    const cartao = (fin.cartoes || []).find(function(c) { return c.id === cartaoId; }); if (!cartao) return;
+    const fatura = faturaAtualDoCartao(cartao);
+    if (!(fatura.restante > 0.004)) return nrskToast('Esta fatura já está paga.', 'aviso');
+    const informado = await nrskPrompt(
+        'Fatura de ' + nomeMesReferencia(fatura.mesReferencia) + ' do ' + cartao.nome + ': total ' + dinheiro(fatura.total) +
+        (fatura.pago > 0 ? ', já pago ' + dinheiro(fatura.pago) : '') + '. O valor será debitado da conta corrente.',
+        { titulo: 'Pagar fatura', label: 'Valor do pagamento (R$)', tipo: 'number', step: '0.01', min: '0.01', valorInicial: fatura.restante.toFixed(2), okTexto: 'Pagar' });
+    if (informado === null) return;
+    const valor = r2(Number(String(informado).trim().replace(',', '.')));
+    if (!isFinite(valor) || valor <= 0) return nrskToast('Informe um valor maior que zero.', 'erro');
+    if (valor > fatura.restante + 0.004) return nrskToast('O valor é maior que o restante da fatura (' + dinheiro(fatura.restante) + ').', 'erro');
+    fin.pagamentosFatura.push({ id: novoId(), cartaoId: cartao.id, mesReferencia: fatura.mesReferencia, valor: valor, data: hojeISO() });
+    fin.saldo = r2(fin.saldo - valor);
+    addHist('transferencia', 'Pagamento de fatura: ' + cartao.nome + ' (' + nomeMesReferencia(fatura.mesReferencia) + ')', valor, 'Cartão de crédito', 'fatura-' + cartao.id + '-' + fatura.mesReferencia + '-' + novoId());
+    salvarFin(); renderTudo();
+    nrskToast('Fatura paga: ' + dinheiro(valor) + ' debitados da conta corrente.', 'sucesso');
+}
+async function removerCompraCartao(id) {
+    const compra = (fin.comprasCartao || []).find(function(c) { return c.id === id; }); if (!compra) return;
+    if (!(await nrskConfirmar('Excluir a compra "' + compra.desc + '" (' + dinheiro(compra.valorTotal) + ') do cartão? As parcelas saem das faturas.', { titulo: 'Excluir compra do cartão', okTexto: 'Excluir', perigo: true }))) return;
+    fin.comprasCartao = fin.comprasCartao.filter(function(c) { return c.id !== id; });
+    removerHist('cartao-' + id);
+    salvarFin(); renderTudo();
+    nrskToast('Compra excluída do cartão.', 'sucesso');
+}
+async function removerCartao(id) {
+    const cartao = (fin.cartoes || []).find(function(c) { return c.id === id; }); if (!cartao) return;
+    const qtd = (fin.comprasCartao || []).filter(function(c) { return c.cartaoId === id; }).length;
+    if (!(await nrskConfirmar('Excluir o cartão "' + cartao.nome + '"' + (qtd ? ' e as ' + qtd + ' compra(s) lançadas nele' : '') + '?', { titulo: 'Excluir cartão', okTexto: 'Excluir', perigo: true }))) return;
+    (fin.comprasCartao || []).filter(function(c) { return c.cartaoId === id; }).forEach(function(c) { removerHist('cartao-' + c.id); });
+    fin.comprasCartao = (fin.comprasCartao || []).filter(function(c) { return c.cartaoId !== id; });
+    fin.pagamentosFatura = (fin.pagamentosFatura || []).filter(function(p) { return p.cartaoId !== id; });
+    fin.cartoes = fin.cartoes.filter(function(c) { return c.id !== id; });
+    salvarFin(); renderTudo();
+    nrskToast('Cartão excluído.', 'sucesso');
+}
+$('formCartao').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const nome = $('cartaoNome').value.trim();
+    const limite = r2(parseFloat($('cartaoLimite').value));
+    const fechamento = parseInt($('cartaoFechamento').value, 10);
+    const vencimento = parseInt($('cartaoVencimento').value, 10);
+    const final4 = $('cartaoFinal4').value.replace(/\D/g, '').slice(0, 4);
+    if (!nome || !isFinite(limite) || limite < 0 || !(fechamento >= 1 && fechamento <= 31) || !(vencimento >= 1 && vencimento <= 31)) {
+        return nrskToast('Confira nome, limite, fechamento e vencimento do cartão.', 'erro');
+    }
+    fin.cartoes.push({ id: novoId(), nome: nome, limite: limite, diaFechamento: fechamento, diaVencimento: vencimento, final4: final4 });
+    e.target.reset(); salvarFin(); renderTudo();
+    nrskToast('Cartão ' + nome + ' cadastrado.', 'sucesso');
+});
+$('formCompraCartao').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const cartao = (fin.cartoes || []).find(function(c) { return c.id === Number($('compraCartaoId').value); });
+    if (!cartao) return nrskToast('Cadastre um cartão primeiro.', 'aviso');
+    const valor = r2(parseFloat($('compraValor').value));
+    const parcelas = parseInt($('compraParcelas').value, 10);
+    const desc = $('compraDesc').value.trim();
+    const data = $('compraData').value || hojeISO();
+    if (!desc || !(valor > 0) || !(parcelas >= 1 && parcelas <= 60)) return nrskToast('Confira descrição, valor e parcelas da compra.', 'erro');
+    const id = novoId();
+    fin.comprasCartao.push({ id: id, cartaoId: cartao.id, desc: desc, valorTotal: valor, parcelas: parcelas, data: data, categoria: $('compraCategoria').value });
+    addHist('saida', 'Cartão ' + cartao.nome + ': ' + desc + (parcelas > 1 ? ' (' + parcelas + 'x)' : ''), valor, 'Cartão de crédito', 'cartao-' + id, quandoDaData(data));
+    e.target.reset(); $('compraParcelas').value = '1'; $('compraData').value = hojeISO();
+    salvarFin(); renderTudo();
+    nrskToast('Compra lançada no ' + cartao.nome + '.', 'sucesso');
+});
+$('compraData').value = hojeISO();
+
+function renderTudo() { renderMoedas(); renderCartoes(); renderResumo(); renderHistorico(); renderCx(); renderReceb(); renderAss(); renderGrafico(); if (typeof renderInvestimentos === 'function') renderInvestimentos(); aplicarPrivacidadeFinancas(); if (typeof nrskAtualizarBadgeBackup === 'function') nrskAtualizarBadgeBackup(); }
 
 function alternarRecebido(id) {
     const r = fin.recebimentos.find(function(x) { return x.id === id; }); if (!r) return;
@@ -423,6 +581,10 @@ function abrirAba(nome, atualizarHash) {
 $('tabGeral').addEventListener('click', function() { abrirAba('geral'); });
 $('tabInvestimentos').addEventListener('click', function() { abrirAba('investimentos'); });
 $('btnAbrirInvestimentos').addEventListener('click', function() { abrirAba('investimentos'); });
+$('btnIrCartoes').addEventListener('click', function() {
+    abrirAba('geral', false);
+    $('sec-cartoes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 $('btnIrContas').addEventListener('click', function() {
     history.replaceState(history.state, '', '#contas');
     abrirAba('geral', false);
@@ -458,6 +620,7 @@ const tutoriaisFinancas = {
         secoes: [
             ['Navegação e privacidade', 'Alterne entre Visão geral e Investimentos pelas abas no topo — ou deslizando o dedo para os lados no celular. O botão “Ocultar” no cabeçalho mascara valores financeiros e o detalhe do gráfico como R$ •••••.'],
             ['Resumo e saldos', 'Conta corrente mostra o dinheiro disponível (use “＋” → “= Definir” para ajustar o saldo inicial sem criar entrada falsa); moedas estrangeiras ficam separadas sem conversão automática. Carteira soma ativos e reservas, e Patrimônio reúne os valores em reais.'],
+            ['Dinheiro em espécie e cartão de crédito', 'Em Dinheiro em espécie, o real é a moeda principal e entra no patrimônio; dólar, euro e outras moedas ficam separados sem conversão. No Cartão de crédito, cadastre limite, fechamento e vencimento, lance compras à vista ou parceladas e pague a fatura pelo botão do cartão: a compra conta como gasto do mês, mas o dinheiro só sai da conta corrente no pagamento da fatura.'],
             ['Contas da casa', 'Total previsto, Total pago e Falta pagar resumem o mês. Cadastre contas fixas (mensais) ou avulsas; ao marcar como paga, o valor sai da conta corrente e volta se desmarcada. Abra “Ver contas e histórico” para filtrar, pagar ou excluir.'],
             ['Lançamentos e gráfico interativo', 'Em Gasto, Entrada, A receber, Assinatura e Salário você registra a rotina financeira. No gráfico dos últimos 6 meses, toque em qualquer mês/barra para ver o resumo exato de entradas, saídas e saldo logo abaixo. Transferências entre conta corrente, reservas e investimentos não contam como receita ou gasto.'],
             ['Limpar dados e segurança', 'Em “Limpar dados”, marque apenas o que deseja apagar (os lançamentos vinculados são tratados de forma consistente). O PDF reúne panorama, contas e investimentos; o backup salva Finanças e contas, atualiza o indicador “Último backup” no menu e cria uma cópia segura antes de restaurar.']
@@ -541,7 +704,7 @@ $('btnLancar').addEventListener('click', function() {
 document.querySelectorAll('.chip').forEach(function(c) { c.addEventListener('click', function() { abrirSecao(c.dataset.sec); }); });
 
 // Limpar dados para recomeçar
-const NOMES_LIMPEZA = { saldo: 'conta corrente', caixinhas: 'caixinhas e reservas', investimentos: 'investimentos e operações', moedas: 'moedas estrangeiras', gastos: 'gastos', entradas: 'entradas registradas', recebimentos: 'valores a receber', assinaturas: 'assinaturas', salario: 'salário', historico: 'histórico', contas: 'contas da casa' };
+const NOMES_LIMPEZA = { saldo: 'conta corrente', caixinhas: 'caixinhas e reservas', investimentos: 'investimentos e operações', moedas: 'moedas estrangeiras em espécie', especieBRL: 'dinheiro em espécie (R$)', cartoes: 'cartões, compras e faturas', gastos: 'gastos', entradas: 'entradas registradas', recebimentos: 'valores a receber', assinaturas: 'assinaturas', salario: 'salário', historico: 'histórico', contas: 'contas da casa' };
 $('btnMarcarTudo').addEventListener('click', function() { document.querySelectorAll('#sec-limpar input[type=checkbox]').forEach(function(c) { c.checked = true; }); });
 $('btnLimpar').addEventListener('click', async function() {
     const marcados = [].map.call(document.querySelectorAll('#sec-limpar input[type=checkbox]:checked'), function(c) { return c.value; });
@@ -560,6 +723,10 @@ $('btnLimpar').addEventListener('click', async function() {
             operacoesRemovidas.forEach(function(o) { removerHist(o.tipo === 'provento' ? 'inv-provento-' + o.id : 'inv-' + o.id); });
             gastosDividendo.forEach(function(g) { removerHist('gasto-' + g.id); });
             fin.investimentos = 0; fin.ativos = []; fin.operacoesInvestimento = [];
+        }
+        else if (m === 'cartoes') {
+            (fin.comprasCartao || []).forEach(function(c) { removerHist('cartao-' + c.id); });
+            fin.cartoes = []; fin.comprasCartao = []; fin.pagamentosFatura = [];
         }
         else if (m === 'salario') { fin.salario = padrao.salario; $('salValor').value = ''; $('salDia').value = ''; }
         else fin[m] = padrao[m];

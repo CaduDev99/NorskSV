@@ -575,3 +575,19 @@ input:focus, select:focus { outline: 2px solid rgba(108,196,151,.14); border-col
     .fin-topbar .finance-help-button { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
     .fin-topbar .finance-help-button b { display: none; }
 }
+
+/* Cartão de crédito e espécie */
+.form-title { margin: 0 0 10px; font-size: 15px; }
+.cartao-card { align-items: flex-start; }
+.cartao-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.cartao-resumo span { display: block; font-size: 12px; color: var(--text-muted); }
+.cartao-resumo strong { display: block; font-size: 18px; margin-top: 2px; }
+.cartao-resumo small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.cartao-barra { height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); margin-top: 12px; overflow: hidden; }
+.cartao-barra i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.cartao-itens { margin-top: 12px; }
+.cartao-itens h4 { margin: 0 0 6px; font-size: 13px; color: var(--text-muted); }
+.cartao-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.cartao-item span { flex: 1; }
+.cartao-item small { color: var(--text-muted); }
+.cartao-acoes { flex-direction: column; align-items: stretch; gap: 8px; }

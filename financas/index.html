@@ -36,15 +36,10 @@
     <div class="summary-grid">
         <div class="summary-card"><span>Conta corrente</span><button type="button" class="btn-mais" data-alvo="saldoEdit" title="Alterar valor" aria-label="Alterar valor">＋</button><strong id="resSaldo">R$ 0,00</strong>
             <div class="saldo-edit" id="saldoEdit" style="display:none"><input type="number" id="inSaldo" step="0.01" min="0" placeholder="Valor (R$)" title="Digite um valor e escolha somar, tirar ou definir o total"><div class="edit-ops"><button type="button" id="btnSaldoMais" class="btn-add">＋ Somar</button><button type="button" id="btnSaldoMenos" class="btn-add">− Tirar</button><button type="button" id="btnSaldo" class="btn-add">= Definir</button></div></div></div>
-        <div id="moedasBox" style="display:contents"></div>
+        <button type="button" class="summary-card summary-link" id="btnIrCartoes"><span>Cartão de crédito</span><strong id="resFaturaAtual">Sem cartão</strong><small>Ver faturas e limite <span aria-hidden="true">→</span></small></button>
         <button type="button" class="summary-card summary-link" id="btnAbrirInvestimentos"><span>Carteira de investimentos</span><strong id="resInvest">R$ 0,00</strong><small id="legendaResInvest">Ver carteira <span aria-hidden="true">→</span></small></button>
         <button type="button" class="summary-card summary-link" id="btnIrContas"><span>Contas da casa</span><strong id="resContasPendentes">0 pendentes</strong><small>Ver vencimentos e pagamentos <span aria-hidden="true">→</span></small></button>
     </div>
-    <div id="boxOutraMoeda" class="form-card" hidden><form id="formMoeda" class="form-grid fin-3">
-        <select id="moedaCod"><option value="GBP">Libra esterlina (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="AUD">Dólar australiano (AUD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option><option value="CNY">Yuan (CNY)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="UYU">Peso uruguaio (UYU)</option><option value="PYG">Guarani (PYG)</option></select>
-        <input type="number" id="moedaValor" placeholder="Quanto você tem?" min="0" step="0.01" required>
-        <button type="submit" class="btn-add">Adicionar</button>
-    </form></div>
 
     <div class="summary-grid">
         <div class="summary-card card-paid"><span>Entradas do mês</span><strong id="resEntradas">R$ 0,00</strong></div>
@@ -54,6 +49,17 @@
     </div>
     <div class="summary-grid"><div class="summary-card card-paid"><span>Patrimônio total (em reais)</span><strong id="resPatrimonio">R$ 0,00</strong></div></div>
 
+
+
+    <section id="sec-especie" class="panel-block">
+    <div class="section-heading"><div><span class="eyebrow">DINHEIRO NA MÃO</span><h2 class="sec-title">Dinheiro em espécie</h2><p class="section-subtitle">Real é a moeda principal. Dólar, euro e outras moedas ficam separados, sem conversão automática.</p></div><span class="section-icon">💵</span></div>
+    <div class="summary-grid" id="moedasBox"></div>
+    <div id="boxOutraMoeda" class="form-card" hidden><form id="formMoeda" class="form-grid fin-3">
+        <select id="moedaCod"><option value="GBP">Libra esterlina (GBP)</option><option value="CAD">Dólar canadense (CAD)</option><option value="AUD">Dólar australiano (AUD)</option><option value="CHF">Franco suíço (CHF)</option><option value="JPY">Iene (JPY)</option><option value="CNY">Yuan (CNY)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="UYU">Peso uruguaio (UYU)</option><option value="PYG">Guarani (PYG)</option></select>
+        <input type="number" id="moedaValor" placeholder="Quanto você tem?" min="0" step="0.01" required>
+        <button type="submit" class="btn-add">Adicionar</button>
+    </form></div>
+    </section>
 
     <button type="button" id="btnLancar" class="btn-lancar">＋ Lançar ou cadastrar (gasto, entrada, assinatura…)</button>
 
@@ -126,7 +132,9 @@
                 <label><input type="checkbox" value="saldo"> Zerar conta corrente</label>
                 <label><input type="checkbox" value="caixinhas"> Apagar caixinhas</label>
                 <label><input type="checkbox" value="investimentos"> Zerar investimentos</label>
-                <label><input type="checkbox" value="moedas"> Zerar moedas estrangeiras</label>
+                <label><input type="checkbox" value="moedas"> Zerar moedas estrangeiras em espécie</label>
+                <label><input type="checkbox" value="especieBRL"> Zerar dinheiro em espécie (R$)</label>
+                <label><input type="checkbox" value="cartoes"> Apagar cartões, compras e faturas</label>
                 <label><input type="checkbox" value="gastos"> Apagar gastos</label>
                 <label><input type="checkbox" value="entradas"> Apagar entradas registradas</label>
                 <label><input type="checkbox" value="recebimentos"> Apagar valores a receber</label>
@@ -181,6 +189,36 @@
             </select>
         </div>
         <div id="listaContas" class="items-container"></div>
+    </div>
+    </section>
+
+
+    <section id="sec-cartoes" class="panel-block">
+    <div class="section-heading"><div><span class="eyebrow">CRÉDITO</span><h2 class="sec-title">Cartão de crédito</h2><p class="section-subtitle">Fatura atual, próxima fatura, limite usado e compras parceladas, igual ao app do banco.</p></div><span class="section-icon">💳</span></div>
+    <p class="sec-nota">A compra no crédito não sai da conta corrente na hora: ela entra como gasto do mês e o dinheiro só sai quando você paga a fatura.</p>
+    <div id="listaCartoes" class="items-container"></div>
+    <div class="form-card">
+        <h3 class="form-title">＋ Cadastrar cartão</h3>
+        <form id="formCartao" class="form-grid">
+            <input type="text" id="cartaoNome" placeholder="Nome do cartão (ex: Nubank)" maxlength="60" required>
+            <input type="number" id="cartaoLimite" placeholder="Limite (R$)" min="0" step="0.01" required>
+            <input type="number" id="cartaoFechamento" placeholder="Dia de fechamento" min="1" max="31" required>
+            <input type="number" id="cartaoVencimento" placeholder="Dia de vencimento" min="1" max="31" required>
+            <input type="text" id="cartaoFinal4" placeholder="Últimos 4 dígitos (opcional)" maxlength="4" inputmode="numeric">
+            <button type="submit" class="btn-add">+ Adicionar cartão</button>
+        </form>
+    </div>
+    <div class="form-card" id="boxCompraCartao" hidden>
+        <h3 class="form-title">🛒 Lançar compra no cartão</h3>
+        <form id="formCompraCartao" class="form-grid">
+            <select id="compraCartaoId" required></select>
+            <input type="text" id="compraDesc" placeholder="Descrição da compra" maxlength="100" required>
+            <input type="number" id="compraValor" placeholder="Valor total (R$)" min="0.01" step="0.01" required>
+            <input type="number" id="compraParcelas" placeholder="Parcelas (1 = à vista)" min="1" max="60" value="1" required>
+            <input type="date" id="compraData" required>
+            <select id="compraCategoria"><option>Mercado</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Casa</option><option>Lazer</option><option>Outros</option></select>
+            <button type="submit" class="btn-add">+ Lançar compra</button>
+        </form>
     </div>
     </section>
 

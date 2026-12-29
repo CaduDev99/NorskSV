@@ -240,6 +240,9 @@ function nrskGarantirEstiloUI() {
         '.nrsk-modal-msg{margin:0;color:#c2cec7;font-size:13px;line-height:1.5;white-space:pre-line}' +
         '.nrsk-modal-field{display:grid;gap:6px}' +
         '.nrsk-modal-field label{color:#c9d6ce;font-size:12px;font-weight:600}' +
+        '.nrsk-modal-field-checkbox{display:flex;align-items:center;gap:10px}' +
+        '.nrsk-modal-field-checkbox input{width:20px;height:20px;min-height:20px;flex:0 0 auto;accent-color:#4a7862}' +
+        '.nrsk-modal-field-checkbox label{font-size:14px;cursor:pointer}' +
         '.nrsk-modal-field input{width:100%;min-height:42px;padding:9px 12px;border:1px solid #3d4b43;border-radius:8px;background:#19201c;color:#f1f6f3;font:inherit;font-size:14px}' +
         '.nrsk-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}' +
         '.nrsk-modal-actions button{min-height:38px;padding:8px 14px;border:1px solid #3d4b43;border-radius:8px;background:#1c2420;color:#e0e8e3;font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
@@ -324,7 +327,9 @@ function nrskAbrirModalBase(opcoes) {
                 if (c.min !== undefined) inp.min = String(c.min);
                 if (c.placeholder) inp.placeholder = c.placeholder;
                 inp.value = c.valorInicial !== undefined && c.valorInicial !== null ? String(c.valorInicial) : '';
-                wrap.appendChild(lbl); wrap.appendChild(inp);
+                if ((c.tipo || 'text') === 'checkbox') inp.checked = c.valorInicial !== false;
+                if ((c.tipo || 'text') === 'checkbox') { wrap.classList.add('nrsk-modal-field-checkbox'); wrap.appendChild(inp); wrap.appendChild(lbl); }
+                else { wrap.appendChild(lbl); wrap.appendChild(inp); }
                 box.appendChild(wrap);
                 inputs.push({ nome: c.nome, el: inp });
             });
@@ -353,7 +358,7 @@ function nrskAbrirModalBase(opcoes) {
         btnOk.addEventListener('click', function() {
             if (inputs.length) {
                 var out = {};
-                inputs.forEach(function(item) { out[item.nome] = item.el.value; });
+                inputs.forEach(function(item) { out[item.nome] = item.el.type === 'checkbox' ? item.el.checked : item.el.value; });
                 encerrar(out);
             } else {
                 encerrar(true);

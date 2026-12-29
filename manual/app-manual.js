@@ -65,7 +65,7 @@
                 {
                     titulo: '5. Backup geral e compartilhamento',
                     itens: [
-                        '“Compartilhar backup” reúne TODOS os módulos (Estoque, Mercado, Contas, Tarefas, Finanças, Horta, Notas e Configurações) + todas as fotos da Horta em um único arquivo .json (formato NRSK-SV-BACKUP, versão 2, até 100 MB).',
+                        '“Salvar backup” grava o arquivo no aparelho (no Android, na pasta Documentos; no Windows, você escolhe onde salvar) e “Compartilhar backup” envia o mesmo arquivo pelos aplicativos disponíveis. O backup reúne TODOS os módulos (Estoque, Mercado, Contas, Tarefas, Finanças, Horta, Notas e Configurações) + todas as fotos da Horta em um único arquivo .json (formato NRSK-SV-BACKUP, versão 2, até 100 MB).',
                         'No Android instalado, abre diretamente a folha nativa de compartilhamento (WhatsApp, Drive, e-mail etc.). No navegador/Windows, usa compartilhamento nativo se disponível ou faz o download automático.',
                         'Cada foto da Horta incluída no backup é validada (JPEG/PNG/WEBP, até 12 MB cada). Se alguma foto estiver ausente no armazenamento, o app bloqueia a exportação para não gerar um backup incompleto.',
                         'Ao exportar com sucesso, o indicador “Último backup” na barra lateral é atualizado na hora.'
@@ -77,7 +77,7 @@
                         'Toque em “Carregar backup” na página inicial e selecione o arquivo .json (até 100 MB).',
                         'O app valida automaticamente o formato, os tipos de campo, a consistência das operações de investimento e todas as fotos antes de alterar qualquer dado.',
                         'Aceita tanto backups novos (NRSK-SV-BACKUP v2) quanto backups de versões antigas do NORSK SV.',
-                        'Confirme na janela do app: antes de substituir seus dados, o NORSK SV cria automaticamente uma cópia de segurança do estado atual e recarrega a tela ao concluir.'
+                        'Na janela “O que você quer importar?”, marque só os módulos que devem vir do backup (ex.: só Mercado, ou só Finanças): os desmarcados ficam como estão neste aparelho, sem apagar nada. Antes de importar, o NORSK SV cria automaticamente uma cópia de segurança do estado atual e recarrega a tela ao concluir.'
                     ]
                 },
                 {
