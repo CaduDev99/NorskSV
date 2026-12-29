@@ -1,3 +1,11 @@
+// Estas constantes precisam ficar antes da leitura inicial da lista:
+// validarBackupMercado() as usa já no carregamento da página, e uma
+// const declarada depois ainda não existe nesse momento (ReferenceError),
+// o que fazia uma lista válida ser tratada como "registros inválidos".
+const TIPOS_PRECO_VALIDOS = ['unidade', 'kg', '100g', 'L', '100ml', 'total'];
+const CORREDORES_MERCADO = ['Hortifrúti', 'Carnes', 'Laticínios', 'Padaria', 'Mercearia', 'Bebidas', 'Limpeza', 'Higiene', 'Outros'];
+const CHAVE_PRECOS_MERCADO = 'nrskHistoricoPrecos';
+
 function lerListaCompras() {
     try {
         const raw = localStorage.getItem('nrskListaMercado');
@@ -65,10 +73,6 @@ function puxarFaltantesDoEstoque() {
         return false;
     }
 }
-
-const TIPOS_PRECO_VALIDOS = ['unidade', 'kg', '100g', 'L', '100ml', 'total'];
-const CORREDORES_MERCADO = ['Hortifrúti', 'Carnes', 'Laticínios', 'Padaria', 'Mercearia', 'Bebidas', 'Limpeza', 'Higiene', 'Outros'];
-const CHAVE_PRECOS_MERCADO = 'nrskHistoricoPrecos';
 
 function inferirCorredor(nome) {
     const n = normalizarNome(nome);
