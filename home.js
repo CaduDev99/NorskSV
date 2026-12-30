@@ -552,3 +552,74 @@ carregarResumos();
         caixa.querySelector('#fichaFechar').addEventListener('click', fechar);
     });
 })();
+
+
+// ---------- Grade de ícones: prévia do módulo (hover no PC, segurar no celular) ----------
+(function() {
+    const cartoes = document.querySelectorAll('.dashboard-grid .module-card');
+    if (!cartoes.length) return;
+    let fundo = null, temporizador = null, segurarTimer = null, suprimirClique = false;
+
+    function marcarAlertas() {
+        cartoes.forEach(function(card) {
+            const badge = card.querySelector('.module-badge');
+            card.classList.toggle('tem-alerta', !!(badge && badge.classList.contains('badge-alert')));
+            const titulo = card.querySelector('.module-info h2');
+            if (titulo) card.setAttribute('aria-label', titulo.textContent);
+        });
+    }
+    marcarAlertas();
+    setTimeout(marcarAlertas, 800);
+
+    function fecharPrevia() {
+        clearTimeout(temporizador);
+        if (!fundo) return;
+        const atual = fundo; fundo = null;
+        atual.classList.remove('visivel');
+        setTimeout(function() { atual.remove(); }, 260);
+    }
+    function abrirPrevia(card) {
+        fecharPrevia();
+        const icone = card.querySelector('.module-icon');
+        const info = card.querySelector('.module-info');
+        fundo = document.createElement('div'); fundo.className = 'modulo-previa-fundo';
+        const caixa = document.createElement('div'); caixa.className = 'modulo-previa';
+        if (icone) caixa.appendChild(icone.cloneNode(true));
+        if (info) {
+            const copia = info.cloneNode(true);
+            copia.querySelectorAll('[id]').forEach(function(el) { el.removeAttribute('id'); });
+            while (copia.firstChild) caixa.appendChild(copia.firstChild);
+        }
+        const dica = document.createElement('p'); dica.className = 'previa-dica';
+        dica.textContent = 'Toque/clique no ícone para abrir o módulo.';
+        caixa.appendChild(dica);
+        fundo.appendChild(caixa);
+        document.body.appendChild(fundo);
+        requestAnimationFrame(function() { if (fundo) fundo.classList.add('visivel'); });
+        fundo.addEventListener('pointerdown', fecharPrevia);
+    }
+
+    const temMouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    cartoes.forEach(function(card) {
+        if (temMouse) {
+            card.addEventListener('mouseenter', function() {
+                clearTimeout(temporizador);
+                temporizador = setTimeout(function() { abrirPrevia(card); }, 450);
+            });
+            card.addEventListener('mouseleave', fecharPrevia);
+        }
+        card.addEventListener('pointerdown', function(e) {
+            if (e.pointerType === 'mouse') return;
+            clearTimeout(segurarTimer);
+            segurarTimer = setTimeout(function() { suprimirClique = true; abrirPrevia(card); }, 450);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev) {
+            card.addEventListener(ev, function() { clearTimeout(segurarTimer); });
+        });
+        card.addEventListener('contextmenu', function(e) { if (suprimirClique) e.preventDefault(); });
+        card.addEventListener('click', function(e) {
+            if (suprimirClique) { e.preventDefault(); suprimirClique = false; }
+        });
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fecharPrevia(); });
+})();
