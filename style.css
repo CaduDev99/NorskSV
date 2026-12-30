@@ -146,3 +146,17 @@ h1 {
 .module-badge.badge-alert {
     background-color: var(--warning);
 }
+
+.btn-ficha-emergencia { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; margin:0 0 20px; padding:16px; border:2px solid #c04545; border-radius:12px; background:linear-gradient(145deg,#7a2626,#5c1d1d); color:#fff; font-family:inherit; font-size:1.15rem; font-weight:800; letter-spacing:.03em; cursor:pointer; box-shadow:0 8px 24px rgba(160,40,40,.35); transition:transform .16s ease, box-shadow .16s ease; }
+.btn-ficha-emergencia:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(160,40,40,.45); }
+.btn-ficha-emergencia span { font-size:.8rem; font-weight:600; color:#f3c8c8; }
+.ficha-modal-fundo { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.78); display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:18px 12px; }
+.ficha-modal { width:min(640px,100%); background:var(--card-bg); color:var(--text-main); border:2px solid #b03a3a; border-radius:14px; padding:20px; }
+.ficha-modal h2 { font-size:1.35rem; margin-bottom:4px; }
+.ficha-modal .ficha-dados { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:14px; }
+.ficha-modal .ficha-campo { background:var(--input-bg); border:1px solid var(--border); border-radius:9px; padding:10px 12px; }
+.ficha-modal .ficha-campo span { display:block; font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#e8a0a0; margin-bottom:3px; }
+.ficha-modal .ficha-campo p { font-size:1.05rem; white-space:pre-line; overflow-wrap:anywhere; }
+.ficha-modal .ficha-sangue { font-size:1.6rem; font-weight:800; }
+.ficha-modal-botoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.ficha-modal-botoes button, .ficha-modal-botoes a { flex:1; min-width:160px; padding:12px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); color:var(--text-main); font-family:inherit; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }

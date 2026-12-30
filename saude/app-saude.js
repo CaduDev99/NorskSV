@@ -9,6 +9,16 @@ document.querySelectorAll('.tab-saude').forEach(function(btn) {
     });
 });
 
+document.querySelectorAll('[data-abrir]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const caixa = $s(btn.dataset.abrir);
+        const abrir = !caixa.classList.contains('aberto');
+        caixa.classList.toggle('aberto', abrir);
+        btn.setAttribute('aria-expanded', String(abrir));
+    });
+});
+function fecharCaixaS(id) { const c = $s(id); if (c) c.classList.remove('aberto'); }
+
 function vazioS(box, texto) {
     const p = document.createElement('p'); p.className = 'painel-vazio'; p.textContent = texto; box.appendChild(p);
 }
@@ -137,25 +147,80 @@ function renderRegistros() {
 }
 
 function renderKit() {
-    const box = $s('listaKit'); box.innerHTML = '';
-    const lista = dadosSaude.kit.slice().sort(function(a, b) {
-        return String(a.validade || '9999').localeCompare(String(b.validade || '9999')) || String(a.item).localeCompare(String(b.item));
-    });
-    if (!lista.length) return vazioS(box, 'Kit vazio. Cadastre gaze, curativos, antisséptico, medicamentos básicos e o que mais fizer parte do seu kit.');
-    lista.forEach(function(k) {
-        const val = statusValidade(k.validade);
-        const card = document.createElement('div'); card.className = 'item-card ' + val.k;
+    const box = $s('listaKits'); box.innerHTML = '';
+    if (!dadosSaude.kits.length) return vazioS(box, 'Nenhum kit cadastrado. Cadastre a bolsa/caixa (ex.: kit do carro, mochila APH, armário do banheiro) e depois os itens dentro dela.');
+    dadosSaude.kits.forEach(function(bolsa) {
+        const itens = dadosSaude.kit.filter(function(k) { return k.kitId === bolsa.id; })
+            .slice().sort(function(a, b) { return String(a.validade || '9999').localeCompare(String(b.validade || '9999')) || String(a.item).localeCompare(String(b.item)); });
+        const vencendo = itens.filter(function(k) { return statusValidade(k.validade).k !== ''; }).length;
+        const card = document.createElement('div'); card.className = 'item-card' + (vencendo ? ' alerta' : '');
         card.innerHTML =
-            '<div class="item-topo"><h3>🧰 ' + esc(k.item) + '</h3>' +
-            (val.t ? '<span class="badge">' + esc(val.t) + '</span>' : '') + '</div>' +
-            '<div class="item-meta">' +
-            (k.qtd ? '<span>📦 ' + esc(k.qtd) + '</span>' : '') +
-            (k.local ? '<span>📍 ' + esc(k.local) + '</span>' : '') + '</div>' +
+            '<div class="item-topo"><h3>🧰 ' + esc(bolsa.nome) + '</h3>' +
+            (vencendo ? '<span class="badge">⚠️ ' + vencendo + ' item(ns) vencendo/vencido(s)</span>' : '<span class="badge">' + itens.length + ' item(ns)</span>') + '</div>' +
+            '<div class="item-meta"><span>🎒 ' + esc(bolsa.tipo || 'Kit') + '</span>' +
+            (bolsa.local ? '<span>📍 Fica em: ' + esc(bolsa.local) + '</span>' : '') + '</div>' +
+            '<div class="kit-itens"></div>' +
             '<div class="item-botoes">' +
-            '<button type="button" class="btn-small" onclick="renovarItemKit(' + k.id + ')">🔁 Renovar validade</button>' +
-            '<button type="button" class="btn-delete" onclick="removerRegistroS(\'kit\', ' + k.id + ')" title="Excluir item">🗑️</button></div>';
+            '<button type="button" class="btn-small" onclick="adicionarItemKit(' + bolsa.id + ')">＋ Adicionar item</button>' +
+            '<button type="button" class="btn-small" onclick="editarBolsaKit(' + bolsa.id + ')">✏️ Editar kit</button>' +
+            '<button type="button" class="btn-delete" onclick="removerBolsaKit(' + bolsa.id + ')" title="Excluir kit">🗑️</button></div>';
+        const listaItens = card.querySelector('.kit-itens');
+        if (!itens.length) {
+            const p = document.createElement('p'); p.className = 'painel-vazio';
+            p.textContent = 'Kit vazio. Adicione gaze, curativos, antisséptico, torniquete, medicamentos básicos…';
+            listaItens.appendChild(p);
+        }
+        itens.forEach(function(k) {
+            const val = statusValidade(k.validade);
+            const linha = document.createElement('div'); linha.className = 'kit-item ' + val.k;
+            linha.innerHTML =
+                '<div><strong>' + esc(k.item) + '</strong>' +
+                '<div class="item-meta">' + (k.qtd ? '<span>📦 ' + esc(k.qtd) + '</span>' : '') +
+                (val.t ? '<span>' + esc(val.t) + '</span>' : '') + '</div></div>' +
+                '<div class="item-botoes" style="margin-top:0">' +
+                '<button type="button" class="btn-small" onclick="renovarItemKit(' + k.id + ')">🔁 Renovar</button>' +
+                '<button type="button" class="btn-delete" onclick="removerRegistroS(\'kit\', ' + k.id + ')" title="Excluir item">🗑️</button></div>';
+            listaItens.appendChild(linha);
+        });
         box.appendChild(card);
     });
+}
+async function adicionarItemKit(bolsaId) {
+    const bolsa = dadosSaude.kits.find(function(x) { return x.id === bolsaId; }); if (!bolsa) return;
+    const res = await nrskDialogCampos({
+        titulo: 'Item em ' + bolsa.nome, okTexto: 'Adicionar item',
+        campos: [
+            { nome: 'item', label: 'Item', tipo: 'text', placeholder: 'Ex.: gaze estéril, torniquete, dipirona' },
+            { nome: 'qtd', label: 'Quantidade', tipo: 'text', placeholder: 'Ex.: 10 un.' },
+            { nome: 'validade', label: 'Validade (mês/ano)', tipo: 'month' }
+        ]
+    });
+    if (!res || !String(res.item || '').trim()) return;
+    dadosSaude.kit.push({ id: novoId(), kitId: bolsaId, item: String(res.item).trim(), qtd: String(res.qtd || '').trim(), validade: res.validade || '', local: '' });
+    salvarSaude(); renderTudoS();
+    nrskToast('Item adicionado a ' + bolsa.nome + '.', 'sucesso');
+}
+async function editarBolsaKit(id) {
+    const bolsa = dadosSaude.kits.find(function(x) { return x.id === id; }); if (!bolsa) return;
+    const res = await nrskDialogCampos({
+        titulo: 'Editar kit', okTexto: 'Salvar',
+        campos: [
+            { nome: 'nome', label: 'Nome do kit', tipo: 'text', valorInicial: bolsa.nome },
+            { nome: 'local', label: 'Onde fica', tipo: 'text', valorInicial: bolsa.local || '', placeholder: 'Ex.: porta-malas, banheiro' }
+        ]
+    });
+    if (!res || !String(res.nome || '').trim()) return;
+    bolsa.nome = String(res.nome).trim(); bolsa.local = String(res.local || '').trim();
+    salvarSaude(); renderTudoS();
+}
+async function removerBolsaKit(id) {
+    const bolsa = dadosSaude.kits.find(function(x) { return x.id === id; }); if (!bolsa) return;
+    const qtd = dadosSaude.kit.filter(function(k) { return k.kitId === id; }).length;
+    if (!(await nrskConfirmar('Excluir o kit "' + bolsa.nome + '"' + (qtd ? ' e os ' + qtd + ' item(ns) dentro dele' : '') + '?', { titulo: 'Excluir kit', okTexto: 'Excluir', perigo: true }))) return;
+    dadosSaude.kits = dadosSaude.kits.filter(function(x) { return x.id !== id; });
+    dadosSaude.kit = dadosSaude.kit.filter(function(k) { return k.kitId !== id; });
+    salvarSaude(); renderTudoS();
+    nrskToast('Kit excluído.', 'sucesso');
 }
 async function renovarItemKit(id) {
     const k = dadosSaude.kit.find(function(x) { return x.id === id; }); if (!k) return;
@@ -181,7 +246,7 @@ async function removerRegistroS(lista, id) {
     nrskToast('Registro excluído.', 'sucesso');
 }
 
-function renderTudoS() { renderResumoS(); renderMedicamentos(); renderConsultas(); renderRegistros(); renderKit(); }
+function renderTudoS() { renderResumoS(); renderMedicamentos(); renderConsultas(); renderRegistros(); renderKit(); try { if ($s('fichaResumo') && typeof CAMPOS_FICHA !== 'undefined') renderFicha(); } catch (e) {} }
 
 $s('formMedicamento').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -192,7 +257,7 @@ $s('formMedicamento').addEventListener('submit', function(e) {
         porDia: Number($s('medPorDia').value) || 0,
         validade: $s('medValidade').value, obs: $s('medObs').value.trim()
     });
-    salvarSaude(); renderTudoS(); e.target.reset();
+    salvarSaude(); renderTudoS(); e.target.reset(); fecharCaixaS('caixaFormMedicamento');
     nrskToast('Medicamento cadastrado.', 'sucesso');
 });
 $s('formConsulta').addEventListener('submit', function(e) {
@@ -202,7 +267,7 @@ $s('formConsulta').addEventListener('submit', function(e) {
         data: $s('conData').value, hora: $s('conHora').value, local: $s('conLocal').value.trim(),
         feita: false, resultado: ''
     });
-    salvarSaude(); renderTudoS(); e.target.reset(); $s('conData').value = hojeISO();
+    salvarSaude(); renderTudoS(); e.target.reset(); $s('conData').value = hojeISO(); fecharCaixaS('caixaFormConsulta');
     nrskToast('Consulta/exame agendado.', 'sucesso');
 });
 $s('formRegistro').addEventListener('submit', function(e) {
@@ -211,17 +276,17 @@ $s('formRegistro').addEventListener('submit', function(e) {
         id: novoId(), tipo: $s('regTipo').value, valor: $s('regValor').value.trim(),
         data: $s('regData').value || hojeISO(), obs: $s('regObs').value.trim()
     });
-    salvarSaude(); renderTudoS(); e.target.reset(); $s('regData').value = hojeISO();
+    salvarSaude(); renderTudoS(); e.target.reset(); $s('regData').value = hojeISO(); fecharCaixaS('caixaFormRegistro');
     nrskToast('Registro salvo.', 'sucesso');
 });
-$s('formKit').addEventListener('submit', function(e) {
+$s('formKitBolsa').addEventListener('submit', function(e) {
     e.preventDefault();
-    dadosSaude.kit.push({
-        id: novoId(), item: $s('kitItem').value.trim(), qtd: $s('kitQtd').value.trim(),
-        validade: $s('kitValidade').value, local: $s('kitLocal').value.trim()
+    dadosSaude.kits.push({
+        id: novoId(), nome: $s('bolsaNome').value.trim(), tipo: $s('bolsaTipo').value,
+        local: $s('bolsaLocal').value.trim()
     });
-    salvarSaude(); renderTudoS(); e.target.reset();
-    nrskToast('Item adicionado ao kit.', 'sucesso');
+    salvarSaude(); renderTudoS(); e.target.reset(); fecharCaixaS('caixaFormKit');
+    nrskToast('Kit cadastrado. Agora adicione os itens dentro dele.', 'sucesso');
 });
 
 $s('btnExportarSaude').addEventListener('click', exportarBackupSaude);
@@ -231,3 +296,72 @@ $s('importSaudeFile').addEventListener('change', function(e) { importarBackupSau
 $s('conData').value = hojeISO();
 $s('regData').value = hojeISO();
 renderTudoS();
+
+
+// ---------- Ficha de emergência ----------
+const CAMPOS_FICHA = [
+    ['nome', 'Nome completo'], ['nascimento', 'Data de nascimento'], ['sangue', 'Tipo sanguíneo'],
+    ['patologias', 'Patologias / doenças crônicas'], ['alergias', 'Alergias'],
+    ['medicacoes', 'Medicações de uso contínuo/controlado'], ['telefones', 'Telefones de emergência'],
+    ['familiares', 'Familiares próximos'], ['plano', 'Plano de saúde / SUS'], ['obs', 'Outras informações']
+];
+function idadeDe(iso) {
+    if (!iso) return '';
+    const n = new Date(iso + 'T12:00:00'), hoje = new Date();
+    let idade = hoje.getFullYear() - n.getFullYear();
+    if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) idade--;
+    return idade >= 0 && idade < 130 ? ' (' + idade + ' anos)' : '';
+}
+function renderFicha() {
+    const f = dadosSaude.ficha || {};
+    const box = $s('fichaResumo'); box.innerHTML = '';
+    const preenchidos = CAMPOS_FICHA.filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
+    if (!preenchidos.length) {
+        const p = document.createElement('p'); p.className = 'painel-vazio'; p.style.marginTop = '10px';
+        p.textContent = 'Ficha ainda não preenchida. Toque em “✏️ Preencher / atualizar” e informe nome, tipo sanguíneo, patologias, alergias, medicações e telefones de emergência.';
+        box.appendChild(p);
+        return;
+    }
+    const grade = document.createElement('div'); grade.className = 'ficha-dados';
+    preenchidos.forEach(function(c) {
+        const valor = c[0] === 'nascimento' ? brDataS(f[c[0]]) + idadeDe(f[c[0]]) : f[c[0]];
+        const div = document.createElement('div'); div.className = 'ficha-campo';
+        div.innerHTML = '<span>' + esc(c[1]) + '</span>' +
+            (c[0] === 'sangue' ? '<strong class="ficha-sangue">🩸 ' + esc(valor) + '</strong>' : '<p>' + esc(valor) + '</p>');
+        grade.appendChild(div);
+    });
+    box.appendChild(grade);
+}
+function preencherFormFicha() {
+    const f = dadosSaude.ficha || {};
+    $s('fichaNome').value = f.nome || '';
+    $s('fichaNascimento').value = f.nascimento || '';
+    $s('fichaSangue').value = f.sangue || '';
+    $s('fichaPlano').value = f.plano || '';
+    $s('fichaPatologias').value = f.patologias || '';
+    $s('fichaAlergias').value = f.alergias || '';
+    $s('fichaMedicacoes').value = f.medicacoes || '';
+    $s('fichaTelefones').value = f.telefones || '';
+    $s('fichaFamiliares').value = f.familiares || '';
+    $s('fichaObs').value = f.obs || '';
+}
+$s('btnEditarFicha').addEventListener('click', function() {
+    const caixa = $s('caixaFicha');
+    const abrir = !caixa.classList.contains('aberto');
+    if (abrir) preencherFormFicha();
+    caixa.classList.toggle('aberto', abrir);
+    this.setAttribute('aria-expanded', String(abrir));
+});
+$s('formFicha').addEventListener('submit', function(e) {
+    e.preventDefault();
+    dadosSaude.ficha = {
+        nome: $s('fichaNome').value.trim(), nascimento: $s('fichaNascimento').value,
+        sangue: $s('fichaSangue').value, plano: $s('fichaPlano').value.trim(),
+        patologias: $s('fichaPatologias').value.trim(), alergias: $s('fichaAlergias').value.trim(),
+        medicacoes: $s('fichaMedicacoes').value.trim(), telefones: $s('fichaTelefones').value.trim(),
+        familiares: $s('fichaFamiliares').value.trim(), obs: $s('fichaObs').value.trim()
+    };
+    salvarSaude(); renderTudoS(); fecharCaixaS('caixaFicha');
+    nrskToast('Ficha de emergência salva.', 'sucesso');
+});
+renderFicha();

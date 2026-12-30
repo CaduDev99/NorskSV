@@ -114,3 +114,26 @@ input:focus, select:focus, textarea:focus { outline:none; border-color:var(--acc
 .fin-tabs button { flex:1; min-width:120px; padding:11px; border-radius:9px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); font-weight:650; cursor:pointer; font-family:inherit; }
 .fin-tabs button.active { background:var(--primary); border-color:var(--accent); color:#fff; }
 .secao-titulo { margin:20px 0 10px; font-size:1.05rem; }
+
+/* Ficha de emergência + formulários recolhidos */
+.ficha-emergencia { border:2px solid #b03a3a; border-radius:12px; padding:16px; margin-bottom:20px; background:linear-gradient(145deg, rgba(120,40,40,.22), var(--card-bg)); }
+.ficha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.ficha-topo h2 { font-size:1.2rem; }
+.ficha-dados { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:12px; }
+.ficha-campo { background:var(--input-bg); border:1px solid var(--border); border-radius:9px; padding:10px 12px; }
+.ficha-campo span { display:block; font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#e8a0a0; margin-bottom:3px; }
+.ficha-campo strong, .ficha-campo p { font-size:1rem; white-space:pre-line; overflow-wrap:anywhere; }
+.ficha-sangue { font-size:1.5rem !important; }
+.btn-acao-principal { display:block; width:100%; margin:0 0 16px; padding:13px; font-size:.98rem; }
+.form-recolhido { max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px); transition:max-height .45s ease, opacity .35s ease, transform .35s ease, margin .35s ease; margin-bottom:0; }
+.form-recolhido.aberto { max-height:1100px; opacity:1; transform:none; margin-bottom:16px; }
+.form-recolhido .form-card { margin-bottom:0; }
+.form-grid > input, .form-grid > select, .form-grid > .campo-rotulo { min-height:48px; }
+.form-grid > input, .form-grid > select { height:48px; }
+.campo-rotulo input, .campo-rotulo select { height:48px; }
+.campo-rotulo { justify-content:flex-end; }
+.form-grid > textarea { grid-column:1/-1; min-height:56px; resize:vertical; }
+.kit-itens { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.kit-item { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); }
+.kit-item.alerta { border-left:4px solid var(--warning); }
+.kit-item.atrasado { border-left:4px solid var(--danger); }

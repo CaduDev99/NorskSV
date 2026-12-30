@@ -210,7 +210,8 @@ function tipoDeChaveValido(chave, valor) {
             }) && (valor.veiculos || []).every(function(v) { return typeof v.nome === 'string' && v.nome.trim() !== ''; });
         }
         if (chave === 'nrskSaude') {
-            return ['medicamentos', 'consultas', 'registros', 'kit'].every(function(k) {
+            if (valor.ficha !== undefined && (!valor.ficha || typeof valor.ficha !== 'object' || Array.isArray(valor.ficha))) return false;
+            return ['medicamentos', 'consultas', 'registros', 'kits', 'kit'].every(function(k) {
                 return valor[k] === undefined || (Array.isArray(valor[k]) && valor[k].every(function(x) { return x && Number.isSafeInteger(x.id); }));
             });
         }
@@ -502,3 +503,52 @@ function importarBackupGeral(event) {
 }
 
 carregarResumos();
+
+
+// ---------- Ficha de emergência (botão em destaque na página inicial) ----------
+(function() {
+    const btn = document.getElementById('btnFichaEmergencia');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+        const dados = lerSeguro('nrskSaude', null, 'objeto');
+        const f = (dados && dados.ficha) || {};
+        const campos = [
+            ['nome', 'Nome completo'], ['nascimento', 'Data de nascimento'], ['sangue', 'Tipo sanguíneo'],
+            ['patologias', 'Patologias / doenças crônicas'], ['alergias', 'Alergias'],
+            ['medicacoes', 'Medicações de uso contínuo/controlado'], ['telefones', 'Telefones de emergência'],
+            ['familiares', 'Familiares próximos'], ['plano', 'Plano de saúde / SUS'], ['obs', 'Outras informações']
+        ].filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
+        const fundo = document.createElement('div'); fundo.className = 'ficha-modal-fundo';
+        fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
+        const caixa = document.createElement('div'); caixa.className = 'ficha-modal';
+        let html = '<h2>🚨 Ficha de emergência</h2>';
+        if (!campos.length) {
+            html += '<p style="margin-top:10px">A ficha ainda não foi preenchida. Abra o módulo Saúde e toque em “✏️ Preencher / atualizar” na ficha de emergência.</p>';
+        } else {
+            html += '<div class="ficha-dados">' + campos.map(function(c) {
+                let valor = f[c[0]];
+                if (c[0] === 'nascimento') {
+                    const p = String(valor).split('-');
+                    if (p.length === 3) {
+                        valor = p[2] + '/' + p[1] + '/' + p[0];
+                        const n = new Date(f.nascimento + 'T12:00:00'), hoje = new Date();
+                        let idade = hoje.getFullYear() - n.getFullYear();
+                        if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) idade--;
+                        if (idade >= 0 && idade < 130) valor += ' (' + idade + ' anos)';
+                    }
+                }
+                return '<div class="ficha-campo"><span>' + esc(c[1]) + '</span>' +
+                    (c[0] === 'sangue' ? '<p class="ficha-sangue">🩸 ' + esc(valor) + '</p>' : '<p>' + esc(valor) + '</p>') + '</div>';
+            }).join('') + '</div>';
+        }
+        html += '<div class="ficha-modal-botoes"><a href="saude/index.html">✏️ Editar no módulo Saúde</a><button type="button" id="fichaFechar">Fechar</button></div>';
+        caixa.innerHTML = html;
+        fundo.appendChild(caixa);
+        document.body.appendChild(fundo);
+        const fechar = function() { fundo.remove(); document.removeEventListener('keydown', aoTeclar); };
+        const aoTeclar = function(e) { if (e.key === 'Escape') fechar(); };
+        document.addEventListener('keydown', aoTeclar);
+        fundo.addEventListener('click', function(e) { if (e.target === fundo) fechar(); });
+        caixa.querySelector('#fichaFechar').addEventListener('click', fechar);
+    });
+})();

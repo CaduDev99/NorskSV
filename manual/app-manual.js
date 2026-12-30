@@ -566,34 +566,43 @@
             id: 'saude',
             nome: 'Saúde',
             resumo: 'Guia completo: medicamentos e estoque, consultas e exames, registros e kit de emergência.',
-            intro: 'Acompanhe medicamentos de uso contínuo, consultas e exames, registros como pressão e peso, e o kit de primeiros socorros e emergência com as validades.',
+            intro: 'No topo fica a ficha de emergência com suas informações prioritárias. Abaixo, em abas: estoque de medicamentos em casa, consultas e exames, registros como pressão e peso, e o kit de primeiros socorros / APH com as validades. Os formulários ficam recolhidos atrás dos botões “＋”, para a tela ficar limpa.',
             nota: 'Este módulo é só um organizador pessoal: ele não substitui orientação médica. Nunca altere dose ou interrompa um tratamento por conta própria.',
             secoes: [
                 {
-                    titulo: '1. Medicamentos',
+                    titulo: '1. Ficha de emergência',
+                    itens: [
+                        'Preencha nome completo, data de nascimento, tipo sanguíneo, patologias/doenças crônicas (hipertensão, diabetes…), alergias, medicações de uso contínuo/controlado, telefones de emergência, familiares próximos e plano de saúde. Dá para atualizar quando quiser em “✏️ Preencher / atualizar”.',
+                        'Na página inicial do aplicativo há um botão vermelho em destaque, “🚨 FICHA DE EMERGÊNCIA”: quem abrir o app numa emergência (familiar, socorrista, equipe do SAMU) toca ali e vê todas as informações prioritárias de uma vez, sem precisar procurar.',
+                        'A ficha fica salva só neste aparelho e entra no backup geral (módulo Saúde) — guarde o arquivo de backup em local seguro.'
+                    ]
+                },
+                {
+                    titulo: '2. Estoque de medicamentos em casa',
                     itens: [
                         'Cadastre nome, dose, horários, quantos comprimidos você tem e quantos toma por dia: o aplicativo estima por quantos dias o estoque dura e avisa quando estiver acabando (7 dias ou menos) ou vencido.',
                         '“✅ Tomei uma dose” baixa um comprimido do estoque. “📦 Repor estoque” soma a caixa nova e atualiza a validade.'
                     ]
                 },
                 {
-                    titulo: '2. Consultas e exames',
+                    titulo: '3. Consultas e exames',
                     itens: [
                         'Agende com tipo, descrição, data, hora e local. A lista mostra o que está próximo (hoje, amanhã, em X dias) e destaca o que já passou sem ser marcado.',
                         'Ao realizar, toque “✅ Foi realizada” e anote o resultado ou a orientação (ex.: “retorno em 6 meses”), que fica guardado no histórico.'
                     ]
                 },
                 {
-                    titulo: '3. Registros',
+                    titulo: '4. Registros',
                     itens: [
                         'Anote pressão arterial, peso, glicemia, temperatura e treinos com data e observação, para acompanhar a evolução e mostrar ao médico se precisar.'
                     ]
                 },
                 {
-                    titulo: '4. Kit de emergência',
+                    titulo: '5. Kit de primeiros socorros / APH',
                     itens: [
-                        'Cadastre os itens do kit de primeiros socorros (gaze, curativos, antisséptico, medicamentos básicos, torniquete…) com quantidade, validade e onde fica guardado (mochila, carro, banheiro).',
-                        'Itens vencidos ou vencendo em até 2 meses ficam destacados. Ao trocar por um novo, “🔁 Renovar validade” atualiza a data e a quantidade.'
+                        'Primeiro cadastre cada bolsa ou caixa: nome (ex.: “Kit do carro”, “Mochila APH”), tipo (bolsa pequena, bolsa grande, mochila, caixa, armário…) e onde ela fica (porta-malas, banheiro, quarto).',
+                        'Dentro de cada kit, “＋ Adicionar item” cadastra gaze, curativos, antisséptico, torniquete, medicamentos básicos etc., com quantidade e validade.',
+                        'Itens vencidos ou vencendo em até 2 meses ficam destacados no kit. Ao trocar por um novo, “🔁 Renovar” atualiza a validade e a quantidade.'
                     ]
                 }
             ]

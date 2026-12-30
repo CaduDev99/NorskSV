@@ -24,8 +24,38 @@
         </div>
     </header>
 
+    <!-- Ficha de emergência -->
+    <section class="ficha-emergencia">
+        <div class="ficha-topo">
+            <h2>🚨 Ficha de emergência</h2>
+            <button type="button" class="btn-small" id="btnEditarFicha" aria-expanded="false">✏️ Preencher / atualizar</button>
+        </div>
+        <p class="painel-vazio">Suas informações prioritárias para uma emergência — quem abrir o aplicativo (familiar, socorrista, equipe do SAMU) encontra tudo aqui e pelo botão em destaque na página inicial.</p>
+        <div id="fichaResumo"></div>
+        <div class="form-recolhido" id="caixaFicha">
+            <form id="formFicha" class="form-grid" style="margin-top:12px">
+                <input type="text" id="fichaNome" placeholder="Nome completo">
+                <label class="campo-rotulo">Data de nascimento<input type="date" id="fichaNascimento"></label>
+                <select id="fichaSangue" aria-label="Tipo sanguíneo">
+                    <option value="">Tipo sanguíneo…</option>
+                    <option>O+</option><option>O−</option><option>A+</option><option>A−</option>
+                    <option>B+</option><option>B−</option><option>AB+</option><option>AB−</option>
+                    <option>Não sei</option>
+                </select>
+                <input type="text" id="fichaPlano" placeholder="Plano de saúde / SUS (opcional)">
+                <textarea id="fichaPatologias" rows="2" placeholder="Patologias / doenças crônicas (ex.: hipertensão, diabetes tipo 2, asma)"></textarea>
+                <textarea id="fichaAlergias" rows="2" placeholder="Alergias (medicamentos, alimentos, látex…)"></textarea>
+                <textarea id="fichaMedicacoes" rows="2" placeholder="Medicações de uso contínuo/controlado (nome, dose e horário)"></textarea>
+                <textarea id="fichaTelefones" rows="2" placeholder="Telefones de emergência (um por linha: nome — número)"></textarea>
+                <textarea id="fichaFamiliares" rows="2" placeholder="Familiares próximos (pai, mãe, esposa, filhos… nome e telefone)"></textarea>
+                <textarea id="fichaObs" rows="2" placeholder="Outras informações importantes (cirurgias, próteses, observações)"></textarea>
+                <button type="submit" class="btn-add">💾 Salvar ficha de emergência</button>
+            </form>
+        </div>
+    </section>
+
     <div class="summary-grid">
-        <div class="summary-card"><span>Medicamentos em uso</span><strong id="resMedicamentos">0</strong></div>
+        <div class="summary-card"><span>Medicamentos em casa</span><strong id="resMedicamentos">0</strong></div>
         <div class="summary-card card-pending"><span>Consultas/exames próximos</span><strong id="resConsultas">0</strong></div>
         <div class="summary-card"><span>Itens do kit vencendo</span><strong id="resKit">0</strong></div>
     </div>
@@ -34,10 +64,13 @@
         <button type="button" class="tab-saude active" data-aba="medicamentos">💊 Medicamentos</button>
         <button type="button" class="tab-saude" data-aba="consultas">🩺 Consultas e exames</button>
         <button type="button" class="tab-saude" data-aba="registros">📈 Registros</button>
-        <button type="button" class="tab-saude" data-aba="kit">🧰 Kit de emergência</button>
+        <button type="button" class="tab-saude" data-aba="kit">🧰 Kit APH</button>
     </div>
 
     <section id="aba-medicamentos">
+        <p class="painel-vazio" style="margin-bottom:12px">Estoque dos medicamentos que você tem em casa: quantos comprimidos restam, por quantos dias duram e a validade — para comprar de novo antes de acabar.</p>
+        <button type="button" class="btn-add btn-acao-principal" data-abrir="caixaFormMedicamento" aria-expanded="false">＋ Cadastrar medicamento</button>
+        <div class="form-recolhido" id="caixaFormMedicamento">
         <div class="form-card">
             <form id="formMedicamento" class="form-grid">
                 <input type="text" id="medNome" placeholder="Medicamento (ex.: Losartana 50mg)" required>
@@ -47,13 +80,17 @@
                 <input type="number" id="medPorDia" placeholder="Comprimidos por dia" min="0" step="any">
                 <label class="campo-rotulo">Validade<input type="month" id="medValidade"></label>
                 <input type="text" id="medObs" placeholder="Observações (opcional)">
-                <button type="submit" class="btn-add">+ Cadastrar medicamento</button>
+                <button type="submit" class="btn-add">Salvar medicamento</button>
             </form>
+        </div>
         </div>
         <div id="listaMedicamentos" class="items-container"></div>
     </section>
 
     <section id="aba-consultas" style="display:none">
+        <p class="painel-vazio" style="margin-bottom:12px">Consultas, exames, dentista e vacinas agendados — e o histórico do que já foi realizado, com o resultado anotado.</p>
+        <button type="button" class="btn-add btn-acao-principal" data-abrir="caixaFormConsulta" aria-expanded="false">＋ Agendar consulta / exame</button>
+        <div class="form-recolhido" id="caixaFormConsulta">
         <div class="form-card">
             <form id="formConsulta" class="form-grid">
                 <select id="conTipo">
@@ -64,13 +101,17 @@
                 <label class="campo-rotulo">Data<input type="date" id="conData" required></label>
                 <label class="campo-rotulo">Hora<input type="time" id="conHora"></label>
                 <input type="text" id="conLocal" placeholder="Local (opcional)">
-                <button type="submit" class="btn-add">+ Agendar</button>
+                <button type="submit" class="btn-add">Salvar agendamento</button>
             </form>
+        </div>
         </div>
         <div id="listaConsultas" class="items-container"></div>
     </section>
 
     <section id="aba-registros" style="display:none">
+        <p class="painel-vazio" style="margin-bottom:12px">Pressão arterial, peso, glicemia, temperatura e treinos ao longo do tempo.</p>
+        <button type="button" class="btn-add btn-acao-principal" data-abrir="caixaFormRegistro" aria-expanded="false">＋ Novo registro</button>
+        <div class="form-recolhido" id="caixaFormRegistro">
         <div class="form-card">
             <form id="formRegistro" class="form-grid">
                 <select id="regTipo">
@@ -80,24 +121,30 @@
                 <input type="text" id="regValor" placeholder="Valor (ex.: 120/80, 78,5 kg, 95 mg/dL)" required>
                 <label class="campo-rotulo">Data<input type="date" id="regData" required></label>
                 <input type="text" id="regObs" placeholder="Observações (opcional)">
-                <button type="submit" class="btn-add">+ Registrar</button>
+                <button type="submit" class="btn-add">Salvar registro</button>
             </form>
+        </div>
         </div>
         <div id="listaRegistros" class="items-container"></div>
     </section>
 
     <section id="aba-kit" style="display:none">
-        <p class="painel-vazio" style="margin-bottom:12px">Kit de primeiros socorros e emergência: cadastre os itens com quantidade e validade para não ser pego de surpresa. Itens vencidos ou vencendo em 60 dias ficam destacados.</p>
+        <p class="painel-vazio" style="margin-bottom:12px">Kit de primeiros socorros / APH: cadastre cada bolsa ou caixa (onde ela fica) e os itens dentro dela, com quantidade e validade. Itens vencidos ou vencendo em 60 dias ficam destacados.</p>
+        <button type="button" class="btn-add btn-acao-principal" data-abrir="caixaFormKit" aria-expanded="false">＋ Cadastrar bolsa / kit</button>
+        <div class="form-recolhido" id="caixaFormKit">
         <div class="form-card">
-            <form id="formKit" class="form-grid">
-                <input type="text" id="kitItem" placeholder="Item (ex.: gaze, dipirona, torniquete)" required>
-                <input type="text" id="kitQtd" placeholder="Quantidade (ex.: 10 un.)">
-                <label class="campo-rotulo">Validade<input type="month" id="kitValidade"></label>
-                <input type="text" id="kitLocal" placeholder="Onde fica (ex.: mochila, carro, banheiro)">
-                <button type="submit" class="btn-add">+ Adicionar ao kit</button>
+            <form id="formKitBolsa" class="form-grid">
+                <input type="text" id="bolsaNome" placeholder="Nome do kit (ex.: Kit do carro, Mochila APH)" required>
+                <select id="bolsaTipo">
+                    <option>Bolsa pequena</option><option>Bolsa grande</option><option>Mochila</option>
+                    <option>Caixa</option><option>Armário</option><option>Gaveta</option><option>Outro</option>
+                </select>
+                <input type="text" id="bolsaLocal" placeholder="Onde fica (ex.: porta-malas, banheiro, quarto)">
+                <button type="submit" class="btn-add">Salvar kit</button>
             </form>
         </div>
-        <div id="listaKit" class="items-container"></div>
+        </div>
+        <div id="listaKits" class="items-container"></div>
     </section>
 
     <script src="../util.js"></script>
