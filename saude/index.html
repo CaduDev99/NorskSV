@@ -27,10 +27,16 @@
     <!-- Ficha de emergência -->
     <section class="ficha-emergencia">
         <div class="ficha-topo">
-            <h2>🚨 Ficha de emergência</h2>
-            <button type="button" class="btn-small" id="btnEditarFicha" aria-expanded="false">✏️ Preencher / atualizar</button>
+            <div class="ficha-topo-titulo">
+                <span class="ficha-cruz-saude" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+                <div>
+                    <span class="ficha-tag-saude">Emergência</span>
+                    <h2>Ficha de emergência</h2>
+                </div>
+            </div>
+            <button type="button" class="btn-small" id="btnEditarFicha" aria-expanded="false">Preencher / atualizar</button>
         </div>
-        <p class="painel-vazio">Suas informações prioritárias para uma emergência — quem abrir o aplicativo (familiar, socorrista, equipe do SAMU) encontra tudo aqui e pelo botão em destaque na página inicial.</p>
+        <p class="painel-vazio">Informações prioritárias para atendimento rápido — acessíveis aqui e pelo botão vermelho no topo da página inicial.</p>
         <div id="fichaResumo"></div>
         <div class="form-recolhido" id="caixaFicha">
             <form id="formFicha" class="form-grid" style="margin-top:12px">

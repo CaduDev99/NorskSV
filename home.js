@@ -505,51 +505,152 @@ function importarBackupGeral(event) {
 carregarResumos();
 
 
-// ---------- Ficha de emergência (botão em destaque na página inicial) ----------
+// ---------- Ficha de emergência (botão vermelho na barra superior) ----------
 (function() {
     const btn = document.getElementById('btnFichaEmergencia');
     if (!btn) return;
+
+    // Garante posição imediatamente após "Como usar" (inserido por config.js no DOMContentLoaded)
+    function posicionarAposComoUsar() {
+        const barra = document.querySelector('.backup-actions');
+        if (barra && btn.parentElement === barra) barra.appendChild(btn);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', posicionarAposComoUsar);
+    } else {
+        posicionarAposComoUsar();
+    }
+
+    function formatarNascimento(iso) {
+        const p = String(iso || '').split('-');
+        if (p.length !== 3) return String(iso || '');
+        let texto = p[2] + '/' + p[1] + '/' + p[0];
+        const n = new Date(iso + 'T12:00:00');
+        const hoje = new Date();
+        let idade = hoje.getFullYear() - n.getFullYear();
+        if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) idade--;
+        if (idade >= 0 && idade < 130) texto += ' · ' + idade + ' anos';
+        return texto;
+    }
+
+    function renderizarContatos(texto) {
+        const linhas = String(texto || '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+        return linhas.map(function(linha) {
+            const match = linha.match(/((?:\+\d{1,3}[\s.-]?)?\(\d{2,3}\)[\s.-]?\d[\d\s.-]{5,}\d|\+?\d[\d\s().-]{6,}\d|\b19[023]\b)/);
+            if (!match) return '<div class="ficha-contato-linha"><span>' + esc(linha) + '</span></div>';
+            const numeroBruto = match[1].trim();
+            const telHref = numeroBruto.replace(/[^\d+]/g, '');
+            const rotulo = linha.replace(match[1], '').replace(/[—–\-:|,]+\s*$/, '').replace(/^\s*[—–\-:|,]+/, '').trim();
+            return '<div class="ficha-contato-linha">' +
+                '<span>' + esc(rotulo || numeroBruto) + '</span>' +
+                '<a class="ficha-tel-link" href="tel:' + esc(telHref) + '">' + esc(numeroBruto) + '</a>' +
+                '</div>';
+        }).join('');
+    }
+
     btn.addEventListener('click', function() {
         const dados = lerSeguro('nrskSaude', null, 'objeto');
         const f = (dados && dados.ficha) || {};
-        const campos = [
-            ['nome', 'Nome completo'], ['nascimento', 'Data de nascimento'], ['sangue', 'Tipo sanguíneo'],
-            ['patologias', 'Patologias / doenças crônicas'], ['alergias', 'Alergias'],
-            ['medicacoes', 'Medicações de uso contínuo/controlado'], ['telefones', 'Telefones de emergência'],
-            ['familiares', 'Familiares próximos'], ['plano', 'Plano de saúde / SUS'], ['obs', 'Outras informações']
-        ].filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
-        const fundo = document.createElement('div'); fundo.className = 'ficha-modal-fundo';
-        fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
-        const caixa = document.createElement('div'); caixa.className = 'ficha-modal';
-        let html = '<h2>🚨 Ficha de emergência</h2>';
-        if (!campos.length) {
-            html += '<p style="margin-top:10px">A ficha ainda não foi preenchida. Abra o módulo Saúde e toque em “✏️ Preencher / atualizar” na ficha de emergência.</p>';
+        const temValor = function(k) { return String(f[k] || '').trim() !== ''; };
+        const preenchido = ['nome', 'nascimento', 'sangue', 'patologias', 'alergias', 'medicacoes', 'telefones', 'familiares', 'plano', 'obs'].some(temValor);
+
+        const fundo = document.createElement('div');
+        fundo.className = 'ficha-modal-fundo';
+        fundo.setAttribute('role', 'dialog');
+        fundo.setAttribute('aria-modal', 'true');
+        fundo.setAttribute('aria-labelledby', 'fichaModalTitulo');
+
+        const caixa = document.createElement('div');
+        caixa.className = 'ficha-modal';
+
+        const subtituloPartes = [];
+        if (temValor('nome')) subtituloPartes.push('<strong>' + esc(f.nome.trim()) + '</strong>');
+        if (temValor('nascimento')) subtituloPartes.push(esc(formatarNascimento(f.nascimento)));
+
+        let html =
+            '<div class="ficha-cabecalho">' +
+                '<div class="ficha-cruz" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></div>' +
+                '<div class="ficha-titulos">' +
+                    '<span class="ficha-tag">Emergência</span>' +
+                    '<h2 id="fichaModalTitulo">Ficha de Emergência</h2>' +
+                    (subtituloPartes.length ? '<p class="ficha-identidade">' + subtituloPartes.join(' · ') + '</p>' : '') +
+                '</div>' +
+                '<button type="button" class="ficha-fechar-x" id="fichaFecharX" aria-label="Fechar">' +
+                    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>' +
+                '</button>' +
+            '</div>' +
+            '<div class="ficha-corpo">';
+
+        if (!preenchido) {
+            html +=
+                '<div class="ficha-vazia">' +
+                    '<strong>Nenhuma informação cadastrada</strong>' +
+                    'Abra o módulo Saúde e clique em “Preencher / atualizar” para registrar tipo sanguíneo, alergias, patologias, medicações em uso e telefones de emergência.' +
+                '</div>';
         } else {
-            html += '<div class="ficha-dados">' + campos.map(function(c) {
-                let valor = f[c[0]];
-                if (c[0] === 'nascimento') {
-                    const p = String(valor).split('-');
-                    if (p.length === 3) {
-                        valor = p[2] + '/' + p[1] + '/' + p[0];
-                        const n = new Date(f.nascimento + 'T12:00:00'), hoje = new Date();
-                        let idade = hoje.getFullYear() - n.getFullYear();
-                        if (hoje.getMonth() < n.getMonth() || (hoje.getMonth() === n.getMonth() && hoje.getDate() < n.getDate())) idade--;
-                        if (idade >= 0 && idade < 130) valor += ' (' + idade + ' anos)';
-                    }
+            if (temValor('sangue') || temValor('plano')) {
+                html += '<div class="ficha-vitais">';
+                if (temValor('sangue')) {
+                    html += '<div class="ficha-vital-sangue"><span>Tipo sanguíneo</span><strong>' + esc(f.sangue.trim()) + '</strong></div>';
                 }
-                return '<div class="ficha-campo"><span>' + esc(c[1]) + '</span>' +
-                    (c[0] === 'sangue' ? '<p class="ficha-sangue">🩸 ' + esc(valor) + '</p>' : '<p>' + esc(valor) + '</p>') + '</div>';
-            }).join('') + '</div>';
+                if (temValor('plano')) {
+                    html += '<div class="ficha-vital-plano"><span>Plano de saúde / SUS</span><strong>' + esc(f.plano.trim()) + '</strong></div>';
+                }
+                html += '</div>';
+            }
+
+            const blocos = [];
+            if (temValor('alergias')) {
+                blocos.push('<div class="ficha-bloco critico largo"><span class="ficha-bloco-rotulo">Alergias</span><p>' + esc(f.alergias.trim()) + '</p></div>');
+            }
+            if (temValor('patologias')) {
+                blocos.push('<div class="ficha-bloco atencao"><span class="ficha-bloco-rotulo">Patologias / doenças crônicas</span><p>' + esc(f.patologias.trim()) + '</p></div>');
+            }
+            if (temValor('medicacoes')) {
+                blocos.push('<div class="ficha-bloco info"><span class="ficha-bloco-rotulo">Medicações de uso contínuo</span><p>' + esc(f.medicacoes.trim()) + '</p></div>');
+            }
+            if (temValor('telefones')) {
+                blocos.push('<div class="ficha-bloco largo"><span class="ficha-bloco-rotulo">Telefones de emergência</span>' + renderizarContatos(f.telefones) + '</div>');
+            }
+            if (temValor('familiares')) {
+                blocos.push('<div class="ficha-bloco largo"><span class="ficha-bloco-rotulo">Familiares próximos</span>' + renderizarContatos(f.familiares) + '</div>');
+            }
+            if (temValor('obs')) {
+                blocos.push('<div class="ficha-bloco largo"><span class="ficha-bloco-rotulo">Outras informações</span><p>' + esc(f.obs.trim()) + '</p></div>');
+            }
+            if (blocos.length) {
+                html += '<div class="ficha-secao-grid">' + blocos.join('') + '</div>';
+            }
         }
-        html += '<div class="ficha-modal-botoes"><a href="saude/index.html">✏️ Editar no módulo Saúde</a><button type="button" id="fichaFechar">Fechar</button></div>';
+
+        html +=
+            '</div>' +
+            '<div class="ficha-rodape">' +
+                '<a class="ficha-btn" href="saude/index.html">' +
+                    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+                    'Editar em Saúde' +
+                '</a>' +
+                '<button type="button" class="ficha-btn primario" id="fichaFechar">Fechar</button>' +
+            '</div>';
+
         caixa.innerHTML = html;
         fundo.appendChild(caixa);
         document.body.appendChild(fundo);
-        const fechar = function() { fundo.remove(); document.removeEventListener('keydown', aoTeclar); };
+        caixa.scrollTop = 0;
+        requestAnimationFrame(function() { fundo.classList.add('visivel'); });
+
+        const fechar = function() {
+            fundo.classList.remove('visivel');
+            document.removeEventListener('keydown', aoTeclar);
+            setTimeout(function() { fundo.remove(); btn.focus(); }, 220);
+        };
         const aoTeclar = function(e) { if (e.key === 'Escape') fechar(); };
         document.addEventListener('keydown', aoTeclar);
         fundo.addEventListener('click', function(e) { if (e.target === fundo) fechar(); });
         caixa.querySelector('#fichaFechar').addEventListener('click', fechar);
+        const btnFecharX = caixa.querySelector('#fichaFecharX');
+        btnFecharX.addEventListener('click', fechar);
+        try { btnFecharX.focus({ preventScroll: true }); } catch (e) { btnFecharX.focus(); }
     });
 })();
 
@@ -676,32 +777,217 @@ carregarResumos();
     marcarAlertas();
     setTimeout(marcarAlertas, 800);
 
-    function fecharPrevia() {
-        clearTimeout(temporizador);
-        if (!fundo) return;
-        const atual = fundo; fundo = null;
-        atual.classList.remove('visivel');
-        setTimeout(function() { atual.remove(); }, 260);
+    let estadoPrevia = null;
+    const movimentoReduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function limparEstadoImediato() {
+        if (!estadoPrevia) return;
+        const st = estadoPrevia;
+        estadoPrevia = null;
+        clearTimeout(st.faseTimer);
+        clearTimeout(st.fimTimer);
+        if (st.viajante) st.viajante.remove();
+        if (st.fundo) st.fundo.remove();
+        if (st.card) st.card.classList.remove('em-transito');
     }
+
+    function fecharPrevia(imediato) {
+        clearTimeout(temporizador);
+        if (!estadoPrevia) return;
+        if (imediato) { limparEstadoImediato(); return; }
+        const st = estadoPrevia;
+        if (st.fechando) return;
+        st.fechando = true;
+        clearTimeout(st.faseTimer);
+        clearTimeout(st.fimTimer);
+
+        if (movimentoReduzido || !st.card) {
+            st.fundo.classList.remove('visivel');
+            st.caixa.classList.remove('aberta');
+            setTimeout(function() { if (estadoPrevia === st) limparEstadoImediato(); }, 220);
+            return;
+        }
+
+        const iconeOrigem = st.card.querySelector('.module-icon');
+        const iconeCartao = st.caixa.querySelector('.module-icon');
+        const rectOrigem = iconeOrigem ? iconeOrigem.getBoundingClientRect() : st.rectOrigem;
+        const rectAtual = st.viajante && st.viajante.isConnected
+            ? st.viajante.getBoundingClientRect()
+            : (iconeCartao ? iconeCartao.getBoundingClientRect() : rectOrigem);
+
+        if (!st.viajante || !st.viajante.isConnected) {
+            const clone = (iconeOrigem || iconeCartao).cloneNode(true);
+            clone.className = 'modulo-icone-viajante' + (st.alertaClasse ? ' ' + st.alertaClasse : '');
+            clone.style.left = rectAtual.left + 'px';
+            clone.style.top = rectAtual.top + 'px';
+            clone.style.width = rectAtual.width + 'px';
+            clone.style.height = rectAtual.height + 'px';
+            clone.style.borderRadius = getComputedStyle(iconeCartao || iconeOrigem).borderRadius;
+            document.body.appendChild(clone);
+            st.viajante = clone;
+        }
+
+        // Recolhe o cartão e esconde o ícone interno enquanto o ícone voa de volta
+        st.caixa.classList.remove('icone-assentado');
+        st.caixa.classList.remove('aberta');
+        st.fundo.classList.remove('visivel');
+
+        const v = st.viajante;
+        void v.offsetWidth;
+        v.style.transition = 'left .34s cubic-bezier(.32, 0, .2, 1), top .34s cubic-bezier(.32, 0, .2, 1), width .34s cubic-bezier(.32, 0, .2, 1), height .34s cubic-bezier(.32, 0, .2, 1), border-radius .34s ease, box-shadow .3s ease';
+        v.style.left = rectOrigem.left + 'px';
+        v.style.top = rectOrigem.top + 'px';
+        v.style.width = rectOrigem.width + 'px';
+        v.style.height = rectOrigem.height + 'px';
+        v.style.borderRadius = iconeOrigem ? getComputedStyle(iconeOrigem).borderRadius : '24px';
+        v.style.boxShadow = '0 10px 26px rgba(0,0,0,.22)';
+
+        st.fimTimer = setTimeout(function() {
+            if (estadoPrevia === st) limparEstadoImediato();
+        }, 360);
+    }
+
     function abrirPrevia(card) {
-        fecharPrevia();
+        if (estadoPrevia && estadoPrevia.card === card && !estadoPrevia.fechando) return;
+        limparEstadoImediato();
+
         const icone = card.querySelector('.module-icon');
         const info = card.querySelector('.module-info');
-        fundo = document.createElement('div'); fundo.className = 'modulo-previa-fundo';
-        const caixa = document.createElement('div'); caixa.className = 'modulo-previa';
-        if (icone) caixa.appendChild(icone.cloneNode(true));
+        if (!icone) return;
+
+        const alertaClasse = card.classList.contains('alerta-vermelho')
+            ? 'alerta-vermelho'
+            : (card.classList.contains('alerta-amarelo') ? 'alerta-amarelo' : '');
+        const rectOrigem = icone.getBoundingClientRect();
+        const raioOrigem = getComputedStyle(icone).borderRadius;
+
+        // Monta o cartão (inicialmente oculto) para medir a posição exata onde o ícone deve assentar
+        const fundo = document.createElement('div');
+        fundo.className = 'modulo-previa-fundo';
+
+        const caixa = document.createElement('a');
+        caixa.className = 'modulo-previa';
+        caixa.href = card.getAttribute('href') || '#';
+
+        const btnFechar = document.createElement('button');
+        btnFechar.type = 'button';
+        btnFechar.className = 'modulo-previa-fechar';
+        btnFechar.setAttribute('aria-label', 'Fechar prévia');
+        btnFechar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+        caixa.appendChild(btnFechar);
+
+        const iconeCartao = icone.cloneNode(true);
+        if (alertaClasse) iconeCartao.classList.add(alertaClasse);
+        caixa.appendChild(iconeCartao);
+
+        const textoWrap = document.createElement('div');
+        textoWrap.className = 'modulo-previa-texto';
         if (info) {
             const copia = info.cloneNode(true);
             copia.querySelectorAll('[id]').forEach(function(el) { el.removeAttribute('id'); });
-            while (copia.firstChild) caixa.appendChild(copia.firstChild);
+            while (copia.firstChild) textoWrap.appendChild(copia.firstChild);
         }
-        const dica = document.createElement('p'); dica.className = 'previa-dica';
-        dica.textContent = 'Toque/clique no ícone para abrir o módulo.';
-        caixa.appendChild(dica);
+        const dica = document.createElement('p');
+        dica.className = 'previa-dica';
+        dica.textContent = 'Clique ou toque no cartão para abrir';
+        textoWrap.appendChild(dica);
+        caixa.appendChild(textoWrap);
+
         fundo.appendChild(caixa);
         document.body.appendChild(fundo);
-        requestAnimationFrame(function() { if (fundo) fundo.classList.add('visivel'); });
-        fundo.addEventListener('pointerdown', fecharPrevia);
+
+        btnFechar.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            fecharPrevia();
+        });
+        fundo.addEventListener('click', function(e) {
+            if (e.target === fundo) fecharPrevia();
+        });
+
+        const st = {
+            card: card,
+            fundo: fundo,
+            caixa: caixa,
+            viajante: null,
+            rectOrigem: rectOrigem,
+            alertaClasse: alertaClasse,
+            fechando: false,
+            faseTimer: null,
+            fimTimer: null
+        };
+        estadoPrevia = st;
+
+        if (movimentoReduzido) {
+            fundo.classList.add('visivel');
+            caixa.classList.add('aberta', 'icone-assentado');
+            return;
+        }
+
+        // Clona o ícone exatamente sobre o quadrado da grade e oculta o original
+        const viajante = icone.cloneNode(true);
+        viajante.className = 'modulo-icone-viajante' + (alertaClasse ? ' ' + alertaClasse : '');
+        viajante.style.left = rectOrigem.left + 'px';
+        viajante.style.top = rectOrigem.top + 'px';
+        viajante.style.width = rectOrigem.width + 'px';
+        viajante.style.height = rectOrigem.height + 'px';
+        viajante.style.borderRadius = raioOrigem;
+        document.body.appendChild(viajante);
+        st.viajante = viajante;
+        card.classList.add('em-transito');
+
+        // Etapa 1: o ícone viaja até o centro exato da tela
+        const tamCentro = Math.min(116, Math.max(92, rectOrigem.width * 1.06));
+        const centroLeft = (window.innerWidth - tamCentro) / 2;
+        const centroTop = (window.innerHeight - tamCentro) / 2;
+
+        requestAnimationFrame(function() {
+            if (estadoPrevia !== st || st.fechando) return;
+            fundo.classList.add('visivel');
+            viajante.style.transition = 'left .38s cubic-bezier(.22, 1, .36, 1), top .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), height .38s cubic-bezier(.22, 1, .36, 1), border-radius .38s ease, box-shadow .38s ease';
+            viajante.style.left = centroLeft + 'px';
+            viajante.style.top = centroTop + 'px';
+            viajante.style.width = tamCentro + 'px';
+            viajante.style.height = tamCentro + 'px';
+            viajante.style.borderRadius = '26px';
+            viajante.style.boxShadow = '0 26px 56px rgba(0, 0, 0, .48)';
+        });
+
+        // Etapa 2: ao chegar no centro, o cartão se abre suavemente e o ícone assenta no topo do cartão
+        st.faseTimer = setTimeout(function() {
+            if (estadoPrevia !== st || st.fechando) return;
+            // Mede a posição final do ícone no cartão aberto (escala 1)
+            const transicaoAnterior = caixa.style.transition;
+            caixa.style.transition = 'none';
+            caixa.classList.add('aberta');
+            const rectAlvo = iconeCartao.getBoundingClientRect();
+            caixa.classList.remove('aberta');
+            void caixa.offsetWidth;
+            caixa.style.transition = transicaoAnterior;
+
+            // Desliza o ícone para o encaixe final enquanto o cartão abre suavemente
+            viajante.style.transition = 'left .34s cubic-bezier(.22, 1, .36, 1), top .34s cubic-bezier(.22, 1, .36, 1), width .34s cubic-bezier(.22, 1, .36, 1), height .34s cubic-bezier(.22, 1, .36, 1), border-radius .34s ease, box-shadow .34s ease';
+            viajante.style.left = rectAlvo.left + 'px';
+            viajante.style.top = rectAlvo.top + 'px';
+            viajante.style.width = rectAlvo.width + 'px';
+            viajante.style.height = rectAlvo.height + 'px';
+            viajante.style.borderRadius = '22px';
+            viajante.style.boxShadow = '0 12px 28px rgba(0, 0, 0, .28)';
+
+            requestAnimationFrame(function() {
+                if (estadoPrevia !== st || st.fechando) return;
+                caixa.classList.add('aberta');
+            });
+
+            st.fimTimer = setTimeout(function() {
+                if (estadoPrevia !== st || st.fechando) return;
+                caixa.classList.add('icone-assentado');
+                if (st.viajante) {
+                    st.viajante.remove();
+                    st.viajante = null;
+                }
+            }, 350);
+        }, 380);
     }
 
     const temMouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -709,14 +995,16 @@ carregarResumos();
         if (temMouse) {
             card.addEventListener('mouseenter', function() {
                 clearTimeout(temporizador);
-                temporizador = setTimeout(function() { abrirPrevia(card); }, 450);
+                temporizador = setTimeout(function() { abrirPrevia(card); }, 280);
             });
-            card.addEventListener('mouseleave', fecharPrevia);
+            card.addEventListener('mouseleave', function() {
+                clearTimeout(temporizador);
+            });
         }
         card.addEventListener('pointerdown', function(e) {
             if (e.pointerType === 'mouse') return;
             clearTimeout(segurarTimer);
-            segurarTimer = setTimeout(function() { suprimirClique = true; abrirPrevia(card); }, 450);
+            segurarTimer = setTimeout(function() { suprimirClique = true; abrirPrevia(card); }, 420);
         });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev) {
             card.addEventListener(ev, function() { clearTimeout(segurarTimer); });
