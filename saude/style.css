@@ -115,6 +115,193 @@ input:focus, select:focus, textarea:focus { outline:none; border-color:var(--acc
 .fin-tabs button.active { background:var(--primary); border-color:var(--accent); color:#fff; }
 .secao-titulo { margin:20px 0 10px; font-size:1.05rem; }
 
+/* Botão/aba vermelha da Ficha de emergência junto às abas do módulo Saúde */
+.fin-tabs button.tab-ficha-emergencia {
+    background: linear-gradient(145deg, #9d2b27, #7a211f);
+    border-color: rgba(235, 110, 106, .5);
+    color: #fff;
+}
+.fin-tabs button.tab-ficha-emergencia:hover {
+    background: linear-gradient(145deg, #b53430, #8f2825);
+    border-color: rgba(255, 148, 144, .75);
+}
+.fin-tabs button.tab-ficha-emergencia.active {
+    background: linear-gradient(145deg, #c53030, #991f1f);
+    border-color: #ff8e8a;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(197, 48, 48, .32);
+}
+:root[data-tema="claro"] .fin-tabs button.tab-ficha-emergencia {
+    background: linear-gradient(145deg, #c53030, #a52424);
+    border-color: #9b2c2c;
+    color: #fff;
+}
+:root[data-tema="claro"] .fin-tabs button.tab-ficha-emergencia.active {
+    background: linear-gradient(145deg, #a82424, #841c1c);
+    border-color: #7d1d1d;
+    color: #fff;
+}
+
+/* Formulário organizado da Ficha de emergência */
+.ficha-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.ficha-id-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.ficha-id-grid .campo-rotulo {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 5px;
+    min-height: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.ficha-id-grid input,
+.ficha-id-grid select {
+    height: 44px;
+    min-height: 44px;
+}
+@media (max-width: 600px) {
+    .ficha-id-grid { grid-template-columns: 1fr; }
+}
+.ficha-grupo {
+    display: grid;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--input-bg);
+}
+.ficha-grupo-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.ficha-grupo-titulo {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.ficha-simnao {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card-bg);
+}
+.btn-simnao {
+    min-width: 56px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+.btn-simnao:hover { color: var(--text-main); }
+.btn-simnao.active[data-valor="nao"] {
+    background: var(--primary);
+    color: #fff;
+}
+.btn-simnao.active[data-valor="sim"] {
+    background: #b92b27;
+    color: #fff;
+}
+.ficha-condicional { display: grid; gap: 10px; }
+.ficha-condicional[hidden] { display: none; }
+.ficha-condicional textarea { min-height: 68px; resize: vertical; }
+.ficha-dinamica-lista { display: grid; gap: 8px; }
+.ficha-dinamica-lista:empty { display: none; }
+.ficha-linha-contato {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+.ficha-linha-med {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr) minmax(0, .75fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+.ficha-linha-contato input,
+.ficha-linha-med input {
+    height: 40px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: .88rem;
+}
+.ficha-btn-remover {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.ficha-btn-remover:hover {
+    background: rgba(201, 54, 54, .18);
+    border-color: rgba(201, 54, 54, .5);
+    color: #ff9d99;
+}
+.ficha-btn-mais {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.ficha-btn-mais:hover {
+    background: var(--primary);
+    border-style: solid;
+    color: #fff;
+}
+.form-recolhido.aberto { max-height: 2400px; }
+@media (max-width: 720px) {
+    .ficha-linha-contato { grid-template-columns: 1fr auto; }
+    .ficha-linha-contato input:first-child { grid-column: 1 / -1; }
+    .ficha-linha-med { grid-template-columns: 1fr 1fr; }
+    .ficha-linha-med input:first-child { grid-column: 1 / -1; }
+    .ficha-linha-med .ficha-btn-remover { justify-self: end; }
+}
+:root[data-tema="claro"] .ficha-grupo { background: #f8faf9; border-color: #dce4df; }
+:root[data-tema="claro"] .ficha-simnao { background: #eef3f0; border-color: #cbd6cf; }
+:root[data-tema="claro"] .ficha-btn-remover:hover { background: #fdecec; border-color: #d98282; color: #b91c1c; }
+
 /* Ficha de emergência + formulários recolhidos */
 .ficha-emergencia { border:1px solid var(--border); border-top:4px solid #c93636; border-radius:14px; padding:20px; margin-bottom:22px; background:var(--card-bg); box-shadow:0 8px 24px rgba(0,0,0,.14); }
 .ficha-topo { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }

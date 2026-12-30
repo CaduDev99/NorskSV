@@ -3,9 +3,21 @@ const $s = function(id) { return document.getElementById(id); };
 document.querySelectorAll('.tab-saude').forEach(function(btn) {
     btn.addEventListener('click', function() {
         document.querySelectorAll('.tab-saude').forEach(function(b) { b.classList.toggle('active', b === btn); });
-        ['medicamentos', 'consultas', 'registros', 'kit'].forEach(function(aba) {
-            $s('aba-' + aba).style.display = aba === btn.dataset.aba ? '' : 'none';
+        ['medicamentos', 'consultas', 'registros', 'kit', 'ficha'].forEach(function(aba) {
+            const secao = $s('aba-' + aba);
+            if (secao) secao.style.display = aba === btn.dataset.aba ? '' : 'none';
         });
+        if (btn.dataset.aba === 'ficha') {
+            renderFicha();
+            const f = dadosSaude.ficha || {};
+            const preenchida = CAMPOS_FICHA.some(function(c) { return String(f[c[0]] || '').trim() !== ''; });
+            const caixa = $s('caixaFicha');
+            if (!preenchida && caixa && !caixa.classList.contains('aberto')) {
+                preencherFormFicha();
+                caixa.classList.add('aberto');
+                $s('btnEditarFicha').setAttribute('aria-expanded', 'true');
+            }
+        }
     });
 });
 
@@ -305,6 +317,135 @@ const CAMPOS_FICHA = [
     ['medicacoes', 'Medicações de uso contínuo/controlado'], ['telefones', 'Telefones de emergência'],
     ['familiares', 'Familiares próximos'], ['plano', 'Plano de saúde / SUS'], ['obs', 'Outras informações']
 ];
+const estadoSimNao = { patologias: false, alergias: false, medicacoes: false };
+
+function setSimNao(campo, sim) {
+    estadoSimNao[campo] = !!sim;
+    document.querySelectorAll('.btn-simnao[data-campo="' + campo + '"]').forEach(function(btn) {
+        const ativo = (btn.dataset.valor === 'sim') === !!sim;
+        btn.classList.toggle('active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
+    });
+    const mapa = { patologias: 'condPatologias', alergias: 'condAlergias', medicacoes: 'condMedicacoes' };
+    const box = $s(mapa[campo]);
+    if (box) box.hidden = !sim;
+}
+document.querySelectorAll('.btn-simnao').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const campo = btn.dataset.campo;
+        const sim = btn.dataset.valor === 'sim';
+        setSimNao(campo, sim);
+        if (campo === 'medicacoes' && sim && !$s('listaFichaMedicacoes').children.length) {
+            adicionarLinhaMedicacao({});
+        }
+    });
+});
+
+function adicionarLinhaContato(listaId, placeholderNome, dados) {
+    const lista = $s(listaId);
+    if (!lista) return;
+    const item = dados || {};
+    const row = document.createElement('div');
+    row.className = 'ficha-linha-contato';
+    const inpNome = document.createElement('input');
+    inpNome.type = 'text';
+    inpNome.className = 'ficha-inp-nome';
+    inpNome.placeholder = placeholderNome;
+    inpNome.value = item.nome || '';
+    const inpTel = document.createElement('input');
+    inpTel.type = 'tel';
+    inpTel.className = 'ficha-inp-tel';
+    inpTel.placeholder = 'Ex.: (31) 99999-1234';
+    inpTel.value = item.telefone || '';
+    const btnRem = document.createElement('button');
+    btnRem.type = 'button';
+    btnRem.className = 'ficha-btn-remover';
+    btnRem.setAttribute('aria-label', 'Remover');
+    btnRem.textContent = '×';
+    btnRem.addEventListener('click', function() { row.remove(); });
+    row.appendChild(inpNome);
+    row.appendChild(inpTel);
+    row.appendChild(btnRem);
+    lista.appendChild(row);
+    if (!dados) inpNome.focus();
+}
+
+function adicionarLinhaMedicacao(dados) {
+    const lista = $s('listaFichaMedicacoes');
+    if (!lista) return;
+    const item = dados || {};
+    const row = document.createElement('div');
+    row.className = 'ficha-linha-med';
+    const campos = [
+        ['ficha-med-nome', 'text', 'Medicamento (ex.: Losartana)', item.nome || ''],
+        ['ficha-med-dose', 'text', 'Dose (ex.: 50 mg)', item.dose || ''],
+        ['ficha-med-vezes', 'text', 'Vezes/dia (ex.: 2x)', item.vezes || ''],
+        ['ficha-med-hora', 'text', 'Horário (ex.: 08:00 e 20:00)', item.horarios || '']
+    ];
+    campos.forEach(function(def) {
+        const inp = document.createElement('input');
+        inp.type = def[1];
+        inp.className = def[0];
+        inp.placeholder = def[2];
+        inp.value = def[3];
+        row.appendChild(inp);
+    });
+    const btnRem = document.createElement('button');
+    btnRem.type = 'button';
+    btnRem.className = 'ficha-btn-remover';
+    btnRem.setAttribute('aria-label', 'Remover medicação');
+    btnRem.textContent = '×';
+    btnRem.addEventListener('click', function() { row.remove(); });
+    row.appendChild(btnRem);
+    lista.appendChild(row);
+    if (!dados) row.firstChild.focus();
+}
+
+$s('btnAddFichaMed').addEventListener('click', function() { adicionarLinhaMedicacao(); });
+$s('btnAddFichaTel').addEventListener('click', function() { adicionarLinhaContato('listaFichaTelefones', 'Nome (ex.: SAMU, Esposa)'); });
+$s('btnAddFichaFam').addEventListener('click', function() { adicionarLinhaContato('listaFichaFamiliares', 'Nome / parentesco (ex.: João — Pai)'); });
+
+function parsearContatosTexto(texto) {
+    return String(texto || '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean).map(function(linha) {
+        const match = linha.match(/((?:\+\d{1,3}[\s.-]?)?\(\d{2,3}\)[\s.-]?\d[\d\s.-]{5,}\d|\+?\d[\d\s().-]{6,}\d|\b19[023]\b)/);
+        if (!match) return { nome: linha, telefone: '' };
+        const tel = match[1].trim();
+        const nome = linha.replace(match[1], '').replace(/[—–\-:|,]+\s*$/, '').replace(/^\s*[—–\-:|,]+/, '').trim();
+        return { nome: nome, telefone: tel };
+    });
+}
+function parsearMedicacoesTexto(texto) {
+    return String(texto || '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean).map(function(linha) {
+        const partes = linha.split(/\s*[—–·|]\s*/);
+        return {
+            nome: partes[0] || linha,
+            dose: partes[1] || '',
+            vezes: partes[2] || '',
+            horarios: partes.slice(3).join(' · ') || ''
+        };
+    });
+}
+function coletarContatos(listaId) {
+    const out = [];
+    document.querySelectorAll('#' + listaId + ' .ficha-linha-contato').forEach(function(row) {
+        const nome = row.querySelector('.ficha-inp-nome').value.trim();
+        const telefone = row.querySelector('.ficha-inp-tel').value.trim();
+        if (nome || telefone) out.push({ nome: nome, telefone: telefone });
+    });
+    return out;
+}
+function coletarMedicacoes() {
+    const out = [];
+    document.querySelectorAll('#listaFichaMedicacoes .ficha-linha-med').forEach(function(row) {
+        const nome = row.querySelector('.ficha-med-nome').value.trim();
+        const dose = row.querySelector('.ficha-med-dose').value.trim();
+        const vezes = row.querySelector('.ficha-med-vezes').value.trim();
+        const horarios = row.querySelector('.ficha-med-hora').value.trim();
+        if (nome || dose || vezes || horarios) out.push({ nome: nome, dose: dose, vezes: vezes, horarios: horarios });
+    });
+    return out;
+}
+
 function idadeDe(iso) {
     if (!iso) return '';
     const n = new Date(iso + 'T12:00:00'), hoje = new Date();
@@ -318,7 +459,7 @@ function renderFicha() {
     const preenchidos = CAMPOS_FICHA.filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
     if (!preenchidos.length) {
         const p = document.createElement('p'); p.className = 'painel-vazio'; p.style.marginTop = '10px';
-        p.textContent = 'Ficha ainda não preenchida. Clique em “Preencher / atualizar” para informar nome, tipo sanguíneo, patologias, alergias, medicações e telefones de emergência.';
+        p.textContent = 'Ficha ainda não preenchida. Preencha abaixo os dados prioritários para atendimento rápido.';
         box.appendChild(p);
         return;
     }
@@ -341,10 +482,27 @@ function preencherFormFicha() {
     $s('fichaPlano').value = f.plano || '';
     $s('fichaPatologias').value = f.patologias || '';
     $s('fichaAlergias').value = f.alergias || '';
-    $s('fichaMedicacoes').value = f.medicacoes || '';
-    $s('fichaTelefones').value = f.telefones || '';
-    $s('fichaFamiliares').value = f.familiares || '';
     $s('fichaObs').value = f.obs || '';
+
+    const temPat = typeof f.temPatologias === 'boolean' ? f.temPatologias : !!String(f.patologias || '').trim();
+    const temAle = typeof f.temAlergias === 'boolean' ? f.temAlergias : !!String(f.alergias || '').trim();
+    const medsSalvas = Array.isArray(f.medicacoesLista) ? f.medicacoesLista : parsearMedicacoesTexto(f.medicacoes);
+    const usaMed = typeof f.usaMedicacoes === 'boolean' ? f.usaMedicacoes : medsSalvas.length > 0;
+
+    setSimNao('patologias', temPat);
+    setSimNao('alergias', temAle);
+    setSimNao('medicacoes', usaMed);
+
+    $s('listaFichaMedicacoes').innerHTML = '';
+    medsSalvas.forEach(function(m) { adicionarLinhaMedicacao(m); });
+
+    const tels = Array.isArray(f.telefonesLista) ? f.telefonesLista : parsearContatosTexto(f.telefones);
+    $s('listaFichaTelefones').innerHTML = '';
+    tels.forEach(function(c) { adicionarLinhaContato('listaFichaTelefones', 'Nome (ex.: SAMU, Esposa)', c); });
+
+    const fams = Array.isArray(f.familiaresLista) ? f.familiaresLista : parsearContatosTexto(f.familiares);
+    $s('listaFichaFamiliares').innerHTML = '';
+    fams.forEach(function(c) { adicionarLinhaContato('listaFichaFamiliares', 'Nome / parentesco (ex.: João — Pai)', c); });
 }
 $s('btnEditarFicha').addEventListener('click', function() {
     const caixa = $s('caixaFicha');
@@ -355,14 +513,45 @@ $s('btnEditarFicha').addEventListener('click', function() {
 });
 $s('formFicha').addEventListener('submit', function(e) {
     e.preventDefault();
+    const patologias = estadoSimNao.patologias ? $s('fichaPatologias').value.trim() : '';
+    const alergias = estadoSimNao.alergias ? $s('fichaAlergias').value.trim() : '';
+    const medicacoesLista = estadoSimNao.medicacoes ? coletarMedicacoes() : [];
+    const medicacoesTexto = medicacoesLista.map(function(m) {
+        return [m.nome, m.dose, m.vezes, m.horarios].filter(Boolean).join(' · ');
+    }).join('\n');
+    const telefonesLista = coletarContatos('listaFichaTelefones');
+    const telefonesTexto = telefonesLista.map(function(c) {
+        return c.nome && c.telefone ? c.nome + ' — ' + c.telefone : (c.nome || c.telefone);
+    }).join('\n');
+    const familiaresLista = coletarContatos('listaFichaFamiliares');
+    const familiaresTexto = familiaresLista.map(function(c) {
+        return c.nome && c.telefone ? c.nome + ' — ' + c.telefone : (c.nome || c.telefone);
+    }).join('\n');
+
     dadosSaude.ficha = {
-        nome: $s('fichaNome').value.trim(), nascimento: $s('fichaNascimento').value,
-        sangue: $s('fichaSangue').value, plano: $s('fichaPlano').value.trim(),
-        patologias: $s('fichaPatologias').value.trim(), alergias: $s('fichaAlergias').value.trim(),
-        medicacoes: $s('fichaMedicacoes').value.trim(), telefones: $s('fichaTelefones').value.trim(),
-        familiares: $s('fichaFamiliares').value.trim(), obs: $s('fichaObs').value.trim()
+        nome: $s('fichaNome').value.trim(),
+        nascimento: $s('fichaNascimento').value,
+        sangue: $s('fichaSangue').value,
+        plano: $s('fichaPlano').value.trim(),
+        temPatologias: estadoSimNao.patologias,
+        patologias: patologias,
+        temAlergias: estadoSimNao.alergias,
+        alergias: alergias,
+        usaMedicacoes: estadoSimNao.medicacoes,
+        medicacoesLista: medicacoesLista,
+        medicacoes: medicacoesTexto,
+        telefonesLista: telefonesLista,
+        telefones: telefonesTexto,
+        familiaresLista: familiaresLista,
+        familiares: familiaresTexto,
+        obs: $s('fichaObs').value.trim()
     };
     salvarSaude(); renderTudoS(); fecharCaixaS('caixaFicha');
+    $s('btnEditarFicha').setAttribute('aria-expanded', 'false');
     nrskToast('Ficha de emergência salva.', 'sucesso');
 });
 renderFicha();
+if (location.hash === '#ficha') {
+    const abaFichaBtn = document.querySelector('.tab-saude[data-aba="ficha"]');
+    if (abaFichaBtn) abaFichaBtn.click();
+}

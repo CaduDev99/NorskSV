@@ -626,7 +626,7 @@ carregarResumos();
         html +=
             '</div>' +
             '<div class="ficha-rodape">' +
-                '<a class="ficha-btn" href="saude/index.html">' +
+                '<a class="ficha-btn" href="saude/index.html#ficha">' +
                     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
                     'Editar em Saúde' +
                 '</a>' +
@@ -990,12 +990,14 @@ carregarResumos();
         }, 380);
     }
 
+    const ATRASO_PREVIA_MS = 2200;
     const temMouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     cartoes.forEach(function(card) {
+        let toqueX = 0, toqueY = 0;
         if (temMouse) {
             card.addEventListener('mouseenter', function() {
                 clearTimeout(temporizador);
-                temporizador = setTimeout(function() { abrirPrevia(card); }, 280);
+                temporizador = setTimeout(function() { abrirPrevia(card); }, ATRASO_PREVIA_MS);
             });
             card.addEventListener('mouseleave', function() {
                 clearTimeout(temporizador);
@@ -1003,14 +1005,25 @@ carregarResumos();
         }
         card.addEventListener('pointerdown', function(e) {
             if (e.pointerType === 'mouse') return;
+            toqueX = e.clientX; toqueY = e.clientY;
             clearTimeout(segurarTimer);
-            segurarTimer = setTimeout(function() { suprimirClique = true; abrirPrevia(card); }, 420);
+            segurarTimer = setTimeout(function() { suprimirClique = true; abrirPrevia(card); }, ATRASO_PREVIA_MS);
+        });
+        card.addEventListener('pointermove', function(e) {
+            if (e.pointerType === 'mouse' || !segurarTimer) return;
+            if (Math.hypot(e.clientX - toqueX, e.clientY - toqueY) > 10) {
+                clearTimeout(segurarTimer);
+                segurarTimer = null;
+            }
         });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev) {
-            card.addEventListener(ev, function() { clearTimeout(segurarTimer); });
+            card.addEventListener(ev, function() { clearTimeout(segurarTimer); segurarTimer = null; });
         });
         card.addEventListener('contextmenu', function(e) { if (suprimirClique) e.preventDefault(); });
         card.addEventListener('click', function(e) {
+            clearTimeout(temporizador);
+            clearTimeout(segurarTimer);
+            segurarTimer = null;
             if (suprimirClique) { e.preventDefault(); suprimirClique = false; }
         });
     });

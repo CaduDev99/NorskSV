@@ -24,42 +24,6 @@
         </div>
     </header>
 
-    <!-- Ficha de emergência -->
-    <section class="ficha-emergencia">
-        <div class="ficha-topo">
-            <div class="ficha-topo-titulo">
-                <span class="ficha-cruz-saude" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
-                <div>
-                    <span class="ficha-tag-saude">Emergência</span>
-                    <h2>Ficha de emergência</h2>
-                </div>
-            </div>
-            <button type="button" class="btn-small" id="btnEditarFicha" aria-expanded="false">Preencher / atualizar</button>
-        </div>
-        <p class="painel-vazio">Informações prioritárias para atendimento rápido — acessíveis aqui e pelo botão vermelho no topo da página inicial.</p>
-        <div id="fichaResumo"></div>
-        <div class="form-recolhido" id="caixaFicha">
-            <form id="formFicha" class="form-grid" style="margin-top:12px">
-                <input type="text" id="fichaNome" placeholder="Nome completo">
-                <label class="campo-rotulo">Data de nascimento<input type="date" id="fichaNascimento"></label>
-                <select id="fichaSangue" aria-label="Tipo sanguíneo">
-                    <option value="">Tipo sanguíneo…</option>
-                    <option>O+</option><option>O−</option><option>A+</option><option>A−</option>
-                    <option>B+</option><option>B−</option><option>AB+</option><option>AB−</option>
-                    <option>Não sei</option>
-                </select>
-                <input type="text" id="fichaPlano" placeholder="Plano de saúde / SUS (opcional)">
-                <textarea id="fichaPatologias" rows="2" placeholder="Patologias / doenças crônicas (ex.: hipertensão, diabetes tipo 2, asma)"></textarea>
-                <textarea id="fichaAlergias" rows="2" placeholder="Alergias (medicamentos, alimentos, látex…)"></textarea>
-                <textarea id="fichaMedicacoes" rows="2" placeholder="Medicações de uso contínuo/controlado (nome, dose e horário)"></textarea>
-                <textarea id="fichaTelefones" rows="2" placeholder="Telefones de emergência (um por linha: nome — número)"></textarea>
-                <textarea id="fichaFamiliares" rows="2" placeholder="Familiares próximos (pai, mãe, esposa, filhos… nome e telefone)"></textarea>
-                <textarea id="fichaObs" rows="2" placeholder="Outras informações importantes (cirurgias, próteses, observações)"></textarea>
-                <button type="submit" class="btn-add">💾 Salvar ficha de emergência</button>
-            </form>
-        </div>
-    </section>
-
     <div class="summary-grid">
         <div class="summary-card"><span>Medicamentos em casa</span><strong id="resMedicamentos">0</strong></div>
         <div class="summary-card card-pending"><span>Consultas/exames próximos</span><strong id="resConsultas">0</strong></div>
@@ -71,7 +35,110 @@
         <button type="button" class="tab-saude" data-aba="consultas">🩺 Consultas e exames</button>
         <button type="button" class="tab-saude" data-aba="registros">📈 Registros</button>
         <button type="button" class="tab-saude" data-aba="kit">🧰 Kit APH</button>
+        <button type="button" class="tab-saude tab-ficha-emergencia" data-aba="ficha">＋ Ficha de emergência</button>
     </div>
+
+    <section id="aba-ficha" style="display:none">
+        <div class="ficha-emergencia">
+            <div class="ficha-topo">
+                <div class="ficha-topo-titulo">
+                    <span class="ficha-cruz-saude" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+                    <div>
+                        <span class="ficha-tag-saude">Emergência</span>
+                        <h2>Ficha de emergência</h2>
+                    </div>
+                </div>
+                <button type="button" class="btn-small" id="btnEditarFicha" aria-expanded="false">Alterar ficha</button>
+            </div>
+            <p class="painel-vazio">Informações prioritárias para atendimento rápido — acessíveis aqui e pelo botão vermelho no topo da página inicial.</p>
+            <div id="fichaResumo"></div>
+            <div class="form-recolhido" id="caixaFicha">
+                <form id="formFicha" class="ficha-form">
+                    <div class="ficha-id-grid">
+                        <label class="campo-rotulo">Nome completo
+                            <input type="text" id="fichaNome" placeholder="Ex.: Carlos Eduardo Silva">
+                        </label>
+                        <label class="campo-rotulo">Data de nascimento
+                            <input type="date" id="fichaNascimento">
+                        </label>
+                        <label class="campo-rotulo">Tipo sanguíneo
+                            <select id="fichaSangue" aria-label="Tipo sanguíneo">
+                                <option value="">Selecione…</option>
+                                <option>O+</option><option>O−</option><option>A+</option><option>A−</option>
+                                <option>B+</option><option>B−</option><option>AB+</option><option>AB−</option>
+                                <option>Não sei</option>
+                            </select>
+                        </label>
+                        <label class="campo-rotulo">Plano de saúde / SUS (opcional)
+                            <input type="text" id="fichaPlano" placeholder="Ex.: Unimed / SUS">
+                        </label>
+                    </div>
+
+                    <div class="ficha-grupo">
+                        <div class="ficha-grupo-topo">
+                            <span class="ficha-grupo-titulo">Possui patologias ou doenças crônicas?</span>
+                            <div class="ficha-simnao" role="group" aria-label="Possui patologias ou doenças crônicas?">
+                                <button type="button" class="btn-simnao active" data-campo="patologias" data-valor="nao" aria-pressed="true">Não</button>
+                                <button type="button" class="btn-simnao" data-campo="patologias" data-valor="sim" aria-pressed="false">Sim</button>
+                            </div>
+                        </div>
+                        <div class="ficha-condicional" id="condPatologias" hidden>
+                            <textarea id="fichaPatologias" rows="2" placeholder="Informe quais patologias ou doenças crônicas (ex.: hipertensão, diabetes tipo 2, asma)"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ficha-grupo">
+                        <div class="ficha-grupo-topo">
+                            <span class="ficha-grupo-titulo">Possui alguma alergia?</span>
+                            <div class="ficha-simnao" role="group" aria-label="Possui alguma alergia?">
+                                <button type="button" class="btn-simnao active" data-campo="alergias" data-valor="nao" aria-pressed="true">Não</button>
+                                <button type="button" class="btn-simnao" data-campo="alergias" data-valor="sim" aria-pressed="false">Sim</button>
+                            </div>
+                        </div>
+                        <div class="ficha-condicional" id="condAlergias" hidden>
+                            <textarea id="fichaAlergias" rows="2" placeholder="Informe as alergias (ex.: dipirona, penicilina, frutos do mar, látex)"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ficha-grupo">
+                        <div class="ficha-grupo-topo">
+                            <span class="ficha-grupo-titulo">Faz uso contínuo ou controlado de medicação?</span>
+                            <div class="ficha-simnao" role="group" aria-label="Faz uso contínuo ou controlado de medicação?">
+                                <button type="button" class="btn-simnao active" data-campo="medicacoes" data-valor="nao" aria-pressed="true">Não</button>
+                                <button type="button" class="btn-simnao" data-campo="medicacoes" data-valor="sim" aria-pressed="false">Sim</button>
+                            </div>
+                        </div>
+                        <div class="ficha-condicional" id="condMedicacoes" hidden>
+                            <div id="listaFichaMedicacoes" class="ficha-dinamica-lista"></div>
+                            <button type="button" class="ficha-btn-mais" id="btnAddFichaMed">＋ Adicionar medicação</button>
+                        </div>
+                    </div>
+
+                    <div class="ficha-grupo">
+                        <div class="ficha-grupo-topo">
+                            <span class="ficha-grupo-titulo">Telefones de emergência</span>
+                            <button type="button" class="ficha-btn-mais" id="btnAddFichaTel">＋ Adicionar contato</button>
+                        </div>
+                        <div id="listaFichaTelefones" class="ficha-dinamica-lista"></div>
+                    </div>
+
+                    <div class="ficha-grupo">
+                        <div class="ficha-grupo-topo">
+                            <span class="ficha-grupo-titulo">Familiares próximos</span>
+                            <button type="button" class="ficha-btn-mais" id="btnAddFichaFam">＋ Adicionar familiar</button>
+                        </div>
+                        <div id="listaFichaFamiliares" class="ficha-dinamica-lista"></div>
+                    </div>
+
+                    <label class="campo-rotulo">Outras informações importantes (opcional)
+                        <textarea id="fichaObs" rows="2" placeholder="Cirurgias anteriores, próteses, portador de marca-passo ou outras observações"></textarea>
+                    </label>
+
+                    <button type="submit" class="btn-add">Salvar ficha de emergência</button>
+                </form>
+            </div>
+        </div>
+    </section>
 
     <section id="aba-medicamentos">
         <p class="painel-vazio" style="margin-bottom:12px">Estoque dos medicamentos que você tem em casa: quantos comprimidos restam, por quantos dias duram e a validade — para comprar de novo antes de acabar.</p>
