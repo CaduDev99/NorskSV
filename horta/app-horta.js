@@ -13,10 +13,17 @@ function renderResumo() {
 }
 
 // ---------- lista de culturas ----------
+function categoriaDaCultura(c) {
+    if (c.categoria && TIPOS_GUIA[c.categoria]) return c.categoria;
+    if (c.categoria === 'o') return 'o';
+    const g = itemDoGuia(c.nome);
+    return g ? g.t : 'o';
+}
 function renderCulturas() {
     const lista = $('listaCulturas'); lista.innerHTML = '';
     const f = $('filtroCult').value;
-    const itens = horta.culturas.filter(function(c) { return f === 'todas' || (f === 'colhidas') === (c.status === 'colhida'); })
+    const fc = $('filtroCategoria') ? $('filtroCategoria').value : 'todas';
+    const itens = horta.culturas.filter(function(c) { return (f === 'todas' || (f === 'colhidas') === (c.status === 'colhida')) && (fc === 'todas' || categoriaDaCultura(c) === fc); })
         .sort(function(a, b) { return String(a.colheita || '9999').localeCompare(String(b.colheita || '9999')); });
     if (!itens.length) {
         nrskRenderEmptyState(lista, {
@@ -35,7 +42,7 @@ function renderCulturas() {
         const card = document.createElement('div'); card.className = 'cult-card cult-' + st.k;
         card.innerHTML =
             '<div class="cult-topo"><h3>🌱 ' + esc(c.nome) + '</h3><span class="cult-status ' + st.k + '">' + esc(st.t) + '</span></div>' +
-            '<div class="cult-meta">' + (c.local ? '<span>📍 ' + esc(c.local) + '</span>' : '') + (c.qtd ? '<span>🔢 ' + esc(c.qtd) + '</span>' : '') +
+            '<div class="cult-meta"><span>' + esc(TIPOS_GUIA[categoriaDaCultura(c)] || '🌱 Outras') + '</span>' + (c.local ? '<span>📍 ' + esc(c.local) + '</span>' : '') + (c.qtd ? '<span>🔢 ' + esc(c.qtd) + '</span>' : '') +
             '<span>📅 Plantado em ' + esc(brData(c.plantio)) + (dias !== null && dias >= 0 ? ' (há ' + dias + ' dia' + (dias === 1 ? '' : 's') + ')' : '') + '</span></div>' +
             '<div class="cult-botoes">' +
             '<button type="button" onclick="alternarPainel(' + c.id + ', \'reg\')">📋 Registros (' + (c.registros || []).length + ')</button>' +
@@ -218,11 +225,15 @@ $('cPlantio').value = hojeISO();
 
 $('formCultura').addEventListener('submit', function(e) {
     e.preventDefault();
-    horta.culturas.push({ id: novoId(), nome: $('cNome').value.trim(), local: $('cLocal').value.trim(), qtd: $('cQtd').value.trim(), plantio: $('cPlantio').value || hojeISO(), colheita: $('cColheita').value, status: 'ativa', colhidaEm: '', registros: [], fotos: [] });
+    const nomeCultura = $('cNome').value.trim();
+    const categoriaEscolhida = $('cCategoria').value;
+    const itemGuia = itemDoGuia(nomeCultura);
+    horta.culturas.push({ id: novoId(), nome: nomeCultura, categoria: categoriaEscolhida || (itemGuia ? itemGuia.t : 'o'), local: $('cLocal').value.trim(), qtd: $('cQtd').value.trim(), plantio: $('cPlantio').value || hojeISO(), colheita: $('cColheita').value, status: 'ativa', colhidaEm: '', registros: [], fotos: [] });
     e.target.reset(); $('cPlantio').value = hojeISO(); colheitaAuto = true;
     salvarHorta(); renderTudo();
 });
 $('filtroCult').addEventListener('change', renderCulturas);
+$('filtroCategoria').addEventListener('change', renderCulturas);
 
 // ---------- guia de plantio ----------
 let tipoGuia = 'h';

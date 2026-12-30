@@ -28,8 +28,7 @@ const HORTALICAS = [
     { n: 'Milho verde', sci: 'Zea mays', cat: 'Cereal', ciclo: [90, 120], dica: 'Plante em blocos (não em uma linha só) para melhorar a polinização.', m: { N: '11-2', NE: '3-6', CO: '10-12', SE: '9-12', S: '8-12' } },
     { n: 'Mandioca', sci: 'Manihot esculenta', cat: 'Raiz', ciclo: [240, 540], dica: 'Cultura de ciclo longo e muito rústica. Plante manivas de plantas sadias.', m: { N: '11-3', NE: '3-6', CO: '9-11', SE: '8-11', S: '9-11' } },
     { n: 'Batata-doce', sci: 'Ipomoea batatas', cat: 'Raiz', ciclo: [120, 150], dica: 'Rústica, aceita solos mais pobres. Cobre bem o chão e segura o mato.', m: { N: '1-12', NE: '3-6', CO: '9-2', SE: '9-3', S: '9-1' } },
-    { n: 'Batata', sci: 'Solanum tuberosum', cat: 'Tubérculo', ciclo: [90, 120], dica: 'Faça a amontoa (chegar terra no pé). Use batata-semente certificada.', m: { N: '', NE: '4-6', CO: '2-4', SE: '2-4,8-9', S: '8-10,1-2' } },
-    { n: 'Morango', sci: 'Fragaria × ananassa', cat: 'Fruto', ciclo: [90, 120], dica: 'Plante mudas. Prefere clima ameno e cobertura do solo (mulching).', m: { N: '', NE: '4-6', CO: '4-6', SE: '3-6', S: '3-6' } }
+    { n: 'Batata', sci: 'Solanum tuberosum', cat: 'Tubérculo', ciclo: [90, 120], dica: 'Faça a amontoa (chegar terra no pé). Use batata-semente certificada.', m: { N: '', NE: '4-6', CO: '2-4', SE: '2-4,8-9', S: '8-10,1-2' } }
 ];
 
 // ---------- Temperos ----------
@@ -175,12 +174,97 @@ const ERVAS = [
       cuidados: 'Gestantes e lactantes devem evitar (pode reduzir o leite). Não use em grande quantidade nem por longos períodos.' }
 ];
 
+// ---------- Frutas ----------
+const FRUTAS = [
+    { n: 'Morango', sci: 'Fragaria × ananassa', cat: 'Fruta', ciclo: [90, 120], m: { N: '', NE: '4-6', CO: '4-6', SE: '3-6', S: '3-6' },
+      dica: 'Plante mudas. Prefere clima ameno e cobertura do solo (mulching) para o fruto não encostar na terra.',
+      curio: 'O morango não é uma fruta de verdade do ponto de vista botânico: os “pontinhos” amarelos na superfície são os frutos, e a parte vermelha é o receptáculo inchado.',
+      plantar: 'Use mudas sadias, em sol pleno e solo leve, rico e bem drenado. Cubra o solo com palha ou plástico. Regue na base, sem molhar flores e frutos, e retire os estolhos (ramos rasteiros) se quiser mais frutos.',
+      receitas: ['Morango com creme, chantilly ou leite condensado.', 'Geleia caseira: morango, açúcar e um pouco de limão.', 'Suco ou vitamina de morango com leite ou laranja.'] },
+    { n: 'Banana', sci: 'Musa spp.', cat: 'Fruta', ciclo: [300, 420], m: { N: '1-12', NE: '1-12', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Gosta de calor, água e solo rico. Proteja do vento forte, que rasga as folhas.',
+      curio: 'A bananeira não é uma árvore: o “tronco” é um pseudocaule feito de folhas enroladas. Depois de frutificar, a planta-mãe morre e os filhotes assumem.',
+      plantar: 'Plante mudas (filhotes) em cova grande, com bastante matéria orgânica, em sol pleno. Regue bem, principalmente na formação do cacho. Deixe só 2 ou 3 filhotes por touceira.',
+      receitas: ['Banana frita com canela e açúcar.', 'Bolo de banana com aveia e canela.', 'Vitamina de banana com leite e aveia.'] },
+    { n: 'Mamão', sci: 'Carica papaya', cat: 'Fruta', ciclo: [270, 360], m: { N: '1-12', NE: '1-12', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Cresce rápido e produz em menos de um ano. Não tolera geada nem solo encharcado.',
+      curio: 'Existem plantas macho, fêmea e hermafroditas. As hermafroditas (flores alongadas) são as preferidas, pois produzem frutos sem precisar de outra planta.',
+      plantar: 'Semeie ou use mudas, em sol pleno e solo profundo, rico e muito bem drenado. Plante 2 ou 3 mudas por cova e, ao florescer, deixe a hermafrodita ou fêmea mais vigorosa.',
+      receitas: ['Mamão com limão no café da manhã.', 'Vitamina de mamão com laranja.', 'Doce de mamão verde ralado com coco.'] },
+    { n: 'Maracujá', sci: 'Passiflora edulis', cat: 'Fruta', ciclo: [240, 330], m: { N: '1-12', NE: '1-12', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Trepadeira vigorosa: precisa de cerca, pergolado ou espaldeira forte.',
+      curio: 'A flor do maracujá é tão bonita que virou símbolo nacional do Paraguai. A polinização é feita principalmente pela mamangava (abelha grande).',
+      plantar: 'Plante mudas em sol pleno, solo rico e drenado, com tutor firme. Pode os ramos para espalhar na cerca. Regue na floração e frutificação; evite inseticida nas flores para não afastar as mamangavas.',
+      receitas: ['Suco de maracujá com ou sem leite.', 'Mousse de maracujá: polpa, leite condensado e creme de leite.', 'Caipirinha ou limonada com maracujá.'] },
+    { n: 'Limão', sci: 'Citrus × limon', cat: 'Fruta', ciclo: [720, 1080], m: { N: '1-12', NE: '3-6', CO: '9-3', SE: '9-3', S: '9-3' },
+      dica: 'Muda enxertada produz em 2 a 3 anos. Aceita vaso grande, com podas.',
+      curio: 'O limão é um híbrido natural de laranja-azeda com cidra. No Brasil, o “limão-taiti” na verdade é uma lima-ácida.',
+      plantar: 'Use muda enxertada, em sol pleno e solo profundo e bem drenado. Regue bem nos primeiros anos e adube com matéria orgânica. Pode ramos secos e os que crescem para dentro da copa.',
+      receitas: ['Limonada suíça: limão batido com casca, água e leite condensado.', 'Tempero para peixes, frango e saladas.', 'Torta de limão com merengue.'] },
+    { n: 'Laranja', sci: 'Citrus × sinensis', cat: 'Fruta', ciclo: [720, 1080], m: { N: '1-12', NE: '3-6', CO: '9-3', SE: '9-3', S: '9-3' },
+      dica: 'Precisa de espaço e sol pleno. Muda enxertada produz bem antes que a de semente.',
+      curio: 'A laranja-doce surgiu de um cruzamento entre a tangerina e o pomelo, na Ásia, há milhares de anos.',
+      plantar: 'Plante muda enxertada em cova grande, com matéria orgânica, em sol pleno. Mantenha a base do tronco livre de mato e regue nos períodos secos, principalmente na floração.',
+      receitas: ['Suco de laranja natural.', 'Bolo de laranja com calda.', 'Salada de frutas com suco de laranja.'] },
+    { n: 'Acerola', sci: 'Malpighia emarginata', cat: 'Fruta', ciclo: [360, 540], m: { N: '1-12', NE: '1-12', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Arbusto rústico que produz várias vezes ao ano em clima quente. Ótimo para cerca viva.',
+      curio: 'É uma das frutas mais ricas em vitamina C do mundo: uma acerola pode ter mais vitamina C que uma laranja inteira.',
+      plantar: 'Use mudas (estaquia ou enxertia) em sol pleno e solo drenado. Aceita podas e vaso grande. Colha os frutos bem vermelhos, pois não amadurecem depois de colhidos.',
+      receitas: ['Suco de acerola com laranja.', 'Polpa congelada para sucos o ano todo.', 'Geleia de acerola.'] },
+    { n: 'Goiaba', sci: 'Psidium guajava', cat: 'Fruta', ciclo: [540, 900], m: { N: '1-12', NE: '3-6', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Rústica e produtiva. Ensacar os frutos novos evita a mosca-das-frutas e os bichinhos.',
+      curio: 'A goiaba é nativa das Américas e já era cultivada pelos povos indígenas muito antes da chegada dos europeus.',
+      plantar: 'Plante muda enxertada em sol pleno e solo drenado. Pode para manter a copa baixa e arejada. Ensacamento dos frutos com saco de papel ou tecido evita pragas.',
+      receitas: ['Goiabada cascão caseira.', 'Suco de goiaba vermelha.', 'Romeu e Julieta: goiabada com queijo minas.'] },
+    { n: 'Abacaxi', sci: 'Ananas comosus', cat: 'Fruta', ciclo: [480, 720], m: { N: '1-12', NE: '3-6', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Dá para plantar da coroa da fruta comprada. Gosta de sol forte e pouca água.',
+      curio: 'O abacaxi é uma infrutescência: vários frutinhos fundidos em volta de um eixo central. Cada “olhinho” da casca é um fruto.',
+      plantar: 'Use mudas (filhotes da base) ou a coroa, em sol pleno e solo arenoso e bem drenado. Regue pouco: o excesso apodrece o miolo. Produz um fruto por planta.',
+      receitas: ['Abacaxi gelado com hortelã.', 'Suco de abacaxi com hortelã.', 'Abacaxi grelhado com canela.'] },
+    { n: 'Manga', sci: 'Mangifera indica', cat: 'Fruta', ciclo: [1080, 1800], m: { N: '1-12', NE: '3-6', CO: '9-3', SE: '9-3', S: '10-2' },
+      dica: 'Árvore grande: plante longe da casa e de fios. Muda enxertada produz em 3 a 5 anos.',
+      curio: 'A mangueira é originária da Ásia e pode viver mais de 100 anos, produzindo por décadas.',
+      plantar: 'Use muda enxertada, em sol pleno, solo profundo e bem drenado. Regue bem nos primeiros anos; depois de adulta, tolera seca. Não molhe as flores, para não derrubá-las.',
+      receitas: ['Suco ou vitamina de manga.', 'Salada de manga verde com limão e sal (estilo tailandês).', 'Sorvete caseiro de manga.'] },
+    { n: 'Jabuticaba', sci: 'Plinia cauliflora', cat: 'Fruta', ciclo: [1440, 2880], m: { N: '10-3', NE: '3-6', CO: '9-3', SE: '9-3', S: '9-3' },
+      dica: 'Cresce devagar, mas compensa: frutifica no tronco, várias vezes ao ano. Adora água.',
+      curio: 'É uma fruta tipicamente brasileira: os frutos nascem direto no tronco e nos galhos grossos, um fenômeno chamado caulifloria.',
+      plantar: 'Plante muda enxertada (produz bem antes) em sol pleno ou meia-sombra, solo rico e sempre úmido. Aceita vaso grande com regas frequentes. Não tolera seca prolongada.',
+      receitas: ['Comer direto do pé, que é o clássico.', 'Geleia de jabuticaba.', 'Suco e vinho caseiro de jabuticaba.'] },
+    { n: 'Pitanga', sci: 'Eugenia uniflora', cat: 'Fruta', ciclo: [720, 1080], m: { N: '10-3', NE: '3-6', CO: '9-3', SE: '9-3', S: '9-3' },
+      dica: 'Arbusto rústico, ótimo para cerca viva. Produz melhor com rega na floração.',
+      curio: 'O nome vem do tupi “pi’tãg”, que significa vermelho. As folhas novas nascem avermelhadas e perfumadas.',
+      plantar: 'Use mudas em sol pleno e solo drenado. Aceita podas de formação e vaso grande. Colha os frutos bem vermelhos ou roxos, conforme a variedade.',
+      receitas: ['Suco de pitanga.', 'Geleia de pitanga.', 'Caipirinha de pitanga.'] },
+    { n: 'Amora', sci: 'Morus nigra', cat: 'Fruta', ciclo: [360, 720], m: { N: '10-3', NE: '3-6', CO: '9-3', SE: '9-3', S: '9-3' },
+      dica: 'Multiplica fácil por estaca e produz rápido. As folhas também alimentam o bicho-da-seda.',
+      curio: 'A amoreira é cultivada há milênios na China por causa das folhas, alimento do bicho-da-seda.',
+      plantar: 'Plante estacas ou mudas em sol pleno e solo drenado. Pode no inverno para estimular brotação e frutos. Proteja os frutos dos passarinhos com tela, se quiser colher mais.',
+      receitas: ['Geleia de amora.', 'Suco e vitamina de amora.', 'Torta ou cheesecake com calda de amora.'] },
+    { n: 'Uva', sci: 'Vitis vinifera', cat: 'Fruta', ciclo: [720, 1080], m: { N: '', NE: '3-6', CO: '8-10', SE: '7-9', S: '7-9' },
+      dica: 'Precisa de parreira (pergolado ou espaldeira) e poda anual bem feita para produzir.',
+      curio: 'A videira é uma das plantas cultivadas mais antigas do mundo, com registros de mais de 6 mil anos.',
+      plantar: 'Plante mudas enxertadas no inverno, em sol pleno e solo bem drenado. Conduza na parreira e faça a poda de inverno, que é o segredo da produção. Proteja os cachos de pássaros e vespas.',
+      receitas: ['Uva de mesa, direto do cacho.', 'Suco de uva integral caseiro.', 'Geleia de uva.'] },
+    { n: 'Melancia', sci: 'Citrullus lanatus', cat: 'Fruta', ciclo: [80, 110], m: { N: '5-8', NE: '3-6', CO: '8-11', SE: '8-11', S: '9-12' },
+      dica: 'Rasteira e espaçosa, como a abóbora. Colha quando a gavinha perto do fruto secar.',
+      curio: 'A melancia é mais de 90% água. As variedades sem semente são híbridas e precisam de outra variedade por perto para polinizar.',
+      plantar: 'Semeie direto em sol pleno, solo rico e bem drenado, com bastante espaço entre plantas. Regue bem na formação dos frutos e reduza perto da colheita para concentrar o açúcar.',
+      receitas: ['Melancia gelada em fatias.', 'Suco de melancia com hortelã.', 'Salada de melancia com queijo e hortelã.'] },
+    { n: 'Melão', sci: 'Cucumis melo', cat: 'Fruta', ciclo: [80, 110], m: { N: '5-8', NE: '3-6', CO: '8-11', SE: '8-11', S: '9-12' },
+      dica: 'Gosta de calor e sol forte. O fruto está maduro quando perfuma e solta fácil do talo.',
+      curio: 'O melão é parente próximo do pepino. O tipo “cantalupo” tem a casca rendilhada e a polpa alaranjada.',
+      plantar: 'Semeie direto ou use mudas, em sol pleno e solo rico e drenado. Pode conduzir em tutor com rede de apoio para os frutos. Evite molhar as folhas.',
+      receitas: ['Melão gelado no café da manhã.', 'Suco de melão com limão.', 'Melão com presunto cru, clássico italiano.'] }
+];
+
 const GUIA = [].concat(
     HORTALICAS.map(function(x) { return Object.assign({ t: 'h' }, x); }),
     TEMPEROS.map(function(x) { return Object.assign({ t: 't' }, x); }),
-    ERVAS.map(function(x) { return Object.assign({ t: 'e' }, x); })
+    ERVAS.map(function(x) { return Object.assign({ t: 'e' }, x); }),
+    FRUTAS.map(function(x) { return Object.assign({ t: 'f' }, x); })
 );
-const TIPOS_GUIA = { h: '🥬 Hortaliças', t: '🌿 Temperos', e: '🍵 Ervas medicinais' };
+const TIPOS_GUIA = { h: '🥬 Hortaliças', t: '🌿 Temperos', e: '🍵 Ervas medicinais', f: '🍓 Frutas' };
 
 function mesesDe(txt) {
     const s = new Set();

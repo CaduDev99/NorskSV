@@ -409,7 +409,7 @@
             id: 'horta',
             nome: 'Horta',
             resumo: 'Guia completo: culturas, colheita sugerida, registros, fotos e guia por região.',
-            intro: 'Acompanhe tudo o que você planta e consulte um guia regional completo de Hortaliças, Temperos e Ervas medicinais. No celular, arraste o dedo para os lados para deslizar entre “Minhas culturas” e “Guia de plantio”.',
+            intro: 'Acompanhe tudo o que você planta e consulte um guia regional completo de Hortaliças, Temperos, Ervas medicinais e Frutas. No celular, arraste o dedo para os lados para deslizar entre “Minhas culturas” e “Guia de plantio”.',
             nota: 'O guia de plantio é uma referência geral e aproximada — microclima, altitude e variedade podem alterar os resultados. As informações sobre ervas medicinais refletem uso tradicional e não substituem orientação de um profissional de saúde.',
             secoes: [
                 {
@@ -418,7 +418,7 @@
                         'Toque em “＋ Nova cultura” para abrir o formulário.',
                         'Digite o nome (há sugestões automáticas do guia), local (ex.: canteiro 1, vaso, quintal), quantidade (ex.: 12 pés) e data do plantio.',
                         'Se o nome estiver no guia, o app preenche sozinho o “Mês previsto da colheita” somando o ciclo mínimo da planta à data de plantio. Você pode editar esse mês manualmente se quiser.',
-                        'Use os filtros (Ativas, Já colhidas ou Todas) e acompanhe os 3 cartões de resumo no topo.'
+                        'Use os dois filtros lado a lado — situação (Ativas, Já colhidas ou Todas) e categoria (Hortaliças, Temperos, Ervas medicinais, Frutas ou Outras) — e acompanhe os 3 cartões de resumo no topo. A categoria é reconhecida automaticamente pelo nome; se a planta não estiver no guia, escolha a categoria no formulário.'
                     ]
                 },
                 {
@@ -450,7 +450,7 @@
                 {
                     titulo: '5. Guia de plantio e fichas completas',
                     itens: [
-                        'Escolha entre 🥬 Hortaliças, 🌿 Temperos ou 🍵 Ervas medicinais e selecione sua região do Brasil (sua escolha fica salva).',
+                        'Escolha entre 🥬 Hortaliças, 🌿 Temperos, 🍵 Ervas medicinais ou 🍓 Frutas e selecione sua região do Brasil (sua escolha fica salva).',
                         'Use a busca e marque “Só o que dá para plantar este mês” para planejar rapidamente o que semear agora.',
                         'A faixa de 12 meses (J–D) indica em verde os meses recomendados e destaca o mês atual com contorno.',
                         'Toque no nome da planta (ou em “📖 Ver guia da planta”) para abrir a ficha completa com família, espaçamento, vaso mínimo, solo, clima/luz, rega, pragas, plantas companheiras/incompatíveis, benefícios, usos e cuidados.',

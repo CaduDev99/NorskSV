@@ -39,13 +39,31 @@
                 <datalist id="nomesGuia"></datalist>
                 <input type="text" id="cLocal" placeholder="Onde? (canteiro 1, vaso, quintal)">
                 <input type="text" id="cQtd" placeholder="Quantidade (ex: 12 pés)">
+                <select id="cCategoria" title="Categoria da cultura">
+                    <option value="">Categoria: automática pelo nome</option>
+                    <option value="h">🥬 Hortaliça</option>
+                    <option value="t">🌿 Tempero</option>
+                    <option value="e">🍵 Erva medicinal</option>
+                    <option value="f">🍓 Fruta</option>
+                    <option value="o">🌱 Outra</option>
+                </select>
                 <label class="campo-rotulo">Data do plantio<input type="date" id="cPlantio" required></label>
                 <label class="campo-rotulo">Mês previsto da colheita<input type="month" id="cColheita"></label>
                 <button type="submit" class="btn-add">+ Adicionar cultura</button>
             </form>
         </div>
 
-        <div class="filters"><select id="filtroCult"><option value="ativas">Culturas ativas</option><option value="colhidas">Já colhidas</option><option value="todas">Todas</option></select></div>
+        <div class="filters">
+            <select id="filtroCult" aria-label="Filtrar por situação"><option value="ativas">Culturas ativas</option><option value="colhidas">Já colhidas</option><option value="todas">Todas</option></select>
+            <select id="filtroCategoria" aria-label="Filtrar por categoria">
+                <option value="todas">Todas as categorias</option>
+                <option value="h">🥬 Hortaliças</option>
+                <option value="t">🌿 Temperos</option>
+                <option value="e">🍵 Ervas medicinais</option>
+                <option value="f">🍓 Frutas</option>
+                <option value="o">🌱 Outras</option>
+            </select>
+        </div>
         <div id="listaCulturas" class="items-container"></div>
     </div>
 
@@ -54,12 +72,13 @@
             <button type="button" class="chip active" data-tipo="h">🥬 Hortaliças</button>
             <button type="button" class="chip" data-tipo="t">🌿 Temperos</button>
             <button type="button" class="chip" data-tipo="e">🍵 Ervas medicinais</button>
+            <button type="button" class="chip" data-tipo="f">🍓 Frutas</button>
         </div>
         <p class="guia-aviso" id="guiaAvisoErvas" style="display:none"></p>
         <p class="guia-aviso">Guia geral e aproximado das épocas de plantio. O clima local, a altitude e a variedade mudam o resultado: confirme com a extensão rural ou com produtores da sua região.</p>
         <div class="guia-filtros">
             <select id="guiaRegiao" aria-label="Região"></select>
-            <input type="text" id="guiaBusca" placeholder="Buscar hortaliça...">
+            <input type="text" id="guiaBusca" placeholder="Buscar planta...">
             <label><input type="checkbox" id="guiaAgora"> Só o que dá para plantar este mês</label>
         </div>
         <div id="listaGuia"></div>
