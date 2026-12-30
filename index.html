@@ -31,6 +31,10 @@
             <button type="button" id="btnCompartilharBackup" title="Compartilhar o backup pelos aplicativos disponíveis">↗️ Compartilhar backup</button>
             <button type="button" id="btnRestaurarGeral" title="Carregar um backup geral do aplicativo">⬆️ Carregar backup</button>
             <input type="file" id="importGeralFile" style="display:none" accept=".json">
+            <button type="button" id="btnFichaEmergencia" class="finance-tool-button btn-ficha-topo" aria-label="Ficha de emergência" title="Abrir ficha de emergência">
+                <svg class="finance-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
+                <span class="tool-label">Ficha de emergência</span>
+            </button>
         </div>
     </header>
 
@@ -69,8 +73,6 @@
         <p id="weatherStatus" class="weather-status" role="status" hidden></p>
         <div class="weather-footer"><span id="weatherUpdated"></span><span>Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div>
     </section>
-
-    <button type="button" id="btnFichaEmergencia" class="btn-ficha-emergencia">🚨 FICHA DE EMERGÊNCIA<span>Tipo sanguíneo, patologias, alergias, medicações e telefones de emergência</span></button>
 
     <main class="dashboard-grid">
         <a href="estoque/index.html" class="module-card">
