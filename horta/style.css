@@ -367,3 +367,8 @@ input:focus, select:focus {
 .planta-imgs img { max-width: 100%; max-height: 230px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; }
 .btn-link { display: inline-block; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font-size: 0.85rem; text-decoration: none; }
 .btn-link:hover { background: var(--primary); color: #fff; }
+
+.foto-pendente { display: inline-flex; align-items: center; gap: 8px; }
+.foto-pendente .foto-mini { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.foto-acoes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.foto-acoes .btn-delete { position: static; background: none; width: auto; height: auto; }

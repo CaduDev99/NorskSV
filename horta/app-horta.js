@@ -124,15 +124,23 @@ function reduzirImagem(arquivo, max) {
     });
 }
 
+const fotoPendente = {}; // id da cultura -> { arquivo, url } aguardando o botão Salvar evolução
+
 function painelFotos(c) {
     const box = document.createElement('div'); box.className = 'cult-painel';
+    const pendente = fotoPendente[c.id];
     box.innerHTML = '<h4>📷 Evolução de ' + esc(c.nome) + ' (da mais antiga para a mais recente)</h4>' +
+        '<p class="painel-vazio">1) Confira a data e escreva a legenda. 2) Escolha a foto da galeria ou tire com a câmera. 3) Toque em “Salvar evolução”. Depois de salvar, o formulário fica pronto para registrar outra.</p>' +
         '<div class="reg-form"><input type="date" id="ftData-' + c.id + '" value="' + hojeISO() + '">' +
         '<input type="text" id="ftLeg-' + c.id + '" placeholder="Legenda (opcional)">' +
         '<button type="button" class="btn-add" onclick="escolherFoto(' + c.id + ', \'arq\')">📁 Da galeria / arquivo</button>' +
         '<button type="button" class="btn-add" onclick="escolherFoto(' + c.id + ', \'cam\')">📷 Usar a câmera</button>' +
-        '<input type="file" id="ftArq-' + c.id + '" accept="image/*" hidden onchange="adicionarFoto(' + c.id + ', this.files[0]); this.value = \'\';">' +
-        '<input type="file" id="ftCam-' + c.id + '" accept="image/*" capture="environment" hidden onchange="adicionarFoto(' + c.id + ', this.files[0]); this.value = \'\';"></div>';
+        (pendente
+            ? '<span class="foto-pendente"><img class="foto-mini" src="' + pendente.url + '" alt="Foto escolhida"> Foto escolhida — toque em Salvar evolução <button type="button" class="btn-delete" title="Descartar foto escolhida" onclick="descartarFotoPendente(' + c.id + ')">✕</button></span>'
+            : '<span class="painel-vazio">Nenhuma foto escolhida ainda.</span>') +
+        '<button type="button" class="btn-add" onclick="salvarEvolucao(' + c.id + ')">💾 Salvar evolução</button>' +
+        '<input type="file" id="ftArq-' + c.id + '" accept="image/*" hidden onchange="prepararFoto(' + c.id + ', this.files[0]); this.value = \'\';">' +
+        '<input type="file" id="ftCam-' + c.id + '" accept="image/*" capture="environment" hidden onchange="prepararFoto(' + c.id + ', this.files[0]); this.value = \'\';"></div>';
     const fotos = (c.fotos || []).slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; });
     if (!fotos.length) { const p = document.createElement('p'); p.className = 'painel-vazio'; p.textContent = 'Nenhuma foto ainda. Tire uma por mês para acompanhar o crescimento.'; box.appendChild(p); return box; }
     const grade = document.createElement('div'); grade.className = 'foto-grade';
@@ -141,9 +149,17 @@ function painelFotos(c) {
         const img = document.createElement('img'); img.alt = f.legenda || ('Foto de ' + c.nome); img.className = 'foto-mini';
         img.addEventListener('click', function() { abrirFoto(img.src, brData(f.data) + (f.legenda ? ' — ' + f.legenda : '')); });
         const leg = document.createElement('figcaption'); leg.textContent = brData(f.data) + (f.legenda ? ' • ' + f.legenda : '');
-        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-delete'; bt.title = 'Excluir foto'; bt.textContent = '🗑️';
+        const acoes = document.createElement('div'); acoes.className = 'foto-acoes';
+        const btEditar = document.createElement('button'); btEditar.type = 'button'; btEditar.className = 'btn-small'; btEditar.textContent = '✏️ Editar';
+        btEditar.addEventListener('click', function() { editarEvolucao(c.id, f.id); });
+        const btTrocar = document.createElement('button'); btTrocar.type = 'button'; btTrocar.className = 'btn-small'; btTrocar.textContent = '🔁 Trocar foto';
+        const arqTroca = document.createElement('input'); arqTroca.type = 'file'; arqTroca.accept = 'image/*'; arqTroca.hidden = true;
+        arqTroca.addEventListener('change', function() { trocarFotoEvolucao(c.id, f.id, arqTroca.files[0]); arqTroca.value = ''; });
+        btTrocar.addEventListener('click', function() { arqTroca.click(); });
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-delete'; bt.title = 'Excluir evolução'; bt.textContent = '🗑️';
         bt.addEventListener('click', function() { removerFoto(c.id, f.id); });
-        it.appendChild(img); it.appendChild(leg); it.appendChild(bt); grade.appendChild(it);
+        acoes.appendChild(btEditar); acoes.appendChild(btTrocar); acoes.appendChild(bt); acoes.appendChild(arqTroca);
+        it.appendChild(img); it.appendChild(leg); it.appendChild(acoes); grade.appendChild(it);
         if (window.nrskArmazenamento) window.nrskArmazenamento.lerFoto(f.id).then(function(u) { if (u) img.src = u; });
     });
     box.appendChild(grade); return box;
@@ -172,32 +188,76 @@ function abrirCameraWeb(id) {
         const v = $('camVideo'); if (!v.videoWidth) return;
         const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight;
         cv.getContext('2d').drawImage(v, 0, 0);
-        cv.toBlob(function(b) { fechar(); if (b) adicionarFoto(id, new File([b], 'camera.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.9);
+        cv.toBlob(function(b) { fechar(); if (b) prepararFoto(id, new File([b], 'camera.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.9);
     };
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(s) {
         stream = s; $('camVideo').srcObject = s; o.style.display = 'flex';
     }).catch(function() { nrskToast('Não consegui acessar a câmera (permissão negada ou sem câmera). Escolha uma foto da galeria.', 'erro'); });
 }
 
-async function adicionarFoto(id, arq) {
-    const c = achar(id);
-    if (!c) return;
-    if (!arq) return;
+async function prepararFoto(id, arq) {
+    if (!achar(id) || !arq) return;
+    try {
+        const url = await reduzirImagem(arq, 1000);
+        fotoPendente[id] = { arquivo: arq, url: url };
+        aberto[id] = 'foto'; renderTudo();
+        nrskToast('Foto escolhida. Confira a data e a legenda e toque em “Salvar evolução”.', 'sucesso');
+    } catch (e) { nrskToast(e.message || 'Não foi possível ler a foto.', 'erro'); }
+}
+function descartarFotoPendente(id) {
+    delete fotoPendente[id];
+    aberto[id] = 'foto'; renderTudo();
+}
+async function salvarEvolucao(id) {
+    const c = achar(id); if (!c) return;
+    const pendente = fotoPendente[id];
+    if (!pendente) return nrskToast('Escolha uma foto da galeria ou tire com a câmera antes de salvar a evolução.', 'erro');
     try {
         if (!window.nrskArmazenamento || !(await window.nrskArmazenamento.disponivel())) return nrskToast('Este navegador não permite guardar fotos.', 'erro');
-        const url = await reduzirImagem(arq, 1000), fid = novoId();
-        await window.nrskArmazenamento.salvarFoto(fid, url);
-        c.fotos = c.fotos || []; c.fotos.push({ id: fid, data: $('ftData-' + id).value || hojeISO(), legenda: $('ftLeg-' + id).value.trim() });
+        const fid = novoId();
+        await window.nrskArmazenamento.salvarFoto(fid, pendente.url);
+        c.fotos = c.fotos || [];
+        c.fotos.push({ id: fid, data: $('ftData-' + id).value || hojeISO(), legenda: $('ftLeg-' + id).value.trim() });
+        delete fotoPendente[id];
         aberto[id] = 'foto'; salvarHorta(); renderTudo();
-        nrskToast('Foto salva.', 'sucesso');
-    } catch (e) { nrskToast(e.message || 'Não foi possível salvar a foto.', 'erro'); }
+        nrskToast('Evolução salva em ' + c.nome + '. Já pode registrar outra.', 'sucesso');
+    } catch (e) { nrskToast(e.message || 'Não foi possível salvar a evolução.', 'erro'); }
+}
+async function editarEvolucao(id, fotoId) {
+    const c = achar(id); if (!c) return;
+    const f = (c.fotos || []).find(function(x) { return x.id === fotoId; }); if (!f) return;
+    const res = await nrskDialogCampos({
+        titulo: 'Editar evolução — ' + c.nome,
+        mensagem: 'Corrija a data e a legenda desta evolução. Para trocar a imagem, use o botão “Trocar foto”.',
+        okTexto: 'Salvar alterações',
+        campos: [
+            { nome: 'data', label: 'Data da evolução', tipo: 'date', valorInicial: f.data || hojeISO() },
+            { nome: 'legenda', label: 'Legenda (opcional)', tipo: 'text', placeholder: 'Ex.: primeira floração', valorInicial: f.legenda || '' }
+        ]
+    });
+    if (!res) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(res.data || '')) return nrskToast('Informe uma data válida.', 'erro');
+    f.data = res.data; f.legenda = String(res.legenda || '').trim();
+    aberto[id] = 'foto'; salvarHorta(); renderTudo();
+    nrskToast('Evolução atualizada.', 'sucesso');
+}
+async function trocarFotoEvolucao(id, fotoId, arq) {
+    const c = achar(id); if (!c || !arq) return;
+    const f = (c.fotos || []).find(function(x) { return x.id === fotoId; }); if (!f) return;
+    try {
+        if (!window.nrskArmazenamento || !(await window.nrskArmazenamento.disponivel())) return nrskToast('Este navegador não permite guardar fotos.', 'erro');
+        const url = await reduzirImagem(arq, 1000);
+        await window.nrskArmazenamento.salvarFoto(f.id, url);
+        aberto[id] = 'foto'; renderTudo();
+        nrskToast('Foto da evolução trocada.', 'sucesso');
+    } catch (e) { nrskToast(e.message || 'Não foi possível trocar a foto.', 'erro'); }
 }
 async function removerFoto(id, fotoId) {
     const c = achar(id); if (!c || !(await nrskConfirmar('Excluir esta foto?', { titulo: 'Excluir foto', okTexto: 'Excluir', perigo: true }))) return;
     c.fotos = (c.fotos || []).filter(function(f) { return f.id !== fotoId; });
     if (window.nrskArmazenamento) window.nrskArmazenamento.apagarFoto(fotoId);
     salvarHorta(); renderTudo();
-    nrskToast('Foto excluída.', 'sucesso');
+    nrskToast('Evolução excluída.', 'sucesso');
 }
 function abrirFoto(src, legenda) {
     let o = $('lightbox');

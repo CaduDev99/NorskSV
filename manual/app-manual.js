@@ -442,7 +442,8 @@
                     titulo: '4. Evolução em fotos (câmera e galeria)',
                     itens: [
                         'Toque em “📷 Evolução” para guardar fotos com data e legenda e acompanhar o crescimento mês a mês.',
-                        'Escolha “📁 Da galeria / arquivo” ou “📷 Usar a câmera”: no celular abre a câmera traseira nativa; no computador abre um preview ao vivo da webcam.',
+                        'Para registrar: confira a data (já vem a de hoje), escreva a legenda, escolha a foto em “📁 Da galeria / arquivo” ou “📷 Usar a câmera” (no celular abre a câmera traseira; no computador, a webcam) e toque em “💾 Salvar evolução”. Depois de salvar, o formulário fica pronto para registrar outra evolução na mesma cultura.',
+                        'Cada evolução salva tem botões para ✏️ Editar (data e legenda), 🔁 Trocar foto e 🗑️ Excluir, caso você registre alguma errada.',
                         'Para economizar espaço e manter o app rápido, cada foto é redimensionada automaticamente (máximo 1000 px, JPEG) e salva no banco interno (IndexedDB), fora do limite pequeno de texto do navegador.',
                         'Toque em qualquer miniatura para abrir a foto em tela cheia. As fotos também entram automaticamente no backup geral do app.'
                     ]
