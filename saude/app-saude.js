@@ -457,7 +457,12 @@ function renderFicha() {
     const f = dadosSaude.ficha || {};
     const box = $s('fichaResumo'); box.innerHTML = '';
     const preenchidos = CAMPOS_FICHA.filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
-    if (!preenchidos.length) {
+    // Respostas "não" também aparecem, para não parecer informação faltando
+    const respostasNao = [];
+    if (f.temPatologias === false && !String(f.patologias || '').trim()) respostasNao.push(['patologias', 'Doença crônica / patologia?', 'Não — nenhuma registrada.']);
+    if (f.temAlergias === false && !String(f.alergias || '').trim()) respostasNao.push(['alergias', 'Possui alergias?', 'Não — sem alergias conhecidas.']);
+    if (f.usaMedicacoes === false && !String(f.medicacoes || '').trim()) respostasNao.push(['medicacoes', 'Toma medicação contínua/controlada?', 'Não — não toma.']);
+    if (!preenchidos.length && !respostasNao.length) {
         const p = document.createElement('p'); p.className = 'painel-vazio'; p.style.marginTop = '10px';
         p.textContent = 'Ficha ainda não preenchida. Preencha abaixo os dados prioritários para atendimento rápido.';
         box.appendChild(p);
@@ -470,6 +475,12 @@ function renderFicha() {
         div.className = 'ficha-campo' + (c[0] === 'sangue' ? ' destaque-sangue' : c[0] === 'alergias' ? ' critico' : c[0] === 'patologias' ? ' atencao' : '');
         div.innerHTML = '<span>' + esc(c[1]) + '</span>' +
             (c[0] === 'sangue' ? '<strong class="ficha-sangue">' + esc(valor) + '</strong>' : '<p>' + esc(valor) + '</p>');
+        grade.appendChild(div);
+    });
+    respostasNao.forEach(function(c) {
+        const div = document.createElement('div');
+        div.className = 'ficha-campo';
+        div.innerHTML = '<span>' + esc(c[1]) + '</span><p><strong>' + esc(c[2]) + '</strong></p>';
         grade.appendChild(div);
     });
     box.appendChild(grade);

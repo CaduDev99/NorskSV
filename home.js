@@ -600,14 +600,27 @@ carregarResumos();
             }
 
             const blocos = [];
+            // "Não" explícito: quem lê a ficha precisa saber que foi respondido, não que faltou preencher
             if (temValor('alergias')) {
-                blocos.push('<div class="ficha-bloco critico largo"><span class="ficha-bloco-rotulo">Alergias</span><p>' + esc(f.alergias.trim()) + '</p></div>');
+                blocos.push('<div class="ficha-bloco critico largo"><span class="ficha-bloco-rotulo">Possui alergias? Sim</span><p>' + esc(f.alergias.trim()) + '</p></div>');
+            } else if (f.temAlergias === false) {
+                blocos.push('<div class="ficha-bloco largo"><span class="ficha-bloco-rotulo">Possui alergias?</span><p><strong>Não</strong> — sem alergias conhecidas.</p></div>');
+            } else if (f.temAlergias === true) {
+                blocos.push('<div class="ficha-bloco critico largo"><span class="ficha-bloco-rotulo">Possui alergias? Sim</span><p>Não detalhado na ficha.</p></div>');
             }
             if (temValor('patologias')) {
-                blocos.push('<div class="ficha-bloco atencao"><span class="ficha-bloco-rotulo">Patologias / doenças crônicas</span><p>' + esc(f.patologias.trim()) + '</p></div>');
+                blocos.push('<div class="ficha-bloco atencao"><span class="ficha-bloco-rotulo">Doença crônica / patologia? Sim</span><p>' + esc(f.patologias.trim()) + '</p></div>');
+            } else if (f.temPatologias === false) {
+                blocos.push('<div class="ficha-bloco"><span class="ficha-bloco-rotulo">Doença crônica / patologia?</span><p><strong>Não</strong> — nenhuma registrada.</p></div>');
+            } else if (f.temPatologias === true) {
+                blocos.push('<div class="ficha-bloco atencao"><span class="ficha-bloco-rotulo">Doença crônica / patologia? Sim</span><p>Não detalhado na ficha.</p></div>');
             }
             if (temValor('medicacoes')) {
-                blocos.push('<div class="ficha-bloco info"><span class="ficha-bloco-rotulo">Medicações de uso contínuo</span><p>' + esc(f.medicacoes.trim()) + '</p></div>');
+                blocos.push('<div class="ficha-bloco info"><span class="ficha-bloco-rotulo">Toma medicação contínua/controlada? Sim</span><p>' + esc(f.medicacoes.trim()) + '</p></div>');
+            } else if (f.usaMedicacoes === false) {
+                blocos.push('<div class="ficha-bloco"><span class="ficha-bloco-rotulo">Toma medicação contínua/controlada?</span><p><strong>Não</strong> — não toma.</p></div>');
+            } else if (f.usaMedicacoes === true) {
+                blocos.push('<div class="ficha-bloco info"><span class="ficha-bloco-rotulo">Toma medicação contínua/controlada? Sim</span><p>Não detalhado na ficha.</p></div>');
             }
             if (temValor('telefones')) {
                 blocos.push('<div class="ficha-bloco largo"><span class="ficha-bloco-rotulo">Telefones de emergência</span>' + renderizarContatos(f.telefones) + '</div>');
@@ -990,7 +1003,7 @@ carregarResumos();
         }, 380);
     }
 
-    const ATRASO_PREVIA_MS = 2200;
+    const ATRASO_PREVIA_MS = 1000;
     const temMouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     cartoes.forEach(function(card) {
         let toqueX = 0, toqueY = 0;
