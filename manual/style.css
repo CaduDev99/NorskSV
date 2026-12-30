@@ -32,3 +32,27 @@
 :root[data-tema="claro"] .manual-dl dd { border-bottom-color:#d6e2da; }
 @keyframes manual-aparecer { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
 @media(prefers-reduced-motion:reduce) { .manual-detail,.manual-module { animation:none; transition:none; } }
+/* Botões do manual no mesmo estilo dos outros módulos (Voltar e Todos os módulos) */
+.btn-back, #manualVoltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.btn-back:hover, #manualVoltar:hover {
+    background-color: var(--primary);
+    border-color: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+}
