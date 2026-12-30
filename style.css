@@ -147,16 +147,484 @@ h1 {
     background-color: var(--warning);
 }
 
-.btn-ficha-emergencia { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; margin:0 0 20px; padding:16px; border:2px solid #c04545; border-radius:12px; background:linear-gradient(145deg,#7a2626,#5c1d1d); color:#fff; font-family:inherit; font-size:1.15rem; font-weight:800; letter-spacing:.03em; cursor:pointer; box-shadow:0 8px 24px rgba(160,40,40,.35); transition:transform .16s ease, box-shadow .16s ease; }
-.btn-ficha-emergencia:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(160,40,40,.45); }
-.btn-ficha-emergencia span { font-size:.8rem; font-weight:600; color:#f3c8c8; }
-.ficha-modal-fundo { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.78); display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:18px 12px; }
-.ficha-modal { width:min(640px,100%); background:var(--card-bg); color:var(--text-main); border:2px solid #b03a3a; border-radius:14px; padding:20px; }
-.ficha-modal h2 { font-size:1.35rem; margin-bottom:4px; }
-.ficha-modal .ficha-dados { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:14px; }
-.ficha-modal .ficha-campo { background:var(--input-bg); border:1px solid var(--border); border-radius:9px; padding:10px 12px; }
-.ficha-modal .ficha-campo span { display:block; font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#e8a0a0; margin-bottom:3px; }
-.ficha-modal .ficha-campo p { font-size:1.05rem; white-space:pre-line; overflow-wrap:anywhere; }
-.ficha-modal .ficha-sangue { font-size:1.6rem; font-weight:800; }
-.ficha-modal-botoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-.ficha-modal-botoes button, .ficha-modal-botoes a { flex:1; min-width:160px; padding:12px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); color:var(--text-main); font-family:inherit; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
+/* Barra superior da Home: garante todos os botões em uma linha no desktop */
+@media (min-width: 701px) {
+    .home-shell .fin-main > header .backup-actions {
+        gap: 6px;
+    }
+    .home-shell .fin-main > header .backup-actions > button {
+        padding: 7px 10px;
+        gap: 6px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    .home-shell .fin-main > header .backup-actions #btnConfigHome.finance-config-button {
+        padding: 7px 10px;
+    }
+    .home-shell .fin-main > header .backup-actions #btnAjuda.finance-help-button {
+        padding: 4px 10px 4px 5px;
+    }
+}
+
+/* Botão da Ficha de Emergência na barra superior */
+.backup-actions #btnFichaEmergencia.btn-ficha-topo {
+    order: 99;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 7px 11px;
+    border: 1px solid #d94848;
+    border-radius: 10px;
+    background: #b92b27;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    box-shadow: 0 5px 15px rgba(185, 43, 39, .28);
+    cursor: pointer;
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.backup-actions #btnFichaEmergencia.btn-ficha-topo:hover {
+    transform: translateY(-1px);
+    background: #cf3530;
+    border-color: #ef6461;
+    color: #fff;
+    box-shadow: 0 7px 18px rgba(185, 43, 39, .38);
+}
+.backup-actions #btnFichaEmergencia.btn-ficha-topo .finance-tool-icon {
+    width: 15px;
+    height: 15px;
+    stroke: #fff;
+    stroke-width: 2.5;
+}
+:root[data-tema="claro"] .backup-actions #btnFichaEmergencia.btn-ficha-topo {
+    background: #c53030;
+    border-color: #9b2c2c;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(197, 48, 48, .22);
+}
+:root[data-tema="claro"] .backup-actions #btnFichaEmergencia.btn-ficha-topo:hover {
+    background: #a82424;
+    border-color: #822020;
+    color: #fff;
+}
+:root[data-tema="claro"] .backup-actions #btnFichaEmergencia.btn-ficha-topo .finance-tool-icon {
+    stroke: #fff;
+}
+@media (max-width: 700px) {
+    .backup-actions #btnFichaEmergencia.btn-ficha-topo {
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
+        padding: 0;
+        gap: 0;
+        border-radius: 11px;
+    }
+    .backup-actions #btnFichaEmergencia.btn-ficha-topo .finance-tool-icon {
+        width: 19px;
+        height: 19px;
+    }
+}
+
+/* Modal da Ficha de Emergência — layout clínico limpo */
+.ficha-modal-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    overflow-y: auto;
+    background: rgba(9, 13, 11, .72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity .22s ease;
+}
+.ficha-modal-fundo.visivel {
+    opacity: 1;
+}
+.ficha-modal {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: min(88vh, 820px);
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-top: 4px solid #c93636;
+    border-radius: 16px;
+    background: #1d2420;
+    color: var(--text-main);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, .52);
+    transform: translateY(14px) scale(.97);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+.ficha-modal-fundo.visivel .ficha-modal {
+    transform: translateY(0) scale(1);
+}
+.ficha-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 22px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.ficha-cruz {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 10px;
+    background: rgba(201, 54, 54, .16);
+    color: #ef6f6c;
+    border: 1px solid rgba(201, 54, 54, .32);
+}
+.ficha-cruz svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ficha-titulos {
+    flex: 1;
+    min-width: 0;
+}
+.ficha-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #ea7875;
+    margin-bottom: 3px;
+}
+.ficha-cabecalho h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    margin: 0;
+}
+.ficha-identidade {
+    margin-top: 4px;
+    font-size: .9rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+.ficha-identidade strong {
+    color: var(--text-main);
+    font-weight: 600;
+}
+.ficha-fechar-x {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.ficha-fechar-x:hover {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .24);
+    color: var(--text-main);
+}
+.ficha-fechar-x svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.ficha-corpo {
+    padding: 16px 22px;
+    display: grid;
+    gap: 12px;
+}
+.ficha-vitais {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px;
+}
+.ficha-vital-sangue {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 132px;
+    padding: 12px 18px;
+    border: 1px solid rgba(201, 54, 54, .36);
+    border-radius: 12px;
+    background: rgba(201, 54, 54, .1);
+}
+.ficha-vital-sangue span,
+.ficha-vital-plano span,
+.ficha-bloco-rotulo {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+.ficha-vital-sangue strong {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: #ff8e8a;
+    font-variant-numeric: tabular-nums;
+}
+.ficha-vital-plano {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .03);
+}
+.ficha-vital-plano strong {
+    font-size: .98rem;
+    font-weight: 600;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+.ficha-secao-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.ficha-bloco {
+    padding: 13px 15px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .025);
+}
+.ficha-bloco.largo {
+    grid-column: 1 / -1;
+}
+.ficha-bloco.critico {
+    border-left: 3px solid #c93636;
+}
+.ficha-bloco.atencao {
+    border-left: 3px solid #d4943a;
+}
+.ficha-bloco.info {
+    border-left: 3px solid #5aa37e;
+}
+.ficha-bloco p {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.ficha-contato-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    font-size: .94rem;
+    line-height: 1.4;
+}
+.ficha-contato-linha:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+.ficha-contato-linha:first-of-type {
+    padding-top: 2px;
+}
+.ficha-tel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid rgba(108, 196, 151, .35);
+    border-radius: 8px;
+    background: rgba(74, 120, 98, .18);
+    color: #9de0bc;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.ficha-tel-link:hover {
+    background: rgba(74, 120, 98, .34);
+    color: #fff;
+}
+.ficha-vazia {
+    padding: 18px 16px;
+    border: 1px dashed rgba(255, 255, 255, .16);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .02);
+    color: var(--text-muted);
+    font-size: .94rem;
+    line-height: 1.55;
+}
+.ficha-vazia strong {
+    display: block;
+    color: var(--text-main);
+    margin-bottom: 4px;
+    font-size: .98rem;
+}
+.ficha-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 22px 16px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+.ficha-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ficha-btn:hover {
+    background: rgba(255, 255, 255, .07);
+    border-color: rgba(255, 255, 255, .28);
+}
+.ficha-btn.primario {
+    background: var(--primary);
+    border-color: var(--accent);
+    color: #fff;
+}
+.ficha-btn.primario:hover {
+    background: var(--accent);
+}
+.ficha-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+    .ficha-secao-grid {
+        grid-template-columns: 1fr;
+    }
+    .ficha-cabecalho {
+        padding: 18px 18px 14px;
+    }
+    .ficha-corpo {
+        padding: 16px 18px;
+    }
+    .ficha-rodape {
+        padding: 14px 18px 18px;
+    }
+    .ficha-rodape .ficha-btn {
+        flex: 1;
+    }
+}
+
+/* Tema claro da Ficha de Emergência */
+:root[data-tema="claro"] .ficha-modal-fundo {
+    background: rgba(20, 28, 24, .48);
+}
+:root[data-tema="claro"] .ficha-modal {
+    background: #fff;
+    border-color: #d4dcd7;
+    border-top-color: #c53030;
+    box-shadow: 0 24px 64px rgba(15, 25, 20, .2);
+}
+:root[data-tema="claro"] .ficha-cabecalho,
+:root[data-tema="claro"] .ficha-rodape {
+    border-color: #e6ece8;
+}
+:root[data-tema="claro"] .ficha-cruz {
+    background: #fdf2f2;
+    border-color: #f3c6c6;
+    color: #b91c1c;
+}
+:root[data-tema="claro"] .ficha-tag {
+    color: #b91c1c;
+}
+:root[data-tema="claro"] .ficha-fechar-x {
+    border-color: #d8e0db;
+    color: #526258;
+}
+:root[data-tema="claro"] .ficha-fechar-x:hover {
+    background: #f1f5f2;
+    color: #18231d;
+}
+:root[data-tema="claro"] .ficha-vital-sangue {
+    background: #fdf2f2;
+    border-color: #edbcbc;
+}
+:root[data-tema="claro"] .ficha-vital-sangue strong {
+    color: #b91c1c;
+}
+:root[data-tema="claro"] .ficha-vital-plano,
+:root[data-tema="claro"] .ficha-bloco {
+    background: #f8faf9;
+    border-color: #e0e7e2;
+}
+:root[data-tema="claro"] .ficha-contato-linha {
+    border-bottom-color: #e5ece7;
+}
+:root[data-tema="claro"] .ficha-tel-link {
+    background: #e6f2eb;
+    border-color: #b5d2c0;
+    color: #1f5339;
+}
+:root[data-tema="claro"] .ficha-tel-link:hover {
+    background: #315b46;
+    color: #fff;
+}
+:root[data-tema="claro"] .ficha-vazia {
+    background: #f8faf9;
+    border-color: #c8d4cc;
+}
+:root[data-tema="claro"] .ficha-btn {
+    border-color: #ccd7d0;
+    color: #1e2d25;
+}
+:root[data-tema="claro"] .ficha-btn:hover {
+    background: #eef3f0;
+}
+:root[data-tema="claro"] .ficha-btn.primario {
+    background: #315b46;
+    border-color: #315b46;
+    color: #fff;
+}
+:root[data-tema="claro"] .ficha-btn.primario:hover {
+    background: #274a39;
+}

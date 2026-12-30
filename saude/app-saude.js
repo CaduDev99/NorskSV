@@ -318,16 +318,17 @@ function renderFicha() {
     const preenchidos = CAMPOS_FICHA.filter(function(c) { return String(f[c[0]] || '').trim() !== ''; });
     if (!preenchidos.length) {
         const p = document.createElement('p'); p.className = 'painel-vazio'; p.style.marginTop = '10px';
-        p.textContent = 'Ficha ainda não preenchida. Toque em “✏️ Preencher / atualizar” e informe nome, tipo sanguíneo, patologias, alergias, medicações e telefones de emergência.';
+        p.textContent = 'Ficha ainda não preenchida. Clique em “Preencher / atualizar” para informar nome, tipo sanguíneo, patologias, alergias, medicações e telefones de emergência.';
         box.appendChild(p);
         return;
     }
     const grade = document.createElement('div'); grade.className = 'ficha-dados';
     preenchidos.forEach(function(c) {
         const valor = c[0] === 'nascimento' ? brDataS(f[c[0]]) + idadeDe(f[c[0]]) : f[c[0]];
-        const div = document.createElement('div'); div.className = 'ficha-campo';
+        const div = document.createElement('div');
+        div.className = 'ficha-campo' + (c[0] === 'sangue' ? ' destaque-sangue' : c[0] === 'alergias' ? ' critico' : c[0] === 'patologias' ? ' atencao' : '');
         div.innerHTML = '<span>' + esc(c[1]) + '</span>' +
-            (c[0] === 'sangue' ? '<strong class="ficha-sangue">🩸 ' + esc(valor) + '</strong>' : '<p>' + esc(valor) + '</p>');
+            (c[0] === 'sangue' ? '<strong class="ficha-sangue">' + esc(valor) + '</strong>' : '<p>' + esc(valor) + '</p>');
         grade.appendChild(div);
     });
     box.appendChild(grade);
