@@ -126,43 +126,62 @@ function reduzirImagem(arquivo, max) {
 
 const fotoPendente = {}; // id da cultura -> { arquivo, url } aguardando o botão Salvar evolução
 
+const evolucaoFormAberto = {}; // id da cultura -> formulário de nova evolução visível
+
 function painelFotos(c) {
     const box = document.createElement('div'); box.className = 'cult-painel';
     const pendente = fotoPendente[c.id];
-    box.innerHTML = '<h4>📷 Evolução de ' + esc(c.nome) + ' (da mais antiga para a mais recente)</h4>' +
-        '<p class="painel-vazio">1) Confira a data e escreva a legenda. 2) Escolha a foto da galeria ou tire com a câmera. 3) Toque em “Salvar evolução”. Depois de salvar, o formulário fica pronto para registrar outra.</p>' +
+    const formAberto = !!evolucaoFormAberto[c.id] || !!pendente;
+    const topo = document.createElement('div'); topo.className = 'evolucao-topo';
+    topo.innerHTML = '<h4>📷 Evolução de ' + esc(c.nome) + '</h4>' +
+        '<button type="button" class="btn-icone btn-mais" title="Registrar nova evolução" aria-label="Registrar nova evolução" aria-expanded="' + formAberto + '" onclick="alternarFormEvolucao(' + c.id + ')">＋</button>';
+    box.appendChild(topo);
+    const form = document.createElement('div');
+    form.className = 'evolucao-form' + (formAberto ? ' aberto' : '');
+    form.innerHTML =
+        '<p class="painel-vazio" style="margin-bottom:8px">Confira a data, escreva a legenda, escolha a foto e toque em “Salvar evolução”.</p>' +
         '<div class="reg-form"><input type="date" id="ftData-' + c.id + '" value="' + hojeISO() + '">' +
         '<input type="text" id="ftLeg-' + c.id + '" placeholder="Legenda (opcional)">' +
         '<button type="button" class="btn-add" onclick="escolherFoto(' + c.id + ', \'arq\')">📁 Da galeria / arquivo</button>' +
         '<button type="button" class="btn-add" onclick="escolherFoto(' + c.id + ', \'cam\')">📷 Usar a câmera</button>' +
         (pendente
-            ? '<span class="foto-pendente"><img class="foto-mini" src="' + pendente.url + '" alt="Foto escolhida"> Foto escolhida — toque em Salvar evolução <button type="button" class="btn-delete" title="Descartar foto escolhida" onclick="descartarFotoPendente(' + c.id + ')">✕</button></span>'
-            : '<span class="painel-vazio">Nenhuma foto escolhida ainda.</span>') +
-        '<button type="button" class="btn-add" onclick="salvarEvolucao(' + c.id + ')">💾 Salvar evolução</button>' +
+            ? '<span class="foto-pendente"><img class="foto-pendente-img" src="' + pendente.url + '" alt="Foto escolhida"> Foto escolhida <button type="button" class="btn-icone" title="Descartar foto escolhida" onclick="descartarFotoPendente(' + c.id + ')">✕</button></span>'
+            : '<span class="painel-vazio foto-pendente-vazia">Nenhuma foto escolhida ainda.</span>') +
+        '<button type="button" class="btn-add btn-salvar-evolucao" onclick="salvarEvolucao(' + c.id + ')">💾 Salvar evolução</button>' +
         '<input type="file" id="ftArq-' + c.id + '" accept="image/*" hidden onchange="prepararFoto(' + c.id + ', this.files[0]); this.value = \'\';">' +
         '<input type="file" id="ftCam-' + c.id + '" accept="image/*" capture="environment" hidden onchange="prepararFoto(' + c.id + ', this.files[0]); this.value = \'\';"></div>';
+    box.appendChild(form);
     const fotos = (c.fotos || []).slice().sort(function(a, b) { return String(a.data).localeCompare(String(b.data)) || a.id - b.id; });
-    if (!fotos.length) { const p = document.createElement('p'); p.className = 'painel-vazio'; p.textContent = 'Nenhuma foto ainda. Tire uma por mês para acompanhar o crescimento.'; box.appendChild(p); return box; }
-    const grade = document.createElement('div'); grade.className = 'foto-grade';
+    if (!fotos.length) { const p = document.createElement('p'); p.className = 'painel-vazio'; p.textContent = 'Nenhuma evolução ainda. Toque no ＋ para registrar a primeira foto.'; box.appendChild(p); return box; }
+    const lista = document.createElement('div'); lista.className = 'evolucao-lista';
     fotos.forEach(function(f) {
-        const it = document.createElement('figure'); it.className = 'foto-item';
-        const img = document.createElement('img'); img.alt = f.legenda || ('Foto de ' + c.nome); img.className = 'foto-mini';
+        const it = document.createElement('div'); it.className = 'evolucao-item';
+        const img = document.createElement('img'); img.alt = f.legenda || ('Foto de ' + c.nome); img.className = 'evolucao-foto';
         img.addEventListener('click', function() { abrirFoto(img.src, brData(f.data) + (f.legenda ? ' — ' + f.legenda : '')); });
-        const leg = document.createElement('figcaption'); leg.textContent = brData(f.data) + (f.legenda ? ' • ' + f.legenda : '');
+        const info = document.createElement('div'); info.className = 'evolucao-info';
+        const leg = document.createElement('p'); leg.className = 'evolucao-legenda';
+        leg.textContent = f.legenda || 'Sem legenda';
+        const data = document.createElement('p'); data.className = 'evolucao-data';
+        data.textContent = '📅 ' + brData(f.data);
         const acoes = document.createElement('div'); acoes.className = 'foto-acoes';
-        const btEditar = document.createElement('button'); btEditar.type = 'button'; btEditar.className = 'btn-small'; btEditar.textContent = '✏️ Editar';
+        const btEditar = document.createElement('button'); btEditar.type = 'button'; btEditar.className = 'btn-icone'; btEditar.title = 'Editar data e legenda'; btEditar.textContent = '✏️';
         btEditar.addEventListener('click', function() { editarEvolucao(c.id, f.id); });
-        const btTrocar = document.createElement('button'); btTrocar.type = 'button'; btTrocar.className = 'btn-small'; btTrocar.textContent = '🔁 Trocar foto';
+        const btTrocar = document.createElement('button'); btTrocar.type = 'button'; btTrocar.className = 'btn-icone'; btTrocar.title = 'Trocar foto'; btTrocar.textContent = '🔁';
         const arqTroca = document.createElement('input'); arqTroca.type = 'file'; arqTroca.accept = 'image/*'; arqTroca.hidden = true;
         arqTroca.addEventListener('change', function() { trocarFotoEvolucao(c.id, f.id, arqTroca.files[0]); arqTroca.value = ''; });
         btTrocar.addEventListener('click', function() { arqTroca.click(); });
-        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-delete'; bt.title = 'Excluir evolução'; bt.textContent = '🗑️';
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-icone'; bt.title = 'Excluir evolução'; bt.textContent = '🗑️';
         bt.addEventListener('click', function() { removerFoto(c.id, f.id); });
         acoes.appendChild(btEditar); acoes.appendChild(btTrocar); acoes.appendChild(bt); acoes.appendChild(arqTroca);
-        it.appendChild(img); it.appendChild(leg); it.appendChild(acoes); grade.appendChild(it);
+        info.appendChild(leg); info.appendChild(data); info.appendChild(acoes);
+        it.appendChild(img); it.appendChild(info); lista.appendChild(it);
         if (window.nrskArmazenamento) window.nrskArmazenamento.lerFoto(f.id).then(function(u) { if (u) img.src = u; });
     });
-    box.appendChild(grade); return box;
+    box.appendChild(lista); return box;
+}
+function alternarFormEvolucao(id) {
+    evolucaoFormAberto[id] = !evolucaoFormAberto[id];
+    aberto[id] = 'foto'; renderTudo();
 }
 function escolherFoto(id, modo) {
     if (modo === 'arq') return $('ftArq-' + id).click();
@@ -206,6 +225,7 @@ async function prepararFoto(id, arq) {
 }
 function descartarFotoPendente(id) {
     delete fotoPendente[id];
+    evolucaoFormAberto[id] = true;
     aberto[id] = 'foto'; renderTudo();
 }
 async function salvarEvolucao(id) {
@@ -219,8 +239,9 @@ async function salvarEvolucao(id) {
         c.fotos = c.fotos || [];
         c.fotos.push({ id: fid, data: $('ftData-' + id).value || hojeISO(), legenda: $('ftLeg-' + id).value.trim() });
         delete fotoPendente[id];
+        evolucaoFormAberto[id] = false;
         aberto[id] = 'foto'; salvarHorta(); renderTudo();
-        nrskToast('Evolução salva em ' + c.nome + '. Já pode registrar outra.', 'sucesso');
+        nrskToast('Evolução salva em ' + c.nome + '. Para registrar outra, toque no ＋.', 'sucesso');
     } catch (e) { nrskToast(e.message || 'Não foi possível salvar a evolução.', 'erro'); }
 }
 async function editarEvolucao(id, fotoId) {

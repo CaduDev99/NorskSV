@@ -452,8 +452,8 @@
                 {
                     titulo: '4. Evolução em fotos (câmera e galeria)',
                     itens: [
-                        'Toque em “📷 Evolução” para guardar fotos com data e legenda e acompanhar o crescimento mês a mês.',
-                        'Para registrar: confira a data (já vem a de hoje), escreva a legenda, escolha a foto em “📁 Da galeria / arquivo” ou “📷 Usar a câmera” (no celular abre a câmera traseira; no computador, a webcam) e toque em “💾 Salvar evolução”. Depois de salvar, o formulário fica pronto para registrar outra evolução na mesma cultura.',
+                        'Toque em “📷 Evolução” para ver o histórico de fotos da cultura: foto à esquerda, legenda, data e os ícones de ação (✏️ editar, 🔁 trocar foto, 🗑️ excluir).',
+                        'Para registrar uma nova, toque no botão ＋ no topo do painel: confira a data (já vem a de hoje), escreva a legenda, escolha a foto em “📁 Da galeria / arquivo” ou “📷 Usar a câmera” (no celular abre a câmera traseira; no computador, a webcam) e toque em “💾 Salvar evolução”.',
                         'Cada evolução salva tem botões para ✏️ Editar (data e legenda), 🔁 Trocar foto e 🗑️ Excluir, caso você registre alguma errada.',
                         'Para economizar espaço e manter o app rápido, cada foto é redimensionada automaticamente (máximo 1000 px, JPEG) e salva no banco interno (IndexedDB), fora do limite pequeno de texto do navegador.',
                         'Toque em qualquer miniatura para abrir a foto em tela cheia. As fotos também entram automaticamente no backup geral do app.'
@@ -527,7 +527,7 @@
                 {
                     titulo: '1. Cadastrar e selecionar o veículo',
                     passos: [
-                        'Preencha nome (ex.: “Gol 1.0”, “Moto CG 160”), placa, tipo, ano, quilometragem atual e combustível, e toque em “+ Cadastrar veículo”.',
+                        'Toque em “＋ Cadastrar veículo” para abrir o formulário, preencha nome (ex.: “Gol 1.0”, “Moto CG 160”), placa, tipo, ano, quilometragem atual e combustível, e toque em “Salvar veículo”. Os formulários ficam recolhidos para a tela ficar limpa: para lançar abastecimento, manutenção, problema ou documento, toque em “＋ Registrar evento” e escolha o tipo.',
                         'Com mais de um veículo, use o seletor no topo (ou o botão “Selecionar” no cartão) para escolher de qual veículo são os registros abaixo. O outro seletor filtra as seções.',
                         'A quilometragem do veículo se atualiza sozinha ao registrar abastecimento ou manutenção com km maior. O botão “Atualizar km” corrige manualmente.'
                     ]

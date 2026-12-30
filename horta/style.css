@@ -372,3 +372,26 @@ input:focus, select:focus {
 .foto-pendente .foto-mini { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
 .foto-acoes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .foto-acoes .btn-delete { position: static; background: none; width: auto; height: auto; }
+
+/* Evolução: histórico limpo, formulário atrás do botão ＋ */
+.evolucao-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.evolucao-topo h4 { margin:0; }
+.btn-icone { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; padding:0; border:1px solid var(--border); border-radius:9px; background:var(--input-bg); color:var(--text-main); font-size:1rem; cursor:pointer; font-family:inherit; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
+.btn-icone:hover { background:var(--primary); border-color:var(--accent); transform:translateY(-1px); }
+.btn-mais { font-size:1.25rem; font-weight:700; }
+.evolucao-form { max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px); transition:max-height .45s ease,opacity .35s ease,transform .35s ease; }
+.evolucao-form.aberto { max-height:700px; opacity:1; transform:none; }
+.evolucao-form .reg-form { align-items:stretch; }
+.evolucao-form .reg-form input, .evolucao-form .reg-form .btn-add { min-height:46px; }
+.evolucao-form .reg-form .btn-add { flex:1 1 150px; }
+.foto-pendente { display:inline-flex; align-items:center; gap:8px; min-height:46px; font-size:.88rem; color:var(--text-muted); }
+.foto-pendente-img { width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid var(--border); }
+.foto-pendente-vazia { display:inline-flex; align-items:center; min-height:46px; }
+.evolucao-lista { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.evolucao-item { display:flex; gap:14px; align-items:flex-start; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--input-bg); }
+.evolucao-foto { width:104px; height:104px; flex:none; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:zoom-in; background:var(--card-bg); }
+.evolucao-info { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.evolucao-legenda { font-size:.98rem; font-weight:600; color:var(--text-main); overflow-wrap:anywhere; }
+.evolucao-data { font-size:.85rem; color:var(--text-muted); }
+.evolucao-info .foto-acoes { display:flex; gap:6px; margin-top:4px; }
+@media (max-width:480px){ .evolucao-foto{ width:84px; height:84px; } }

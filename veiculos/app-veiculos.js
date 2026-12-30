@@ -285,7 +285,7 @@ $v('formVeiculo').addEventListener('submit', function(e) {
     };
     dadosVeiculos.veiculos.push(v);
     veiculoSel = v.id;
-    salvarVeiculos(); renderTudoV(); e.target.reset();
+    salvarVeiculos(); renderTudoV(); e.target.reset(); fecharCaixa('caixaFormVeiculo');
     nrskToast('Veículo cadastrado.', 'sucesso');
 });
 
@@ -307,6 +307,7 @@ $v('formAbastecimento').addEventListener('submit', function(e) {
     dadosVeiculos.abastecimentos.push(a);
     atualizarKm(v, a.km);
     salvarVeiculos(); renderTudoV(); e.target.reset(); $v('abData').value = hojeISO();
+    fecharEvento();
     nrskToast('Abastecimento registrado.', 'sucesso');
 });
 $v('formManutencao').addEventListener('submit', function(e) {
@@ -322,6 +323,7 @@ $v('formManutencao').addEventListener('submit', function(e) {
     dadosVeiculos.manutencoes.push(m);
     atualizarKm(v, m.km);
     salvarVeiculos(); renderTudoV(); e.target.reset(); $v('manData').value = hojeISO();
+    fecharEvento();
     nrskToast('Manutenção registrada.', 'sucesso');
 });
 $v('formProblema').addEventListener('submit', function(e) {
@@ -333,6 +335,7 @@ $v('formProblema').addEventListener('submit', function(e) {
         status: 'aberto', consertadoEm: '', valorConserto: 0, gastoId: null
     });
     salvarVeiculos(); renderTudoV(); e.target.reset(); $v('probData').value = hojeISO();
+    fecharEvento();
     nrskToast('Problema registrado.', 'sucesso');
 });
 $v('formDocumento').addEventListener('submit', function(e) {
@@ -346,6 +349,7 @@ $v('formDocumento').addEventListener('submit', function(e) {
     if (!(d.valor > 0) || !d.vencimento) return nrskToast('Informe valor e vencimento.', 'erro');
     dadosVeiculos.documentos.push(d);
     salvarVeiculos(); renderTudoV(); e.target.reset();
+    fecharEvento();
     nrskToast('Documento cadastrado.', 'sucesso');
 });
 
@@ -355,3 +359,36 @@ $v('importVeiculosFile').addEventListener('change', function(e) { importarBackup
 
 ['abData', 'manData', 'probData'].forEach(function(id) { $v(id).value = hojeISO(); });
 renderTudoV();
+
+
+// ---------- Formulários recolhidos (abrir/fechar com animação) ----------
+function alternarCaixa(idCaixa, btn) {
+    const caixa = $v(idCaixa);
+    const abrir = !caixa.classList.contains('aberto');
+    caixa.classList.toggle('aberto', abrir);
+    if (btn) btn.setAttribute('aria-expanded', String(abrir));
+    return abrir;
+}
+function fecharCaixa(idCaixa) { $v(idCaixa).classList.remove('aberto'); }
+$v('btnNovoVeiculo').addEventListener('click', function() { alternarCaixa('caixaFormVeiculo', this); });
+$v('btnRegistrarEvento').addEventListener('click', function() {
+    if (!exigirVeiculo()) return;
+    alternarCaixa('caixaEvento', this);
+});
+const CAIXAS_EVENTO = { abastecimento: 'caixaFormAbastecimento', manutencao: 'caixaFormManutencao', problema: 'caixaFormProblema', documento: 'caixaFormDocumento' };
+document.querySelectorAll('.evento-tipo').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.evento-tipo').forEach(function(b) { b.classList.toggle('ativo', b === btn); });
+        Object.keys(CAIXAS_EVENTO).forEach(function(tipo) {
+            $v(CAIXAS_EVENTO[tipo]).classList.toggle('aberto', tipo === btn.dataset.evento);
+        });
+        const primeiro = $v(CAIXAS_EVENTO[btn.dataset.evento]).querySelector('input, select');
+        if (primeiro) setTimeout(function() { primeiro.focus(); }, 350);
+    });
+});
+function fecharEvento() {
+    fecharCaixa('caixaEvento');
+    Object.keys(CAIXAS_EVENTO).forEach(function(tipo) { fecharCaixa(CAIXAS_EVENTO[tipo]); });
+    document.querySelectorAll('.evento-tipo').forEach(function(b) { b.classList.remove('ativo'); });
+    $v('btnRegistrarEvento').setAttribute('aria-expanded', 'false');
+}

@@ -114,3 +114,17 @@ input:focus, select:focus, textarea:focus { outline:none; border-color:var(--acc
 .fin-tabs button { flex:1; min-width:120px; padding:11px; border-radius:9px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); font-weight:650; cursor:pointer; font-family:inherit; }
 .fin-tabs button.active { background:var(--primary); border-color:var(--accent); color:#fff; }
 .secao-titulo { margin:20px 0 10px; font-size:1.05rem; }
+
+/* Formulários recolhidos com animação suave */
+.btn-acao-principal { display:block; width:100%; margin:0 0 16px; padding:13px; font-size:.98rem; }
+.form-recolhido { max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px); transition:max-height .45s ease, opacity .35s ease, transform .35s ease, margin .35s ease; margin-bottom:0; }
+.form-recolhido.aberto { max-height:900px; opacity:1; transform:none; margin-bottom:16px; }
+.form-recolhido .form-card { margin-bottom:0; }
+.evento-tipos { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.evento-tipo { padding:12px 10px; font-size:.92rem; }
+.evento-tipo.ativo { background:var(--primary); border-color:var(--accent); color:#fff; }
+/* Campos todos do mesmo tamanho */
+.form-grid > input, .form-grid > select, .form-grid > .campo-rotulo { min-height:48px; }
+.form-grid > input, .form-grid > select { height:48px; }
+.campo-rotulo input, .campo-rotulo select { height:48px; }
+.campo-rotulo { justify-content:flex-end; }
