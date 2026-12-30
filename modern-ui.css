@@ -792,3 +792,11 @@ button:focus-visible, a:focus-visible {
 .modulo-previa .module-badge { font-size: .85rem; padding: 6px 14px; }
 .modulo-previa .previa-dica { margin: 14px 0 0; font-size: .8rem; }
 :root[data-tema="claro"] .modulo-previa { background: #fff; }
+
+/* Alerta no quadradinho do ícone: amarelo = atenção, vermelho = urgente/vencido */
+.dashboard-grid .module-card.alerta-amarelo { border-color: rgba(224,166,60,.75); }
+.dashboard-grid .module-card.alerta-amarelo .module-icon { background: rgba(224,166,60,.22); border-color: #e0a63c; color: #f0c169; }
+.dashboard-grid .module-card.alerta-vermelho { border-color: rgba(217,83,79,.85); }
+.dashboard-grid .module-card.alerta-vermelho .module-icon { background: rgba(217,83,79,.24); border-color: #d9534f; color: #ff9d99; }
+:root[data-tema="claro"] .dashboard-grid .module-card.alerta-amarelo .module-icon { background: #fbf0d7; border-color: #c98f1f; color: #8a5f08; }
+:root[data-tema="claro"] .dashboard-grid .module-card.alerta-vermelho .module-icon { background: #fbe3e2; border-color: #c0392b; color: #922b21; }

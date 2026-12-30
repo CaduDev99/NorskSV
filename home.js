@@ -560,12 +560,117 @@ carregarResumos();
     if (!cartoes.length) return;
     let fundo = null, temporizador = null, segurarTimer = null, suprimirClique = false;
 
+    // Severidade do alerta de cada módulo: 'vermelho' (urgente/vencido), 'amarelo' (atenção/perto) ou ''
+    function diasAte(iso) {
+        if (!iso) return null;
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+        return isNaN(d) ? null : Math.round((d - hoje) / 86400000);
+    }
+    function pior(atual, novoNivel) {
+        if (atual === 'vermelho' || novoNivel === 'vermelho') return 'vermelho';
+        return atual || novoNivel || '';
+    }
+    function severidadeModulo(href) {
+        let nivel = '';
+        try {
+            if (href.indexOf('estoque/') >= 0) {
+                lerSeguro('meuEstoqueCasa', [], 'array').forEach(function(i) {
+                    if (Number(i.quantidade) <= Number(i.minimo)) nivel = pior(nivel, 'amarelo');
+                    (i.lotes || []).forEach(function(l) {
+                        const d = diasAte(l.validade);
+                        if (d === null || !(Number(l.qtd) > 0)) return;
+                        if (d < 0) nivel = pior(nivel, 'vermelho');
+                        else if (d <= 30) nivel = pior(nivel, 'amarelo');
+                    });
+                    const d = diasAte(i.validade);
+                    if (d !== null) { if (d < 0) nivel = pior(nivel, 'vermelho'); else if (d <= 30) nivel = pior(nivel, 'amarelo'); }
+                });
+            } else if (href.indexOf('tarefas/') >= 0) {
+                lerSeguro('nrskTarefasCasa', [], 'array').forEach(function(t) {
+                    if (t.feita) return;
+                    const d = diasAte(t.data);
+                    if (d === null) return;
+                    if (d < 0) nivel = pior(nivel, 'vermelho');
+                    else if (d <= 1) nivel = pior(nivel, 'amarelo');
+                });
+            } else if (href.indexOf('financas/') >= 0) {
+                lerSeguro('nrskContasCasa', [], 'array').forEach(function(c) {
+                    if (c.paga) return;
+                    const d = diasAte(c.vencimento);
+                    if (d === null) return;
+                    if (d < 0) nivel = pior(nivel, 'vermelho');
+                    else if (d <= 3) nivel = pior(nivel, 'amarelo');
+                });
+            } else if (href.indexOf('horta/') >= 0) {
+                const hz = lerSeguro('nrskHorta', null, 'objeto');
+                const mesAtual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+                ((hz && hz.culturas) || []).forEach(function(c) {
+                    if (c.status === 'colhida' || !c.colheita) return;
+                    if (c.colheita < mesAtual) nivel = pior(nivel, 'vermelho');
+                    else if (c.colheita === mesAtual) nivel = pior(nivel, 'amarelo');
+                });
+            } else if (href.indexOf('veiculos/') >= 0) {
+                const d = lerSeguro('nrskVeiculos', null, 'objeto') || {};
+                (d.problemas || []).forEach(function(p) {
+                    if (p.status === 'consertado') return;
+                    nivel = pior(nivel, p.prioridade === 'alta' ? 'vermelho' : 'amarelo');
+                });
+                (d.documentos || []).forEach(function(doc) {
+                    if (doc.pago) return;
+                    const dias = diasAte(doc.vencimento);
+                    if (dias === null) return;
+                    if (dias < 0) nivel = pior(nivel, 'vermelho');
+                    else if (dias <= 30) nivel = pior(nivel, 'amarelo');
+                });
+                const kmPorVeiculo = {};
+                (d.veiculos || []).forEach(function(v) { kmPorVeiculo[v.id] = Number(v.kmAtual) || 0; });
+                (d.manutencoes || []).forEach(function(m) {
+                    const dias = diasAte(m.proximaData);
+                    if (dias !== null) { if (dias < 0) nivel = pior(nivel, 'vermelho'); else if (dias <= 30) nivel = pior(nivel, 'amarelo'); }
+                    if (m.proximaKm && kmPorVeiculo[m.veiculoId] !== undefined) {
+                        const faltam = Number(m.proximaKm) - kmPorVeiculo[m.veiculoId];
+                        if (faltam <= 0) nivel = pior(nivel, 'vermelho');
+                        else if (faltam <= 500) nivel = pior(nivel, 'amarelo');
+                    }
+                });
+            } else if (href.indexOf('saude/') >= 0) {
+                const d = lerSeguro('nrskSaude', null, 'objeto') || {};
+                const mesAtual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+                const validadeNivel = function(mesAno) {
+                    if (!mesAno) return '';
+                    if (mesAno < mesAtual) return 'vermelho';
+                    const p = String(mesAno).split('-'), a = mesAtual.split('-');
+                    return ((+p[0] - +a[0]) * 12 + (+p[1] - +a[1])) <= 2 ? 'amarelo' : '';
+                };
+                (d.medicamentos || []).forEach(function(m) {
+                    nivel = pior(nivel, validadeNivel(m.validade));
+                    if (Number(m.porDia) > 0 && m.estoque !== '' && m.estoque !== undefined && m.estoque !== null) {
+                        const dias = Math.floor(Number(m.estoque) / Number(m.porDia));
+                        if (dias <= 0) nivel = pior(nivel, 'vermelho');
+                        else if (dias <= 7) nivel = pior(nivel, 'amarelo');
+                    }
+                });
+                (d.consultas || []).forEach(function(c) {
+                    if (c.feita) return;
+                    const dias = diasAte(c.data);
+                    if (dias === null) return;
+                    if (dias < 0) nivel = pior(nivel, 'vermelho');
+                    else if (dias <= 7) nivel = pior(nivel, 'amarelo');
+                });
+                (d.kit || []).forEach(function(k) { nivel = pior(nivel, validadeNivel(k.validade)); });
+            }
+        } catch (e) {}
+        return nivel;
+    }
     function marcarAlertas() {
         cartoes.forEach(function(card) {
-            const badge = card.querySelector('.module-badge');
-            card.classList.toggle('tem-alerta', !!(badge && badge.classList.contains('badge-alert')));
+            const nivel = severidadeModulo(card.getAttribute('href') || '');
+            card.classList.toggle('alerta-vermelho', nivel === 'vermelho');
+            card.classList.toggle('alerta-amarelo', nivel === 'amarelo');
+            card.classList.remove('tem-alerta');
             const titulo = card.querySelector('.module-info h2');
-            if (titulo) card.setAttribute('aria-label', titulo.textContent);
+            if (titulo) card.setAttribute('aria-label', titulo.textContent + (nivel ? ' (alerta ' + nivel + ')' : ''));
         });
     }
     marcarAlertas();
