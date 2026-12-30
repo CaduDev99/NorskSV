@@ -14,7 +14,9 @@ function ativoInvestimentoValido(a) {
         (a.atualizadoEm === undefined || !a.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(a.atualizadoEm)) &&
         (a.indexador === undefined || (typeof a.indexador === 'string' && a.indexador.length <= 40)) &&
         (a.taxaAnual === undefined || (isFinite(Number(a.taxaAnual)) && Number(a.taxaAnual) >= 0)) &&
-        (a.vencimento === undefined || !a.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(a.vencimento));
+        (a.vencimento === undefined || !a.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(a.vencimento)) &&
+        (a.rendimentoCDI === undefined || (isFinite(Number(a.rendimentoCDI)) && Number(a.rendimentoCDI) >= 0)) &&
+        (a.saldoAtualFundo === undefined || (isFinite(Number(a.saldoAtualFundo)) && Number(a.saldoAtualFundo) >= 0));
 }
 
 function operacaoInvestimentoValida(o) {
@@ -42,7 +44,8 @@ function operacoesCarteiraValidas(ativos, operacoes) {
             const o = lista[i];
             if (o.tipo === 'compra') quantidade += Number(o.quantidade);
             else if (o.tipo === 'venda') {
-                if (Number(o.quantidade) > quantidade + 0.00000001) return false;
+                // Fundo de investimento: o resgate pode incluir o rendimento, além do valor aplicado.
+                if (a.tipo !== 'fundo' && Number(o.quantidade) > quantidade + 0.00000001) return false;
                 quantidade = Math.max(0, quantidade - Number(o.quantidade));
             }
         }
@@ -159,18 +162,21 @@ function calcularPosicaoAtivo(ativo, operacoes) {
             quantidade += q; custoTotal += custo;
         } else if (o.tipo === 'venda') {
             const q = Number(o.quantidade);
-            if (q > quantidade + 0.00000001) { inconsistente = true; return; }
+            if (ativo.tipo !== 'fundo' && q > quantidade + 0.00000001) { inconsistente = true; return; }
             const custoMedio = quantidade > 0 ? custoTotal / quantidade : 0;
-            const custoBaixado = custoMedio * q;
+            const custoBaixado = Math.min(custoTotal, custoMedio * q);
             const liquido = r2(q * Number(o.preco) * Number(o.cambio) - Number(o.taxas || 0));
             realizado += liquido - custoBaixado;
             quantidade = Math.max(0, quantidade - q);
             custoTotal = Math.max(0, custoTotal - custoBaixado);
         }
     });
-    const custoMedio = quantidade > 0 ? custoTotal / quantidade : 0;
-    const valorAtual = quantidade * Number(ativo.cotacaoAtual || 0) * Number(ativo.cambioAtual || 1);
-    return { quantidade: r8(quantidade), custoTotal: r2(custoTotal), custoMedio: custoMedio, valorAtual: r2(valorAtual), resultadoRealizado: r2(realizado), resultadoNaoRealizado: r2(valorAtual - custoTotal), inconsistente: inconsistente };
+    const ehFundo = ativo.tipo === 'fundo';
+    const saldoFundo = ehFundo && ativo.saldoAtualFundo !== undefined && isFinite(Number(ativo.saldoAtualFundo)) ? Number(ativo.saldoAtualFundo) : null;
+    const valorAtual = saldoFundo !== null ? saldoFundo : quantidade * Number(ativo.cotacaoAtual || 0) * Number(ativo.cambioAtual || 1);
+    const quantidadeExibida = saldoFundo !== null ? saldoFundo : quantidade;
+    const custoMedio = quantidadeExibida > 0 ? custoTotal / quantidadeExibida : 0;
+    return { quantidade: r8(quantidadeExibida), custoTotal: r2(custoTotal), custoMedio: custoMedio, valorAtual: r2(valorAtual), resultadoRealizado: r2(realizado), resultadoNaoRealizado: r2(valorAtual - custoTotal), inconsistente: inconsistente };
 }
 function calcularResultadoVenda(operacao) {
     const ativo = fin.ativos.find(function(a) { return a.id === operacao.ativoId; });
@@ -179,8 +185,8 @@ function calcularResultadoVenda(operacao) {
         return o.ativoId === ativo.id && (String(o.data) < String(operacao.data) || (String(o.data) === String(operacao.data) && o.id < operacao.id));
     });
     const antes = calcularPosicaoAtivo(ativo, anteriores);
-    if (antes.inconsistente || Number(operacao.quantidade) > antes.quantidade + 0.00000001) return 0;
-    return r2(Number(operacao.quantidade) * Number(operacao.preco) * Number(operacao.cambio) - Number(operacao.taxas || 0) - antes.custoMedio * Number(operacao.quantidade));
+    if (antes.inconsistente || (ativo.tipo !== 'fundo' && Number(operacao.quantidade) > antes.quantidade + 0.00000001)) return 0;
+    return r2(Number(operacao.quantidade) * Number(operacao.preco) * Number(operacao.cambio) - Number(operacao.taxas || 0) - Math.min(antes.custoTotal, antes.custoMedio * Number(operacao.quantidade)));
 }
 function totalAtivosInvestidos() {
     return r2(fin.ativos.reduce(function(total, ativo) { return total + calcularPosicaoAtivo(ativo).valorAtual; }, 0));

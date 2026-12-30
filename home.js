@@ -203,7 +203,9 @@ function tipoDeChaveValido(chave, valor) {
                     (x.atualizadoEm === undefined || !x.atualizadoEm || /^\d{4}-\d{2}-\d{2}$/.test(x.atualizadoEm)) &&
                     (x.indexador === undefined || (typeof x.indexador === 'string' && x.indexador.length <= 40)) &&
                     (x.taxaAnual === undefined || (isFinite(Number(x.taxaAnual)) && Number(x.taxaAnual) >= 0)) &&
-                    (x.vencimento === undefined || !x.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(x.vencimento));
+                    (x.vencimento === undefined || !x.vencimento || /^\d{4}-\d{2}-\d{2}$/.test(x.vencimento)) &&
+                    (x.rendimentoCDI === undefined || (isFinite(Number(x.rendimentoCDI)) && Number(x.rendimentoCDI) >= 0)) &&
+                    (x.saldoAtualFundo === undefined || (isFinite(Number(x.saldoAtualFundo)) && Number(x.saldoAtualFundo) >= 0));
             })) return false;
             if (!Array.isArray(operacoes) || !operacoes.every(function(x) {
                 if (!x || !Number.isSafeInteger(x.id) || !Number.isSafeInteger(x.ativoId) || ['compra', 'venda', 'provento'].indexOf(x.tipo) < 0 ||
@@ -223,7 +225,7 @@ function tipoDeChaveValido(chave, valor) {
                 for (let j = 0; j < lista.length; j++) {
                     if (lista[j].tipo === 'compra') quantidade += Number(lista[j].quantidade);
                     else if (lista[j].tipo === 'venda') {
-                        if (Number(lista[j].quantidade) > quantidade + 0.00000001) return false;
+                        if (ativos[i].tipo !== 'fundo' && Number(lista[j].quantidade) > quantidade + 0.00000001) return false;
                         quantidade = Math.max(0, quantidade - Number(lista[j].quantidade));
                     }
                 }

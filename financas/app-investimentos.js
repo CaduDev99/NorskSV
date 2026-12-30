@@ -39,7 +39,7 @@ function atualizarPreviaOperacao() {
     const previa = $inv('previsaoQuantidade'), ativo = ativoPorId($inv('operacaoAtivo').value);
     const tipo = $inv('operacaoTipo').value, modo = $inv('operacaoModo').value;
     const primeiroValor = Number($inv('operacaoQuantidade').value), preco = Number($inv('operacaoPreco').value);
-    if (tipo === 'provento' || !(primeiroValor > 0) || !(preco > 0) || !isFinite(primeiroValor) || !isFinite(preco)) {
+    if (tipo === 'provento' || ehFundoInvestimento(ativo) || !(primeiroValor > 0) || !(preco > 0) || !isFinite(primeiroValor) || !isFinite(preco)) {
         previa.textContent = ''; previa.style.display = 'none'; return;
     }
     const moeda = ativo ? ativo.moeda : 'BRL';
@@ -62,6 +62,8 @@ function atualizarPreviaOperacao() {
 
 function mostrarCamposRendaFixa() {
     $inv('camposRendaFixa').style.display = $inv('ativoTipo').value === 'renda-fixa' ? 'grid' : 'none';
+    $inv('camposFundo').style.display = $inv('ativoTipo').value === 'fundo' ? 'grid' : 'none';
+    mostrarCamposPosicaoInicial();
 }
 
 function mostrarCamposPosicaoInicial() {
@@ -74,6 +76,10 @@ function mostrarCamposPosicaoInicial() {
     $inv('ativoCustoInicial').required = !!jaTenho;
     $inv('ativoCotacaoInicial').required = !!jaTenho && estrangeiro;
     $inv('ativoCambioInicial').required = !!jaTenho && estrangeiro;
+    const fundo = $inv('ativoTipo').value === 'fundo';
+    document.querySelector('label[for="ativoQtdInicial"] .field-label').textContent = fundo ? 'Saldo atual do fundo (R$)' : 'Quantidade atual';
+    document.querySelector('label[for="ativoQtdInicial"] small').textContent = fundo ? 'Quanto o fundo vale hoje, já com o rendimento.' : 'Cotas, ações ou unidades que você já possui.';
+    $inv('campoAtivoCotacaoInicial') && ($inv('campoAtivoCotacaoInicial').hidden = fundo);
     $inv('labelAtivoCotacaoInicial').textContent = 'Cotação atual (' + moeda + ')';
     $inv('ativoCotacaoInicial').placeholder = estrangeiro ? 'Obrigatória em ' + moeda : 'Opcional em R$';
     $inv('ajudaAtivoCotacaoInicial').textContent = estrangeiro
@@ -101,40 +107,40 @@ function mostrarCamposOperacao(preservarCambio) {
     opcoesTipo[1].textContent = fundo ? 'Resgatar' : 'Venda';
     opcoesTipo[2].textContent = fundo ? 'Rendimento/distribuição recebido' : 'Dividendo/provento recebido';
     const opcoesModo = $inv('operacaoModo').options;
-    opcoesModo[0].textContent = fundo ? 'Pelas cotas do fundo' : 'Pela quantidade de cotas';
-    opcoesModo[1].textContent = fundo ? 'Pelo valor ' + (tipo === 'venda' ? 'resgatado' : 'investido') : 'Pelo valor total';
+    opcoesModo[0].textContent = 'Pela quantidade de cotas';
+    opcoesModo[1].textContent = 'Pelo valor total';
     const destinoReinvestimento = provento && $inv('operacaoDestinoDividendo').value === 'reinvestir';
     const mostrarCambio = !!ativo && ativo.moeda !== 'BRL';
     const alvo = ativoPorId($inv('dividendoAtivoDestino').value);
     const mostrarCambioDestino = !!alvo && alvo.moeda !== 'BRL';
-    $inv('campoModoOperacao').style.display = provento ? 'none' : '';
+    $inv('campoModoOperacao').style.display = provento || fundo ? 'none' : '';
     $inv('campoQuantidade').style.display = provento ? 'none' : '';
-    $inv('campoPreco').style.display = provento ? 'none' : '';
+    $inv('campoPreco').style.display = provento || fundo ? 'none' : '';
     $inv('campoProvento').style.display = provento ? '' : 'none';
     $inv('operacaoQuantidade').required = !provento;
-    $inv('operacaoPreco').required = !provento;
+    $inv('operacaoPreco').required = !provento && !fundo;
     $inv('operacaoProvento').required = provento;
     $inv('labelAtivoOperacao').textContent = provento ? '1. Ativo que pagou' : '1. Ativo';
     $inv('ajudaAtivoOperacao').textContent = provento ? 'Escolha o fundo imobiliário, ação ou fundo que pagou o dividendo.' : 'Cadastre o ativo na seção acima antes de lançar uma operação.';
     $inv('labelValorProvento').textContent = '3. Valor do dividendo/provento';
     $inv('ajudaValorProvento').textContent = 'Informe o valor total recebido deste ativo, não o valor por cota.';
-    $inv('labelQuantidade').textContent = modo === 'valor'
-        ? '4. ' + (fundo ? (tipo === 'venda' ? 'Valor do resgate' : 'Valor do investimento') : 'Valor total') + (ativo ? ' (' + ativo.moeda + ')' : '')
-        : '4. ' + (fundo ? 'Quantidade de cotas do fundo' : 'Quantidade de cotas/unidades');
+    $inv('labelQuantidade').textContent = fundo
+        ? '3. ' + (tipo === 'venda' ? 'Valor do resgate (R$)' : 'Valor do investimento (R$)')
+        : modo === 'valor'
+        ? '4. Valor total' + (ativo ? ' (' + ativo.moeda + ')' : '')
+        : '4. Quantidade de cotas/unidades';
     $inv('operacaoQuantidade').placeholder = modo === 'valor' ? 'Ex.: 500' : 'Ex.: 10';
     $inv('ajudaQuantidade').textContent = fundo
-        ? (modo === 'valor'
-            ? 'Informe quanto você ' + (tipo === 'venda' ? 'resgatou' : 'investiu') + ' e o valor da cota no dia (o app do banco mostra). O aplicativo calcula as cotas ' + (tipo === 'venda' ? 'resgatadas' : 'compradas') + '.'
-            : 'Número de cotas do fundo ' + (tipo === 'venda' ? 'resgatadas' : 'adquiridas') + ' nesta operação.')
+        ? 'Fundo de investimento não usa cota aqui: informe só o valor ' + (tipo === 'venda' ? 'resgatado. Pode resgatar o saldo todo, incluindo o rendimento.' : 'investido (aporte).') + (Number(ativo.rendimentoCDI) > 0 ? ' Este fundo rende ' + formatarQuantidadeInv(ativo.rendimentoCDI) + '% do CDI.' : '')
         : modo === 'valor'
         ? 'Informe o total bruto na moeda do ativo. O aplicativo divide pelo preço unitário e calcula as cotas; custos em reais são lançados separadamente.' + (exigeCotasInteiras(ativo) ? ' Para este tipo de ativo, o cálculo usa cotas inteiras.' : ' Para este ativo, o cálculo aceita até 8 casas decimais.')
         : 'Número de ações, cotas ou unidades compradas/vendidas. Ativos internacionais podem usar frações de até 8 casas decimais.';
-    $inv('labelPreco') && ($inv('labelPreco').textContent = '5. ' + (fundo ? 'Valor da cota' : 'Preço por unidade'));
-    $inv('operacaoPreco').placeholder = (fundo ? 'Valor da cota (' : 'Preço por unidade (') + moeda + ')';
+    $inv('labelPreco') && ($inv('labelPreco').textContent = '5. Preço por unidade');
+    $inv('operacaoPreco').placeholder = 'Preço por unidade (' + moeda + ')';
     $inv('operacaoProvento').placeholder = 'Valor do provento (' + moeda + ')';
     $inv('campoCambio').style.display = mostrarCambio ? '' : 'none';
     $inv('labelCambioOperacao').textContent = provento ? '4. Câmbio para reais' : '6. Câmbio para reais';
-    const numeroTaxas = provento ? 4 + (mostrarCambio ? 1 : 0) : 6 + (mostrarCambio ? 1 : 0);
+    const numeroTaxas = provento ? 4 + (mostrarCambio ? 1 : 0) : fundo ? 4 : 6 + (mostrarCambio ? 1 : 0);
     $inv('labelTaxasOperacao').textContent = numeroTaxas + (provento ? '. Retenções/taxas (R$)' : '. Custos da operação (R$)');
     $inv('ajudaTaxasOperacao').textContent = provento
         ? 'Informe retenções ou taxas descontadas do pagamento; use 0 se não houve.'
@@ -155,7 +161,7 @@ function mostrarCamposOperacao(preservarCambio) {
     $inv('labelTaxasDestino').textContent = numeroTaxasDestino + '. Custos do reinvestimento (R$)';
     const numeroData = provento
         ? (destinoReinvestimento ? numeroTaxasDestino + 1 : numeroDestino + 1)
-        : 7 + (mostrarCambio ? 1 : 0);
+        : fundo ? 5 : 7 + (mostrarCambio ? 1 : 0);
     $inv('labelDataOperacao').textContent = numeroData + (provento ? '. Data do recebimento' : '. Data da operação');
     $inv('ajudaDataOperacao').textContent = provento ? 'Dia em que o dividendo foi pago.' : fundo ? 'Dia em que o ' + (tipo === 'venda' ? 'resgate' : 'investimento') + ' aconteceu.' : 'Dia em que a compra ou venda aconteceu.';
     $inv('labelObsOperacao').textContent = (numeroData + 1) + '. Observação';
@@ -303,11 +309,18 @@ function renderAtivosInv() {
         const atualizado = a.atualizadoEm ? 'Atualizado em ' + esc(a.atualizadoEm.split('-').reverse().join('/')) : 'Cotação ainda não informada';
         const termosRendaFixa = a.tipo === 'renda-fixa' && (a.indexador || a.taxaAnual || a.vencimento) ? '<div class="asset-terms">' + (a.indexador ? '<span>' + esc(a.indexador) + '</span>' : '') + (Number(a.taxaAnual) > 0 ? '<span>' + esc(formatarQuantidadeInv(a.taxaAnual)) + '% a.a.</span>' : '') + (a.vencimento ? '<span>Vence em ' + esc(a.vencimento.split('-').reverse().join('/')) + '</span>' : '') + '</div>' : '';
         const badgeInicial = a.posicaoInicial && Number(a.posicaoInicial.quantidade) > 0
-            ? '<div class="asset-initial-badge">Posição inicial (sem caixa): ' + esc(formatarQuantidadeInv(a.posicaoInicial.quantidade)) + ' un. · ' + esc(dinheiro(a.posicaoInicial.custoTotal)) + '</div>' : '';
-        card.innerHTML = '<div class="asset-main"><div class="asset-heading"><div>' + identificacao + '</div><span class="asset-type">' + esc(ROTULOS_ATIVOS[a.tipo] || 'Outro') + ' · ' + esc(a.moeda) + '</span></div>' + termosRendaFixa + badgeInicial +
-            '<div class="asset-metrics"><div><small>Quantidade</small><strong>' + formatarQuantidadeInv(p.quantidade) + '</strong></div><div><small>Valor atual em R$</small><strong>' + esc(dinheiro(p.valorAtual)) + '</strong></div>' + valorMoedaAtivo +
-            '<div><small>Custo médio / unidade</small><strong>' + esc(dinheiro(p.custoMedio)) + '</strong></div><div><small>Resultado aberto</small><strong class="' + corResultadoInv(p.resultadoNaoRealizado) + '">' + esc(dinheiro(p.resultadoNaoRealizado)) + '</strong></div></div>' +
-            '<div class="asset-footer"><span>' + esc(cotacao) + ' <small>· ' + atualizado + '</small></span><div><button type="button" class="btn-small" onclick="atualizarCotacaoAtivo(' + a.id + ')">' + (ehFundoInvestimento(a) ? 'Atualizar valor da cota' : 'Atualizar cotação') + '</button>' +
+            ? '<div class="asset-initial-badge">Posição inicial (sem caixa): ' + (ehFundoInvestimento(a) ? 'saldo ' + esc(dinheiro(a.posicaoInicial.quantidade)) + ' · aplicado ' + esc(dinheiro(a.posicaoInicial.custoTotal)) : esc(formatarQuantidadeInv(a.posicaoInicial.quantidade)) + ' un. · ' + esc(dinheiro(a.posicaoInicial.custoTotal))) + '</div>' : '';
+        const badgeCDI = ehFundoInvestimento(a) && Number(a.rendimentoCDI) > 0
+            ? '<div class="asset-terms"><span>Rende ' + esc(formatarQuantidadeInv(a.rendimentoCDI)) + '% do CDI</span></div>' : '';
+        const metricas = ehFundoInvestimento(a)
+            ? '<div class="asset-metrics"><div><small>Saldo atual</small><strong>' + esc(dinheiro(p.valorAtual)) + '</strong></div>' +
+              '<div><small>Total aplicado</small><strong>' + esc(dinheiro(p.custoTotal)) + '</strong></div>' +
+              '<div><small>Rendimento acumulado</small><strong class="' + corResultadoInv(p.resultadoNaoRealizado) + '">' + esc(dinheiro(p.resultadoNaoRealizado)) + '</strong></div></div>'
+            : '<div class="asset-metrics"><div><small>Quantidade</small><strong>' + formatarQuantidadeInv(p.quantidade) + '</strong></div><div><small>Valor atual em R$</small><strong>' + esc(dinheiro(p.valorAtual)) + '</strong></div>' + valorMoedaAtivo +
+              '<div><small>Custo médio / unidade</small><strong>' + esc(dinheiro(p.custoMedio)) + '</strong></div><div><small>Resultado aberto</small><strong class="' + corResultadoInv(p.resultadoNaoRealizado) + '">' + esc(dinheiro(p.resultadoNaoRealizado)) + '</strong></div></div>';
+        card.innerHTML = '<div class="asset-main"><div class="asset-heading"><div>' + identificacao + '</div><span class="asset-type">' + esc(ROTULOS_ATIVOS[a.tipo] || 'Outro') + ' · ' + esc(a.moeda) + '</span></div>' + termosRendaFixa + badgeCDI + badgeInicial +
+            metricas +
+            '<div class="asset-footer"><span>' + (ehFundoInvestimento(a) ? 'Saldo informado por você' : esc(cotacao)) + ' <small>· ' + atualizado + '</small></span><div><button type="button" class="btn-small" onclick="atualizarCotacaoAtivo(' + a.id + ')">' + (ehFundoInvestimento(a) ? 'Atualizar saldo' : 'Atualizar cotação') + '</button>' +
             (temOperacoesAtivo ? '' : '<button type="button" class="btn-small btn-delete-asset" onclick="removerAtivoInv(' + a.id + ')">Excluir</button>') + '</div></div>' +
             (p.inconsistente ? '<p class="inline-error">As operações deste ativo não fecham: confira a ordem das compras e vendas.</p>' : '') + '</div>';
         c.appendChild(card);
@@ -327,7 +340,7 @@ function renderOperacoesInv() {
     if (!lista.length) { c.innerHTML = '<p class="empty-state">As compras, vendas e distribuições registradas aparecerão aqui.</p>'; return; }
     lista.slice(0, 30).forEach(function(o) {
         const ativo = ativoPorId(o.ativoId), row = document.createElement('div'); row.id = 'operacao-' + o.id; row.className = 'operation-row';
-        const quantidade = o.tipo === 'provento' ? 'Valor recebido: ' + esc(formatarMoedaInv(o.valor, ativo ? ativo.moeda : 'BRL')) : esc(formatarQuantidadeInv(o.quantidade)) + (ehFundoInvestimento(ativo) ? ' cotas × ' : ' un. × ') + esc(formatarMoedaInv(o.preco, ativo ? ativo.moeda : 'BRL'));
+        const quantidade = o.tipo === 'provento' ? 'Valor recebido: ' + esc(formatarMoedaInv(o.valor, ativo ? ativo.moeda : 'BRL')) : ehFundoInvestimento(ativo) ? esc(dinheiro(o.quantidade)) : esc(formatarQuantidadeInv(o.quantidade)) + ' un. × ' + esc(formatarMoedaInv(o.preco, ativo ? ativo.moeda : 'BRL'));
         let extra = '';
         if (o.tipo === 'venda') {
             const resultado = calcularResultadoVenda(o);
@@ -384,6 +397,11 @@ $inv('formAtivo').addEventListener('submit', function(e) {
     const tipo = $inv('ativoTipo').value;
     const jaTenho = $inv('ativoJaTenho').checked;
     const ativo = { id: novoId(), nome: nome, ticker: ticker, tipo: tipo, moeda: moeda, cotacaoAtual: 0, cambioAtual: 1, atualizadoEm: '' };
+    if (tipo === 'fundo') {
+        ativo.rendimentoCDI = $inv('ativoRendimentoCDI').value === '' ? 0 : Number($inv('ativoRendimentoCDI').value);
+        if (!isFinite(ativo.rendimentoCDI) || ativo.rendimentoCDI < 0) return nrskToast('Informe o rendimento em % do CDI (ex.: 110) ou deixe em branco.', 'erro');
+        ativo.cotacaoAtual = 1;
+    }
     if (tipo === 'renda-fixa') {
         ativo.indexador = $inv('ativoIndexador').value;
         ativo.taxaAnual = $inv('ativoTaxa').value === '' ? 0 : Number($inv('ativoTaxa').value);
@@ -394,7 +412,7 @@ $inv('formAtivo').addEventListener('submit', function(e) {
         const qtdInicial = Number($inv('ativoQtdInicial').value);
         const custoInicial = r2(Number($inv('ativoCustoInicial').value));
         const cotacaoTxt = $inv('ativoCotacaoInicial').value.trim();
-        if (!isFinite(qtdInicial) || !(qtdInicial > 0)) return nrskToast('Informe uma quantidade inicial maior que zero.', 'erro');
+        if (!isFinite(qtdInicial) || !(qtdInicial > 0)) return nrskToast(tipo === 'fundo' ? 'Informe o saldo atual do fundo, maior que zero.' : 'Informe uma quantidade inicial maior que zero.', 'erro');
         if (!isFinite(custoInicial) || !(custoInicial > 0)) return nrskToast('Informe o total aplicado (R$) maior que zero.', 'erro');
         let cotacaoInicial = cotacaoTxt === '' ? 0 : Number(cotacaoTxt);
         let cambioInicial = 1;
@@ -408,7 +426,8 @@ $inv('formAtivo').addEventListener('submit', function(e) {
             return nrskToast('Informe uma cotação atual válida.', 'erro');
         }
         ativo.posicaoInicial = { quantidade: r8(qtdInicial), custoTotal: custoInicial };
-        ativo.cotacaoAtual = cotacaoInicial;
+        if (tipo === 'fundo') { ativo.saldoAtualFundo = r2(qtdInicial); ativo.cotacaoAtual = 1; }
+        else ativo.cotacaoAtual = cotacaoInicial;
         ativo.cambioAtual = cambioInicial;
         ativo.atualizadoEm = hojeISO();
     }
@@ -473,19 +492,21 @@ $inv('formOperacaoInv').addEventListener('submit', function(e) {
             };
         }
     } else {
-        const informado = Number($inv('operacaoQuantidade').value), preco = Number($inv('operacaoPreco').value);
-        if (!isFinite(informado) || !isFinite(preco) || !(informado > 0) || !(preco > 0)) return feedbackOperacao(ehFundoInvestimento(ativo)
-            ? (modo === 'valor' ? 'Informe o valor ' + (tipo === 'venda' ? 'resgatado' : 'investido') + ' e o valor da cota, maiores que zero.' : 'Informe a quantidade de cotas e o valor da cota, maiores que zero.')
+        const fundo = ehFundoInvestimento(ativo);
+        const informado = Number($inv('operacaoQuantidade').value), preco = fundo ? 1 : Number($inv('operacaoPreco').value);
+        if (!isFinite(informado) || !isFinite(preco) || !(informado > 0) || !(preco > 0)) return feedbackOperacao(fundo
+            ? 'Informe o valor ' + (tipo === 'venda' ? 'resgatado' : 'investido') + ', maior que zero.'
             : (modo === 'valor' ? 'Informe um valor total e um preço por unidade maiores que zero.' : 'Informe uma quantidade e um preço por unidade maiores que zero.'), 'erro');
-        const quantidade = modo === 'valor' ? calcularQuantidadePeloValor(informado, preco, ativo) : informado;
+        const quantidade = fundo ? r2(informado) : modo === 'valor' ? calcularQuantidadePeloValor(informado, preco, ativo) : informado;
         if (!isFinite(quantidade) || !(quantidade > 0)) return feedbackOperacao('O valor informado não compra uma unidade negociável. Aumente o total ou confira o preço.', 'erro');
         operacao.quantidade = quantidade; operacao.preco = preco; precoOperacao = preco;
         if (tipo === 'compra') operacao.valorCaixa = semCaixa ? 0 : -r2(quantidade * preco * cambio + taxas);
         else {
             const antes = obterPosicaoAntesDaOperacao(ativo, operacao);
-            if (antes.inconsistente || quantidade > antes.quantidade + 0.00000001) return feedbackOperacao(ehFundoInvestimento(ativo) ? 'O resgate excede as cotas que você tinha nessa data. Confira os investimentos e as datas.' : 'A quantidade vendida excede a posição disponível nessa data. Confira as compras e as datas.', 'erro');
+            if (antes.inconsistente || (!fundo && quantidade > antes.quantidade + 0.00000001)) return feedbackOperacao('A quantidade vendida excede a posição disponível nessa data. Confira as compras e as datas.', 'erro');
+            if (fundo && ativo.saldoAtualFundo !== undefined && quantidade > Number(ativo.saldoAtualFundo) + 0.004) return feedbackOperacao('O resgate é maior que o saldo atual do fundo (' + dinheiro(ativo.saldoAtualFundo) + '). Atualize o saldo do fundo antes, se ele rendeu.', 'erro');
             const liquido = quantidade * preco * cambio - taxas;
-            if (!(liquido > 0)) return feedbackOperacao(ehFundoInvestimento(ativo) ? 'O valor líquido do resgate precisa ser maior que zero. Confira o valor da cota e os custos.' : 'O valor líquido da venda precisa ser maior que zero. Confira preço e custos.', 'erro');
+            if (!(liquido > 0)) return feedbackOperacao(fundo ? 'O valor líquido do resgate precisa ser maior que zero. Confira o valor e os custos.' : 'O valor líquido da venda precisa ser maior que zero. Confira preço e custos.', 'erro');
             operacao.valorCaixa = semCaixa ? 0 : r2(liquido);
             operacao.resultado = r2(liquido - antes.custoMedio * quantidade);
         }
@@ -501,7 +522,12 @@ $inv('formOperacaoInv').addEventListener('submit', function(e) {
     try {
         fin.operacoesInvestimento.push(operacao);
         if (operacaoReinvestimento) fin.operacoesInvestimento.push(operacaoReinvestimento);
-        const descricao = nomeOperacaoInv(operacao, ativo) + (tipo === 'provento' ? '' : ' · ' + formatarQuantidadeInv(operacao.quantidade) + (ehFundoInvestimento(ativo) ? ' cotas' : ' un.'));
+        const descricao = nomeOperacaoInv(operacao, ativo) + (tipo === 'provento' ? '' : ehFundoInvestimento(ativo) ? ' · ' + dinheiro(operacao.quantidade) : ' · ' + formatarQuantidadeInv(operacao.quantidade) + ' un.');
+        if (ehFundoInvestimento(ativo) && tipo !== 'provento') {
+            const saldoAnterior = ativo.saldoAtualFundo !== undefined ? Number(ativo.saldoAtualFundo) : calcularPosicaoAtivo(ativo, fin.operacoesInvestimento.filter(function(o) { return o.id !== operacao.id; })).valorAtual;
+            ativo.saldoAtualFundo = Math.max(0, r2(saldoAnterior + (tipo === 'compra' ? operacao.quantidade : -operacao.quantidade)));
+            ativo.cotacaoAtual = 1; ativo.atualizadoEm = data;
+        }
         const quando = quandoDaData(data);
         fin.saldo = r2(fin.saldo + (semCaixa ? 0 : operacao.valorCaixa) + (operacaoReinvestimento ? operacaoReinvestimento.valorCaixa : 0));
         if (tipo === 'provento') {
@@ -540,9 +566,30 @@ $inv('formOperacaoInv').addEventListener('submit', function(e) {
 
 async function atualizarCotacaoAtivo(id) {
     const ativo = ativoPorId(id); if (!ativo) return;
+    if (ehFundoInvestimento(ativo)) {
+        const posicao = calcularPosicaoAtivo(ativo);
+        const res = await nrskDialogCampos({
+            titulo: 'Atualizar saldo — ' + ativo.nome,
+            mensagem: 'Informe quanto o fundo vale hoje, já com o rendimento' + (Number(ativo.rendimentoCDI) > 0 ? ' (' + formatarQuantidadeInv(ativo.rendimentoCDI) + '% do CDI)' : '') + '. Total aplicado: ' + dinheiro(posicao.custoTotal) + '.',
+            okTexto: 'Salvar saldo',
+            campos: [
+                { nome: 'saldo', label: 'Saldo atual do fundo (R$)', tipo: 'number', step: '0.01', min: '0', placeholder: '0,00', valorInicial: posicao.valorAtual || '' },
+                { nome: 'cdi', label: 'Rendimento (% do CDI, opcional)', tipo: 'number', step: '0.01', min: '0', placeholder: 'Ex.: 110', valorInicial: ativo.rendimentoCDI || '' }
+            ]
+        });
+        if (!res) return;
+        const saldo = Number(String(res.saldo).replace(',', '.'));
+        const cdi = res.cdi === '' ? 0 : Number(String(res.cdi).replace(',', '.'));
+        if (!isFinite(saldo) || saldo < 0) return nrskToast('Saldo inválido.', 'erro');
+        if (!isFinite(cdi) || cdi < 0) return nrskToast('Rendimento em % do CDI inválido.', 'erro');
+        ativo.saldoAtualFundo = r2(saldo); ativo.rendimentoCDI = cdi; ativo.cotacaoAtual = 1; ativo.atualizadoEm = hojeISO();
+        salvarFin(); renderTudo();
+        nrskToast('Saldo de ' + ativo.nome + ' atualizado para ' + dinheiro(saldo) + '.', 'sucesso');
+        return;
+    }
     const campos = [{
         nome: 'preco',
-        label: ehFundoInvestimento(ativo) ? 'Valor atual da cota (' + ativo.moeda + ')' : 'Cotação atual por unidade (' + ativo.moeda + ')',
+        label: 'Cotação atual por unidade (' + ativo.moeda + ')',
         tipo: 'number',
         step: 'any',
         min: '0',
@@ -561,9 +608,9 @@ async function atualizarCotacaoAtivo(id) {
         });
     }
     const res = await nrskDialogCampos({
-        titulo: (ehFundoInvestimento(ativo) ? 'Atualizar valor da cota — ' : 'Atualizar cotação — ') + (ativo.ticker || ativo.nome),
+        titulo: 'Atualizar cotação — ' + (ativo.ticker || ativo.nome),
         mensagem: 'Informe o valor atual para recalcular a carteira.',
-        okTexto: ehFundoInvestimento(ativo) ? 'Salvar valor da cota' : 'Salvar cotação',
+        okTexto: 'Salvar cotação',
         campos: campos
     });
     if (!res) return;
@@ -575,7 +622,7 @@ async function atualizarCotacaoAtivo(id) {
         if (!isFinite(cambio) || cambio <= 0) return nrskToast('Taxa de câmbio inválida.', 'erro');
     }
     ativo.cotacaoAtual = r2(preco); ativo.cambioAtual = cambio; ativo.atualizadoEm = hojeISO(); salvarFin(); renderTudo();
-    nrskToast((ehFundoInvestimento(ativo) ? 'Valor da cota de ' : 'Cotação de ') + (ativo.ticker || ativo.nome) + ' atualizado.', 'sucesso');
+    nrskToast('Cotação de ' + (ativo.ticker || ativo.nome) + ' atualizada.', 'sucesso');
 }
 
 async function removerAtivoInv(id) {
