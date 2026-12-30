@@ -40,6 +40,10 @@
         '#nrsk-cfg-btn{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:9998;width:46px;height:46px;border-radius:50%;border:2px solid var(--text-main);background:var(--accent);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45)}\n' +
         '#nrsk-cfg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;width:min(390px,calc(100% - 24px));max-height:88vh;overflow:auto;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:12px;padding:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:inherit}\n' +
         '#nrsk-cfg label{display:block;font-size:13px;color:var(--text-muted);margin:10px 0 4px}\n' +
+        '.nrsk-cfg-cabecalho{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}\n' +
+        '.nrsk-cfg-cabecalho img{width:44px;height:44px;object-fit:contain;border-radius:10px}\n' +
+        '.nrsk-cfg-cabecalho h2{margin:0;font-size:19px;letter-spacing:-.3px}\n' +
+        '.nrsk-cfg-cabecalho p{margin:2px 0 0;font-size:12px;color:var(--text-muted)}\n' +
         '#nrsk-cfg button,#nrsk-cfg input,#nrsk-cfg select{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text-main);font-size:14px;cursor:pointer}\n' +
         '#nrsk-avisos{position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top,0px));z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto;pointer-events:none}\n' +
         '#nrsk-avisos a{pointer-events:auto;display:block;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-left:5px solid var(--warning);border-radius:10px;padding:10px 12px;font-size:14px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}\n' +
@@ -344,6 +348,15 @@
         });
         btn.appendChild(iconeCfgFlutuante);
         var p = document.createElement('div'); p.id = 'nrsk-cfg';
+        var cabecalhoCfg = document.createElement('div'); cabecalhoCfg.className = 'nrsk-cfg-cabecalho';
+        var logoCfg = document.createElement('img'); logoCfg.alt = 'Logo NORSK SV';
+        logoCfg.src = (/\/(estoque|mercado|tarefas|financas|horta|notas|manual|contas|veiculos|saude)\//.test(location.pathname) ? '../' : '') + 'assets/logo.png';
+        var textosCfg = document.createElement('div');
+        var tituloCfg = document.createElement('h2'); tituloCfg.textContent = '⚙️ Configurações';
+        var subCfg = document.createElement('p'); subCfg.textContent = 'Tema, notificações, PIN e cópias automáticas';
+        textosCfg.appendChild(tituloCfg); textosCfg.appendChild(subCfg);
+        cabecalhoCfg.appendChild(logoCfg); cabecalhoCfg.appendChild(textosCfg);
+        p.appendChild(cabecalhoCfg);
         var bt = document.createElement('button'); bt.type = 'button';
         function rotuloTema() { bt.textContent = html.getAttribute('data-tema') === 'claro' ? '🌙 Mudar para tema escuro' : '☀️ Mudar para tema claro'; }
         rotuloTema();

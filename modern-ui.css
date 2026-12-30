@@ -414,7 +414,7 @@ button:focus-visible, a:focus-visible {
     text-align: center;
     color: #f1f6f3;
 }
-.nrsk-pin-card img { width: 54px; height: 54px; object-fit: contain; margin: 0 auto; border-radius: 12px; }
+.nrsk-pin-card img { width: 120px; height: 120px; object-fit: contain; margin: 0 auto; border-radius: 18px; }
 .nrsk-pin-card h2 { margin: 0; font-size: 18px; letter-spacing: -.3px; }
 .nrsk-pin-card p { margin: 0; color: #b0beb6; font-size: 12.5px; }
 .nrsk-pin-input {
