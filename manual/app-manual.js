@@ -9,6 +9,8 @@
         financas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path><circle cx="17.2" cy="13" r=".7"></circle></svg>',
         horta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg>',
         notas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg>',
+        veiculos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.55 8h6.9a2 2 0 0 1 1.95 1.5L19 16"></path><path d="M4 16h16a1 1 0 0 1 1 1v2h-2.5"></path><path d="M3 19h2.5"></path><circle cx="7.5" cy="19" r="1.8"></circle><circle cx="16.5" cy="19" r="1.8"></circle><path d="M9.3 19h5.4"></path></svg>',
+        saude: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z"></path><path d="M7 12h3l1.5-3 2 5L15 12h2"></path></svg>',
         config: '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="11" cy="18" r="2"></circle></svg>'
     };
 
@@ -245,7 +247,7 @@
             id: 'tarefas',
             nome: 'Tarefas & Agenda',
             resumo: 'Guia completo: prioridades, prazos, histórico concluído, lembretes e PDF.',
-            intro: 'Organize compromissos, trabalho, afazeres da casa e manutenções. As tarefas ficam divididas em duas abas — “📋 Pendentes” e “✅ Histórico Concluídas” — com contador em cada aba e deslize suave no celular.',
+            intro: 'Organize compromissos, trabalho, afazeres da casa e manutenções. São três abas: “📋 Pendentes”, “✅ Histórico Concluídas” e “🗓️ Agenda” — o calendário mensal dos compromissos com data.',
             secoes: [
                 {
                     titulo: '1. Como criar uma nova tarefa',
@@ -283,7 +285,16 @@
                     ]
                 },
                 {
-                    titulo: '5. Como funcionam os avisos e lembretes de tarefas',
+                    titulo: '5. Agenda: o calendário dos compromissos',
+                    itens: [
+                        'Na aba “🗓️ Agenda”, o calendário do mês mostra pontinhos nos dias que têm tarefas: vermelho para prioridade alta, amarelo para as demais e verde para as já concluídas. Use ◀ ▶ para trocar de mês e “Hoje” para voltar.',
+                        'Toque em um dia para ver os compromissos dele logo abaixo do calendário — e a data do formulário já fica preenchida com esse dia, para você agendar algo novo sem digitar a data.',
+                        'Abaixo aparece também a lista dos próximos 14 dias, com tudo que está pendente e tem data, em ordem cronológica.',
+                        'Compromisso é qualquer tarefa com data (categoria Compromisso, consulta, manutenção programada…). Sem data, a tarefa fica só na lista de Pendentes.'
+                    ]
+                },
+                {
+                    titulo: '6. Como funcionam os avisos e lembretes de tarefas',
                     itens: [
                         'Tarefas marcadas para HOJE entram automaticamente nos avisos do app (com o horário, se informado).',
                         'Lembrete da véspera: em ⚙️ Configurações, você define a partir de que horário (padrão: 20:00) quer ser avisado sobre as tarefas de AMANHÃ.',
@@ -503,6 +514,86 @@
                         'Escolha uma cor nas bolinhas do topo (Padrão, Verde, Amarelo, Vermelho ou Azul) para destacar visualmente por tema.',
                         'A busca ignora acentos e maiúsculas/minúsculas e procura no título, no texto e dentro de cada item das listas.',
                         'Ao tocar em 🗑️, se a nota tiver conteúdo, o app pede confirmação antes de excluir.'
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'veiculos',
+            nome: 'Veículos',
+            resumo: 'Guia completo: abastecimentos e consumo, manutenções, problemas e consertos, IPVA e licenciamento.',
+            intro: 'Controle carro, moto ou outro veículo: quilometragem, abastecimentos com consumo médio, manutenções programadas, problemas para consertar e documentos como IPVA e licenciamento. Os gastos podem cair direto nas Finanças.',
+            secoes: [
+                {
+                    titulo: '1. Cadastrar e selecionar o veículo',
+                    passos: [
+                        'Preencha nome (ex.: “Gol 1.0”, “Moto CG 160”), placa, tipo, ano, quilometragem atual e combustível, e toque em “+ Cadastrar veículo”.',
+                        'Com mais de um veículo, use o seletor no topo (ou o botão “Selecionar” no cartão) para escolher de qual veículo são os registros abaixo. O outro seletor filtra as seções.',
+                        'A quilometragem do veículo se atualiza sozinha ao registrar abastecimento ou manutenção com km maior. O botão “Atualizar km” corrige manualmente.'
+                    ]
+                },
+                {
+                    titulo: '2. Abastecimentos e consumo',
+                    itens: [
+                        'Registre data, km do hodômetro, litros e valor total. O aplicativo calcula o preço por litro e o consumo (km/L) desde o abastecimento anterior — para o consumo ficar certo, o ideal é encher o tanque.',
+                        'Se deixar “Lançar gasto nas Finanças” marcado, o valor sai da conta corrente como gasto de Veículo. Excluir o abastecimento desfaz esse gasto e devolve o valor.'
+                    ]
+                },
+                {
+                    titulo: '3. Manutenções programadas',
+                    itens: [
+                        'Registre troca de óleo, revisão, pneus, freios etc. com data, km, valor e — o mais importante — a próxima quilometragem ou data (ex.: próximo óleo aos 85.000 km).',
+                        'O cartão avisa quando está perto (faltam até 500 km ou 30 dias) e quando já venceu, para você não passar do ponto.'
+                    ]
+                },
+                {
+                    titulo: '4. Problemas e consertos',
+                    itens: [
+                        'Anote o problema assim que notar (ex.: “barulho na suspensão”), com a prioridade: alta para o que impede rodar, média para consertar logo, baixa para o que pode esperar.',
+                        'Quando resolver, toque “✅ Foi consertado” e informe o custo: o problema sai da lista de abertos, fica no histórico com data e valor, e o gasto pode ir para as Finanças. Se voltar, “↩️ Reabrir problema”.'
+                    ]
+                },
+                {
+                    titulo: '5. IPVA, licenciamento e documentos',
+                    itens: [
+                        'Cadastre IPVA, licenciamento, seguro, multa etc. com ano, valor e vencimento. O cartão mostra quantos dias faltam e destaca os vencidos.',
+                        'Ao pagar, toque “✅ Marcar como pago”: dá para lançar o gasto nas Finanças na hora. Desmarcar o pagamento desfaz o gasto lançado.'
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'saude',
+            nome: 'Saúde',
+            resumo: 'Guia completo: medicamentos e estoque, consultas e exames, registros e kit de emergência.',
+            intro: 'Acompanhe medicamentos de uso contínuo, consultas e exames, registros como pressão e peso, e o kit de primeiros socorros e emergência com as validades.',
+            nota: 'Este módulo é só um organizador pessoal: ele não substitui orientação médica. Nunca altere dose ou interrompa um tratamento por conta própria.',
+            secoes: [
+                {
+                    titulo: '1. Medicamentos',
+                    itens: [
+                        'Cadastre nome, dose, horários, quantos comprimidos você tem e quantos toma por dia: o aplicativo estima por quantos dias o estoque dura e avisa quando estiver acabando (7 dias ou menos) ou vencido.',
+                        '“✅ Tomei uma dose” baixa um comprimido do estoque. “📦 Repor estoque” soma a caixa nova e atualiza a validade.'
+                    ]
+                },
+                {
+                    titulo: '2. Consultas e exames',
+                    itens: [
+                        'Agende com tipo, descrição, data, hora e local. A lista mostra o que está próximo (hoje, amanhã, em X dias) e destaca o que já passou sem ser marcado.',
+                        'Ao realizar, toque “✅ Foi realizada” e anote o resultado ou a orientação (ex.: “retorno em 6 meses”), que fica guardado no histórico.'
+                    ]
+                },
+                {
+                    titulo: '3. Registros',
+                    itens: [
+                        'Anote pressão arterial, peso, glicemia, temperatura e treinos com data e observação, para acompanhar a evolução e mostrar ao médico se precisar.'
+                    ]
+                },
+                {
+                    titulo: '4. Kit de emergência',
+                    itens: [
+                        'Cadastre os itens do kit de primeiros socorros (gaze, curativos, antisséptico, medicamentos básicos, torniquete…) com quantidade, validade e onde fica guardado (mochila, carro, banheiro).',
+                        'Itens vencidos ou vencendo em até 2 meses ficam destacados. Ao trocar por um novo, “🔁 Renovar validade” atualiza a data e a quantidade.'
                     ]
                 }
             ]

@@ -1,5 +1,5 @@
 // Service worker NORSK SV: funciona offline. Atualiza sozinho: serve do cache e renova em segundo plano.
-const VERSAO = 'nrsk-sv-v75';
+const VERSAO = 'nrsk-sv-v76';
 const ARQUIVOS = [
   "./",
   "./armazenamento.js",
@@ -52,7 +52,15 @@ const ARQUIVOS = [
   "./tarefas/dados-tarefas.js",
   "./tarefas/index.html",
   "./tarefas/style.css",
-  "./util.js"
+  "./saude/app-saude.js",
+  "./saude/dados-saude.js",
+  "./saude/index.html",
+  "./saude/style.css",
+  "./util.js",
+  "./veiculos/app-veiculos.js",
+  "./veiculos/dados-veiculos.js",
+  "./veiculos/index.html",
+  "./veiculos/style.css"
 ];
 
 self.addEventListener('install', function(e) {

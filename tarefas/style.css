@@ -279,3 +279,19 @@ input:focus, select:focus {
     background-color: var(--danger);
     border-color: var(--danger);
 }
+
+/* Agenda (calendário) */
+.agenda-topo { display:flex; align-items:center; gap:8px; margin:14px 0 10px; }
+.agenda-topo h2 { flex:1; text-align:center; font-size:1.15rem; text-transform:capitalize; }
+.agenda-semana, .agenda-grade { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+.agenda-semana span { text-align:center; font-size:.78rem; color:var(--text-muted); font-weight:700; padding:2px 0; }
+.agenda-dia { position:relative; min-height:52px; padding:6px; border:1px solid var(--border); border-radius:9px; background:var(--card-bg); color:var(--text-main); cursor:pointer; text-align:left; font-family:inherit; }
+.agenda-dia.fora { opacity:.35; }
+.agenda-dia.hoje { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.agenda-dia.selecionado { background:var(--primary); color:#fff; }
+.agenda-dia .agenda-num { font-weight:700; font-size:.95rem; }
+.agenda-pontos { display:flex; gap:3px; margin-top:4px; flex-wrap:wrap; }
+.agenda-ponto { width:7px; height:7px; border-radius:50%; background:#e0a63c; }
+.agenda-ponto.alta { background:#d9534f; }
+.agenda-ponto.feita { background:#6cc497; }
+.agenda-subtitulo { margin:18px 0 8px; font-size:1rem; }

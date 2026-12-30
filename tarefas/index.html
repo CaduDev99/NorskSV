@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NORSK SV - Tarefas</title>
+    <title>NORSK SV - Tarefas & Agenda</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../modern-ui.css">
     <script src="../armazenamento.js"></script>
@@ -15,7 +15,7 @@
     <header>
         <div class="brand-container">
             <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
-            <h1>Tarefas</h1>
+            <h1>Tarefas & Agenda</h1>
         </div>
         <div class="backup-actions">
             <button type="button" id="btnPdfTarefas">📄 PDF</button>
@@ -55,6 +55,22 @@
     <div class="tabs-bar">
         <button type="button" id="tabPendentes" class="tab-btn active">📋 Pendentes (<span id="countPendentes">0</span>)</button>
         <button type="button" id="tabHistorico" class="tab-btn">✅ Histórico Concluídas (<span id="countConcluidas">0</span>)</button>
+        <button type="button" id="tabAgenda" class="tab-btn">🗓️ Agenda</button>
+    </div>
+
+    <div id="painelAgenda" style="display:none">
+        <div class="agenda-topo">
+            <button type="button" class="btn-add" id="agendaMesAnterior" aria-label="Mês anterior">◀</button>
+            <h2 id="agendaTituloMes"></h2>
+            <button type="button" class="btn-add" id="agendaHoje">Hoje</button>
+            <button type="button" class="btn-add" id="agendaMesSeguinte" aria-label="Próximo mês">▶</button>
+        </div>
+        <div class="agenda-semana"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+        <div id="agendaGrade" class="agenda-grade"></div>
+        <h3 class="agenda-subtitulo" id="agendaDiaTitulo"></h3>
+        <div id="agendaDia" class="items-container"></div>
+        <h3 class="agenda-subtitulo">Próximos 14 dias</h3>
+        <div id="agendaProximos" class="items-container"></div>
     </div>
 
     <div class="filters">

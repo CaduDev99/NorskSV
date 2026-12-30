@@ -147,7 +147,34 @@ function carregarResumoNotas() {
 }
 carregarResumoNotas();
 
-const CHAVES_BACKUP = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskFinancas', 'nrskHorta', 'nrskNotas', 'nrskConfig'];
+function carregarResumoVeiculos() {
+    const b = document.getElementById('resumoVeiculos'); if (!b) return;
+    const d = lerSeguro('nrskVeiculos', null, 'objeto');
+    const veiculos = d && Array.isArray(d.veiculos) ? d.veiculos : [];
+    const problemas = d && Array.isArray(d.problemas) ? d.problemas.filter(function(p) { return p.status !== 'consertado'; }).length : 0;
+    const docs = d && Array.isArray(d.documentos) ? d.documentos.filter(function(x) { return !x.pago; }).length : 0;
+    b.classList.remove('badge-alert');
+    if (!veiculos.length) b.textContent = 'Nenhum veículo ainda';
+    else if (problemas > 0) { b.textContent = problemas + ' problema(s) em aberto'; b.classList.add('badge-alert'); }
+    else if (docs > 0) { b.textContent = docs + ' documento(s) a pagar'; b.classList.add('badge-alert'); }
+    else b.textContent = veiculos.length + ' veículo(s) em dia';
+}
+carregarResumoVeiculos();
+
+function carregarResumoSaude() {
+    const b = document.getElementById('resumoSaude'); if (!b) return;
+    const d = lerSeguro('nrskSaude', null, 'objeto');
+    const hoje = new Date().toISOString().slice(0, 10);
+    const consultas = d && Array.isArray(d.consultas) ? d.consultas.filter(function(c) { return !c.feita && c.data >= hoje; }).length : 0;
+    const medicamentos = d && Array.isArray(d.medicamentos) ? d.medicamentos.length : 0;
+    b.classList.remove('badge-alert');
+    if (consultas > 0) { b.textContent = consultas + ' consulta(s)/exame(s) próximo(s)'; b.classList.add('badge-alert'); }
+    else if (medicamentos > 0) b.textContent = medicamentos + ' medicamento(s) em uso';
+    else b.textContent = 'Nada cadastrado ainda';
+}
+carregarResumoSaude();
+
+const CHAVES_BACKUP = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskFinancas', 'nrskHorta', 'nrskNotas', 'nrskVeiculos', 'nrskSaude', 'nrskConfig'];
 const CHAVES_LISTA = ['meuEstoqueCasa', 'nrskListaMercado', 'nrskContasCasa', 'nrskTarefasCasa', 'nrskNotas'];
 
 function validarJsonSeguro(valor, profundidade) {
@@ -177,6 +204,16 @@ function tipoDeChaveValido(chave, valor) {
     }
     try {
         nrskValidarObjetoBackup(valor);
+        if (chave === 'nrskVeiculos') {
+            return ['veiculos', 'abastecimentos', 'manutencoes', 'problemas', 'documentos'].every(function(k) {
+                return valor[k] === undefined || (Array.isArray(valor[k]) && valor[k].every(function(x) { return x && Number.isSafeInteger(x.id); }));
+            }) && (valor.veiculos || []).every(function(v) { return typeof v.nome === 'string' && v.nome.trim() !== ''; });
+        }
+        if (chave === 'nrskSaude') {
+            return ['medicamentos', 'consultas', 'registros', 'kit'].every(function(k) {
+                return valor[k] === undefined || (Array.isArray(valor[k]) && valor[k].every(function(x) { return x && Number.isSafeInteger(x.id); }));
+            });
+        }
         if (chave === 'nrskHorta') {
             return Array.isArray(valor.culturas) && valor.culturas.every(function(c) {
                 return c && Number.isSafeInteger(c.id) && typeof c.nome === 'string' && typeof (c.plantio || '') === 'string' && (c.registros === undefined || (Array.isArray(c.registros) && c.registros.every(function(x) { return x && Number.isSafeInteger(x.id) && typeof x.tipo === 'string'; }))) && (c.fotos === undefined || (Array.isArray(c.fotos) && c.fotos.every(function(x) { return x && Number.isSafeInteger(x.id) && typeof (x.data || '') === 'string' && typeof (x.legenda || '') === 'string'; })));
@@ -374,7 +411,8 @@ function normalizarBackupGeral(dados) {
         if (!tipoDeChaveValido(k, origem[k]) || !validarJsonSeguro(origem[k], 0)) throw new Error('Os dados de ' + k + ' estão em formato inválido.');
         validados[k] = origem[k];
     });
-    if (novos && CHAVES_BACKUP.some(function(k) { return !Object.prototype.hasOwnProperty.call(validados, k); })) throw new Error('O backup não contém todos os módulos e configurações.');
+    const chavesObrigatorias = CHAVES_BACKUP.filter(function(k) { return k !== 'nrskVeiculos' && k !== 'nrskSaude'; });
+    if (novos && chavesObrigatorias.some(function(k) { return !Object.prototype.hasOwnProperty.call(validados, k); })) throw new Error('O backup não contém todos os módulos e configurações.');
     if (!Object.keys(validados).length) throw new Error('O backup não contém dados reconhecidos.');
 
     let fotos = [];
@@ -400,12 +438,16 @@ const MODULOS_BACKUP = [
     { chave: 'nrskTarefasCasa', nome: 'Tarefas' },
     { chave: 'nrskHorta', nome: 'Horta (com fotos)' },
     { chave: 'nrskNotas', nome: 'Notas' },
+    { chave: 'nrskVeiculos', nome: 'Veículos' },
+    { chave: 'nrskSaude', nome: 'Saúde' },
     { chave: 'nrskConfig', nome: 'Configurações' }
 ];
 
 function resumoModuloBackup(chave, valor) {
     if (Array.isArray(valor)) return valor.length + (valor.length === 1 ? ' registro' : ' registros');
     if (chave === 'nrskHorta') return ((valor && valor.culturas) || []).length + ' cultura(s)';
+    if (chave === 'nrskVeiculos') return ((valor && valor.veiculos) || []).length + ' veículo(s)';
+    if (chave === 'nrskSaude') return ((valor && valor.medicamentos) || []).length + ' medicamento(s)';
     return 'dados do módulo';
 }
 

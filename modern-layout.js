@@ -7,6 +7,8 @@
         financas: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path><path d="M3 7h16a2 2 0 0 1 2 2v2h-4a2 2 0 0 0 0 4h4"></path><circle cx="17.2" cy="13" r=".7"></circle></svg>',
         horta: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V11"></path><path d="M12 13c0-4.4 3.1-8 7.5-8 0 4.4-3.1 8-7.5 8Z"></path><path d="M12 16c0-3.7-2.6-6.5-6.5-6.5 0 3.7 2.6 6.5 6.5 6.5Z"></path><path d="M7 21h10"></path></svg>',
         notas: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"></path><path d="M14 3v5.5h6"></path><path d="M8.5 13h7M8.5 17h5"></path></svg>',
+        veiculos: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.55 8h6.9a2 2 0 0 1 1.95 1.5L19 16"></path><path d="M4 16h16a1 1 0 0 1 1 1v2h-2.5"></path><path d="M3 19h2.5"></path><circle cx="7.5" cy="19" r="1.8"></circle><circle cx="16.5" cy="19" r="1.8"></circle><path d="M9.3 19h5.4"></path></svg>',
+        saude: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z"></path><path d="M7 12h3l1.5-3 2 5L15 12h2"></path></svg>',
         manual: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22Z"></path><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2Z"></path></svg>'
     };
     const links = [
@@ -17,11 +19,13 @@
         { label: 'Finanças', href: 'financas/index.html', icon: ICONS.financas, bottom: true },
         { label: 'Horta', href: 'horta/index.html', icon: ICONS.horta },
         { label: 'Notas', href: 'notas/index.html', icon: ICONS.notas },
+        { label: 'Veículos', href: 'veiculos/index.html', icon: ICONS.veiculos },
+        { label: 'Saúde', href: 'saude/index.html', icon: ICONS.saude },
         { label: 'Manual', href: 'manual/index.html', icon: ICONS.manual }
     ];
     const current = location.pathname.replace(/\\/g, '/').replace(/^\//, '');
     const pathParts = current.split('/').filter(Boolean);
-    const moduleFolders = ['mercado', 'estoque', 'horta', 'notas', 'tarefas', 'financas', 'contas', 'manual'];
+    const moduleFolders = ['mercado', 'estoque', 'horta', 'notas', 'tarefas', 'financas', 'contas', 'manual', 'veiculos', 'saude'];
     const rootPath = !moduleFolders.some(function(folder) { return pathParts.indexOf(folder) !== -1; });
     const shell = document.createElement('div');
     shell.className = 'fin-shell';

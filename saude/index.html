@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORSK SV - Saúde</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../modern-ui.css">
+    <script src="../armazenamento.js"></script>
+    <script src="../config.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand-container">
+            <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
+            <h1>Saúde</h1>
+        </div>
+        <div class="backup-actions">
+            <button type="button" id="btnExportarSaude">⬇️ Backup</button>
+            <button type="button" id="btnImportarSaude" title="Carregar um backup de saúde">⬆️ Carregar backup</button>
+            <input type="file" id="importSaudeFile" style="display:none" accept=".json">
+            <a href="../index.html" class="btn-back">⬅️ Voltar</a>
+        </div>
+    </header>
+
+    <div class="summary-grid">
+        <div class="summary-card"><span>Medicamentos em uso</span><strong id="resMedicamentos">0</strong></div>
+        <div class="summary-card card-pending"><span>Consultas/exames próximos</span><strong id="resConsultas">0</strong></div>
+        <div class="summary-card"><span>Itens do kit vencendo</span><strong id="resKit">0</strong></div>
+    </div>
+
+    <div class="fin-tabs">
+        <button type="button" class="tab-saude active" data-aba="medicamentos">💊 Medicamentos</button>
+        <button type="button" class="tab-saude" data-aba="consultas">🩺 Consultas e exames</button>
+        <button type="button" class="tab-saude" data-aba="registros">📈 Registros</button>
+        <button type="button" class="tab-saude" data-aba="kit">🧰 Kit de emergência</button>
+    </div>
+
+    <section id="aba-medicamentos">
+        <div class="form-card">
+            <form id="formMedicamento" class="form-grid">
+                <input type="text" id="medNome" placeholder="Medicamento (ex.: Losartana 50mg)" required>
+                <input type="text" id="medDose" placeholder="Dose (ex.: 1 comprimido)">
+                <input type="text" id="medHorarios" placeholder="Horários (ex.: 08:00 e 20:00)">
+                <input type="number" id="medEstoque" placeholder="Comprimidos em estoque" min="0" step="any">
+                <input type="number" id="medPorDia" placeholder="Comprimidos por dia" min="0" step="any">
+                <label class="campo-rotulo">Validade<input type="month" id="medValidade"></label>
+                <input type="text" id="medObs" placeholder="Observações (opcional)">
+                <button type="submit" class="btn-add">+ Cadastrar medicamento</button>
+            </form>
+        </div>
+        <div id="listaMedicamentos" class="items-container"></div>
+    </section>
+
+    <section id="aba-consultas" style="display:none">
+        <div class="form-card">
+            <form id="formConsulta" class="form-grid">
+                <select id="conTipo">
+                    <option>Consulta</option><option>Exame</option><option>Dentista</option>
+                    <option>Vacina</option><option>Fisioterapia</option><option>Outro</option>
+                </select>
+                <input type="text" id="conDesc" placeholder="Descrição (ex.: cardiologista, hemograma)" required>
+                <label class="campo-rotulo">Data<input type="date" id="conData" required></label>
+                <label class="campo-rotulo">Hora<input type="time" id="conHora"></label>
+                <input type="text" id="conLocal" placeholder="Local (opcional)">
+                <button type="submit" class="btn-add">+ Agendar</button>
+            </form>
+        </div>
+        <div id="listaConsultas" class="items-container"></div>
+    </section>
+
+    <section id="aba-registros" style="display:none">
+        <div class="form-card">
+            <form id="formRegistro" class="form-grid">
+                <select id="regTipo">
+                    <option>Pressão arterial</option><option>Peso</option><option>Glicemia</option>
+                    <option>Temperatura</option><option>Treino</option><option>Outro</option>
+                </select>
+                <input type="text" id="regValor" placeholder="Valor (ex.: 120/80, 78,5 kg, 95 mg/dL)" required>
+                <label class="campo-rotulo">Data<input type="date" id="regData" required></label>
+                <input type="text" id="regObs" placeholder="Observações (opcional)">
+                <button type="submit" class="btn-add">+ Registrar</button>
+            </form>
+        </div>
+        <div id="listaRegistros" class="items-container"></div>
+    </section>
+
+    <section id="aba-kit" style="display:none">
+        <p class="painel-vazio" style="margin-bottom:12px">Kit de primeiros socorros e emergência: cadastre os itens com quantidade e validade para não ser pego de surpresa. Itens vencidos ou vencendo em 60 dias ficam destacados.</p>
+        <div class="form-card">
+            <form id="formKit" class="form-grid">
+                <input type="text" id="kitItem" placeholder="Item (ex.: gaze, dipirona, torniquete)" required>
+                <input type="text" id="kitQtd" placeholder="Quantidade (ex.: 10 un.)">
+                <label class="campo-rotulo">Validade<input type="month" id="kitValidade"></label>
+                <input type="text" id="kitLocal" placeholder="Onde fica (ex.: mochila, carro, banheiro)">
+                <button type="submit" class="btn-add">+ Adicionar ao kit</button>
+            </form>
+        </div>
+        <div id="listaKit" class="items-container"></div>
+    </section>
+
+    <script src="../util.js"></script>
+    <script src="dados-saude.js"></script>
+    <script src="app-saude.js"></script>
+    <script src="../modern-layout.js"></script>
+    <script src="../module-swipe.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" href="../assets/logo.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORSK SV - Veículos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../modern-ui.css">
+    <script src="../armazenamento.js"></script>
+    <script src="../config.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand-container">
+            <img src="../assets/logo.png" alt="Logo NORSK SV" class="app-logo">
+            <h1>Veículos</h1>
+        </div>
+        <div class="backup-actions">
+            <button type="button" id="btnExportarVeiculos">⬇️ Backup</button>
+            <button type="button" id="btnImportarVeiculos" title="Carregar um backup de veículos">⬆️ Carregar backup</button>
+            <input type="file" id="importVeiculosFile" style="display:none" accept=".json">
+            <a href="../index.html" class="btn-back">⬅️ Voltar</a>
+        </div>
+    </header>
+
+    <div class="summary-grid">
+        <div class="summary-card"><span>Veículos cadastrados</span><strong id="resVeiculos">0</strong></div>
+        <div class="summary-card card-pending"><span>Problemas em aberto</span><strong id="resProblemas">0</strong></div>
+        <div class="summary-card"><span>Documentos a vencer/pagar</span><strong id="resDocumentos">0</strong></div>
+    </div>
+
+    <div class="form-card">
+        <form id="formVeiculo" class="form-grid">
+            <input type="text" id="vNome" placeholder="Veículo (ex.: Gol 1.0, Moto CG 160)" required>
+            <input type="text" id="vPlaca" placeholder="Placa (opcional)">
+            <select id="vTipo">
+                <option>Carro</option><option>Moto</option><option>Caminhonete</option>
+                <option>Van</option><option>Caminhão</option><option>Outro</option>
+            </select>
+            <input type="number" id="vAno" placeholder="Ano (opcional)" min="1950" max="2100">
+            <input type="number" id="vKm" placeholder="Quilometragem atual" min="0" step="any">
+            <select id="vCombustivel">
+                <option>Flex</option><option>Gasolina</option><option>Etanol</option>
+                <option>Diesel</option><option>GNV</option><option>Elétrico</option><option>Híbrido</option>
+            </select>
+            <button type="submit" class="btn-add">+ Cadastrar veículo</button>
+        </form>
+    </div>
+
+    <div class="filters">
+        <select id="filtroVeiculo" aria-label="Veículo selecionado"></select>
+        <select id="filtroSecao" aria-label="Seção">
+            <option value="todas">Todas as seções</option>
+            <option value="abastecimentos">⛽ Abastecimentos</option>
+            <option value="manutencoes">🔧 Manutenções</option>
+            <option value="problemas">⚠️ Problemas e consertos</option>
+            <option value="documentos">🧾 IPVA, licenciamento e documentos</option>
+        </select>
+    </div>
+
+    <div id="listaVeiculos" class="items-container"></div>
+
+    <section id="secAbastecimentos">
+        <h2 class="secao-titulo">⛽ Abastecimentos</h2>
+        <div class="form-card">
+            <form id="formAbastecimento" class="form-grid">
+                <label class="campo-rotulo">Data<input type="date" id="abData" required></label>
+                <input type="number" id="abKm" placeholder="Km no hodômetro" min="0" step="any" required>
+                <input type="number" id="abLitros" placeholder="Litros" min="0" step="0.01" required>
+                <input type="number" id="abValor" placeholder="Valor total (R$)" min="0" step="0.01" required>
+                <input type="text" id="abPosto" placeholder="Posto (opcional)">
+                <label class="campo-rotulo">Lançar gasto nas Finanças
+                    <select id="abFinancas"><option value="sim">Sim, descontar da conta</option><option value="nao">Não</option></select>
+                </label>
+                <button type="submit" class="btn-add">+ Registrar abastecimento</button>
+            </form>
+        </div>
+        <div id="listaAbastecimentos" class="items-container"></div>
+    </section>
+
+    <section id="secManutencoes">
+        <h2 class="secao-titulo">🔧 Manutenções</h2>
+        <div class="form-card">
+            <form id="formManutencao" class="form-grid">
+                <select id="manTipo">
+                    <option>Troca de óleo e filtro</option><option>Revisão</option><option>Pneus</option>
+                    <option>Freios</option><option>Correia / corrente</option><option>Bateria</option>
+                    <option>Suspensão</option><option>Ar-condicionado</option><option>Elétrica</option><option>Outra</option>
+                </select>
+                <input type="text" id="manDesc" placeholder="Descrição (ex.: óleo 5W30 + filtro)">
+                <label class="campo-rotulo">Data<input type="date" id="manData" required></label>
+                <input type="number" id="manKm" placeholder="Km na manutenção" min="0" step="any">
+                <input type="number" id="manValor" placeholder="Valor (R$, opcional)" min="0" step="0.01">
+                <input type="number" id="manProximaKm" placeholder="Próxima em (km, opcional)" min="0" step="any">
+                <label class="campo-rotulo">Próxima até (data, opcional)<input type="date" id="manProximaData"></label>
+                <label class="campo-rotulo">Lançar gasto nas Finanças
+                    <select id="manFinancas"><option value="sim">Sim, descontar da conta</option><option value="nao">Não</option></select>
+                </label>
+                <button type="submit" class="btn-add">+ Registrar manutenção</button>
+            </form>
+        </div>
+        <div id="listaManutencoes" class="items-container"></div>
+    </section>
+
+    <section id="secProblemas">
+        <h2 class="secao-titulo">⚠️ Problemas e consertos</h2>
+        <div class="form-card">
+            <form id="formProblema" class="form-grid">
+                <input type="text" id="probDesc" placeholder="Qual o problema? (ex.: barulho na suspensão)" required>
+                <label class="campo-rotulo">Data em que notou<input type="date" id="probData" required></label>
+                <select id="probPrioridade">
+                    <option value="alta">🔴 Alta — não rodar / urgente</option>
+                    <option value="media" selected>🟡 Média — consertar logo</option>
+                    <option value="baixa">🟢 Baixa — pode esperar</option>
+                </select>
+                <button type="submit" class="btn-add">+ Registrar problema</button>
+            </form>
+        </div>
+        <div id="listaProblemas" class="items-container"></div>
+    </section>
+
+    <section id="secDocumentos">
+        <h2 class="secao-titulo">🧾 IPVA, licenciamento e documentos</h2>
+        <div class="form-card">
+            <form id="formDocumento" class="form-grid">
+                <select id="docTipo">
+                    <option>IPVA</option><option>Licenciamento</option><option>Seguro</option>
+                    <option>Multa</option><option>DPVAT / SPVAT</option><option>Outro</option>
+                </select>
+                <input type="number" id="docAno" placeholder="Ano de referência" min="2000" max="2100">
+                <input type="number" id="docValor" placeholder="Valor (R$)" min="0" step="0.01" required>
+                <label class="campo-rotulo">Vencimento<input type="date" id="docVencimento" required></label>
+                <button type="submit" class="btn-add">+ Cadastrar documento</button>
+            </form>
+        </div>
+        <div id="listaDocumentos" class="items-container"></div>
+    </section>
+
+    <script src="../util.js"></script>
+    <script src="dados-veiculos.js"></script>
+    <script src="app-veiculos.js"></script>
+    <script src="../modern-layout.js"></script>
+    <script src="../module-swipe.js"></script>
+</body>
+</html>
